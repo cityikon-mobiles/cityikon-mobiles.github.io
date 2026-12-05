@@ -442,9 +442,9 @@ function confirmDeliver(){
   var ch={status:"DELIVERED",dateOut:today(),partsUsed:$("mParts").value.trim(),partsCost:+($("mPcost").value.trim())||0,finalCharge:+($("mCharge").value.trim())||0};
   closeModal();saveCurrent(ch);whatsapp(Object.assign({},current,ch));
 }
-function whatsapp(job){
+function buildMsg(job){
   var j=job||current;var digits=(j.customerPhone||"").replace(/\D/g,"");
-  if(!digits){toast("No customer phone saved");return}
+  if(!digits){toast("No customer phone saved");return false}
   var intl=digits.length===10?("91"+digits):digits;
   var dev=j.brand||"your device";var amt=(j.status==="DELIVERED")?j.finalCharge:j.estimate;
   var nm=j.customerName||"there";
@@ -462,14 +462,18 @@ function whatsapp(job){
   else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
   else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news! Your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
   else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+payIn+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
-  _msgIntl=intl;_msgDigits=digits;_msgText=msg;
-  modal('<h3>Send update to customer</h3><p>Pick how to send it.</p>'+
-    '<button class="btn wa" onclick="openWa()">💬 WhatsApp</button>'+
-    '<button class="btn brand" onclick="openSms()">✉️ SMS (text message)</button>'+
-    '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
+  _msgIntl=intl;_msgDigits=digits;_msgText=msg;return true;
 }
-function openWa(){closeModal();window.open("https://wa.me/"+_msgIntl+"?text="+encodeURIComponent(_msgText),"_blank");}
-function openSms(){closeModal();window.location.href="sms:+"+_msgIntl+"?body="+encodeURIComponent(_msgText);}
+/* Fire SMS automatically (free), and WhatsApp as before — same message */
+function whatsapp(job){
+  if(!buildMsg(job))return;
+  var sms="sms:+"+_msgIntl+"?body="+encodeURIComponent(_msgText);
+  var wa="https://wa.me/"+_msgIntl+"?text="+encodeURIComponent(_msgText);
+  // SMS first (priority — it's free and must always go)
+  var a=document.createElement("a");a.href=sms;document.body.appendChild(a);a.click();a.remove();
+  // WhatsApp opens right after, in its own tab, exactly as before
+  setTimeout(function(){window.open(wa,"_blank");},600);
+}
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
 function deleteCurrent(){
   modal('<h3>Delete job #'+current.token+'?</h3><p>This permanently removes the record and its photos. This can\'t be undone.</p>'+
