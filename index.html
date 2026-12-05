@@ -218,7 +218,7 @@
       <div class="sechd" style="margin-top:0">Intake photos</div>
       <div class="photoRow" id="dPhotos"></div>
     </div>
-    <button class="btn wa" onclick="whatsapp()">💬 Send WhatsApp update</button>
+    <button class="btn wa" onclick="whatsapp()">💬 Send update (WhatsApp / SMS)</button>
     <button class="btn blue" onclick="callCustomer()">📞 Call customer</button>
     <button class="btn dark" onclick="openStatus()">🔄 Change status</button>
     <button class="btn brand" id="dDeliver" onclick="openDeliver()">✓ Mark delivered</button>
@@ -240,7 +240,7 @@
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
-var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null;
+var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="";
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
@@ -462,8 +462,14 @@ function whatsapp(job){
   else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
   else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news! Your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
   else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+payIn+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
-  window.open("https://wa.me/"+intl+"?text="+encodeURIComponent(msg),"_blank");
+  _msgIntl=intl;_msgDigits=digits;_msgText=msg;
+  modal('<h3>Send update to customer</h3><p>Pick how to send it.</p>'+
+    '<button class="btn wa" onclick="openWa()">💬 WhatsApp</button>'+
+    '<button class="btn brand" onclick="openSms()">✉️ SMS (text message)</button>'+
+    '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
+function openWa(){closeModal();window.open("https://wa.me/"+_msgIntl+"?text="+encodeURIComponent(_msgText),"_blank");}
+function openSms(){closeModal();window.location.href="sms:+"+_msgIntl+"?body="+encodeURIComponent(_msgText);}
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
 function deleteCurrent(){
   modal('<h3>Delete job #'+current.token+'?</h3><p>This permanently removes the record and its photos. This can\'t be undone.</p>'+
