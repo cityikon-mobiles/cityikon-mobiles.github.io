@@ -204,6 +204,11 @@
           <div id="partsList"></div>
           <button type="button" class="btn ghost" style="margin-top:8px;padding:11px" onclick="addPart()">＋ Add part</button>
         </div>
+        <div class="field"><label>Parts used from stock (auto-reduces inventory)</label>
+          <div id="usedList"></div>
+          <button type="button" class="btn ghost" style="margin-top:8px;padding:11px" onclick="openPartPicker()">＋ Use part from stock</button>
+          <div id="usedTotal" style="margin-top:8px;font-weight:800;font-size:13px;color:var(--brand2);display:none"></div>
+        </div>
     <div class="sechd">Intake photos</div>
     <div class="photoRow" id="photoRow"></div>
     <input id="camInput" type="file" accept="image/*" capture="environment" hidden onchange="onPhoto(event)">
@@ -324,7 +329,7 @@ var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
 var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="";
-var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null;
+var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[];
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
@@ -427,9 +432,58 @@ function render(){
 }
 
 /* ---------- add / edit ---------- */
-function openAdd(){editId=null;editPhotos=[];editParts=[];$("editTitle").textContent="New repair job";
+function openAdd(){editId=null;editPhotos=[];editParts=[];editUsedParts=[];$("editTitle").textContent="New repair job";
   ["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fAdv","fNotes"].forEach(function(i){$(i).value=""});
-  calcBal();renderParts();drawPhotoRow();go("edit")}
+  calcBal();renderParts();renderUsedParts();drawPhotoRow();go("edit")}
+/* ----- parts used from stock (links Parts inventory to a repair) ----- */
+function renderUsedParts(){
+  var c=$("usedList");if(!c)return;c.innerHTML="";
+  editUsedParts.forEach(function(p,i){
+    var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;margin-bottom:6px;align-items:center;background:#f6f8fb;border-radius:12px;padding:8px 10px";
+    var nmwrap=document.createElement("div");nmwrap.style.cssText="flex:1;min-width:0";
+    var nm=document.createElement("div");nm.style.cssText="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";nm.textContent=(p.name||"Part");
+    var sub=document.createElement("div");sub.style.cssText="font-size:11px;color:#64748b;font-weight:600";sub.textContent="₹"+(p.cost||0)+" each";
+    nmwrap.appendChild(nm);nmwrap.appendChild(sub);
+    var minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.style.cssText="width:32px;height:32px;border:0;border-radius:9px;background:#e2e8f0;font-size:18px;font-weight:800";minus.onclick=function(){usedStep(i,-1)};
+    var qty=document.createElement("div");qty.style.cssText="min-width:22px;text-align:center;font-weight:800";qty.textContent=p.qty;
+    var plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.style.cssText="width:32px;height:32px;border:0;border-radius:9px;background:#10b981;color:#fff;font-size:18px;font-weight:800";plus.onclick=function(){usedStep(i,1)};
+    var del=document.createElement("button");del.type="button";del.textContent="✕";del.style.cssText="width:32px;height:32px;border:0;border-radius:9px;background:#fee2e2;color:#dc2626;font-weight:800";del.onclick=function(){editUsedParts.splice(i,1);renderUsedParts()};
+    row.appendChild(nmwrap);row.appendChild(minus);row.appendChild(qty);row.appendChild(plus);row.appendChild(del);c.appendChild(row);
+  });
+  var t=$("usedTotal");
+  if(editUsedParts.length){t.style.display="block";t.textContent="Parts cost: ₹"+usedTotal();}else{t.style.display="none";}
+}
+function usedStep(i,d){editUsedParts[i].qty=Math.max(1,(editUsedParts[i].qty||1)+d);renderUsedParts();}
+function usedTotal(){return editUsedParts.reduce(function(s,p){return s+(+p.qty||0)*(+p.cost||0)},0);}
+function openPartPicker(){
+  if(!pall.length){toast("No parts in stock yet — add them in the Parts tab");return}
+  var list=pall.slice().sort(function(a,b){return (a.name||"").localeCompare(b.name||"")}).map(function(p){
+    var q=+p.qty||0;
+    return '<button class="statusopt" style="justify-content:space-between" onclick="pickStockPart(\''+p.id+'\')">'+
+      '<span>'+esc(p.name||"Part")+(p.model?' <span style="opacity:.55;font-size:12px">'+esc(p.model)+'</span>':'')+'</span>'+
+      '<span style="font-size:12px;font-weight:800;color:'+(q<=(+p.low||0)?"#dc2626":"#10b981")+'">'+q+' · ₹'+(p.cost||0)+'</span></button>';
+  }).join("");
+  modal('<h3>Use part from stock</h3><div style="max-height:52vh;overflow:auto;margin:-4px -4px 8px">'+list+'</div><button class="btn ghost" onclick="closeModal()">Cancel</button>');
+}
+function pickStockPart(id){
+  var p=pall.filter(function(x){return x.id===id})[0];if(!p)return;
+  var ex=editUsedParts.filter(function(u){return u.id===id})[0];
+  if(ex){ex.qty=(ex.qty||1)+1;}else{editUsedParts.push({id:id,name:p.name,qty:1,cost:+p.cost||0});}
+  closeModal();renderUsedParts();
+}
+function reconcileStock(oldArr,newArr){
+  if(!auth||!auth.currentUser)return;
+  var om={},nm={};
+  (oldArr||[]).forEach(function(p){om[p.id]=(om[p.id]||0)+(+p.qty||0)});
+  (newArr||[]).forEach(function(p){nm[p.id]=(nm[p.id]||0)+(+p.qty||0)});
+  var ids={};Object.keys(om).forEach(function(k){ids[k]=1});Object.keys(nm).forEach(function(k){ids[k]=1});
+  Object.keys(ids).forEach(function(id){
+    var delta=(nm[id]||0)-(om[id]||0);if(!delta)return;
+    var part=pall.filter(function(x){return x.id===id})[0];if(!part)return;
+    var newStock=Math.max(0,(+part.qty||0)-delta);
+    pcol().doc(id).update({qty:newStock}).catch(function(){});
+  });
+}
 function calcBal(){var e=+($("fEst").value.trim())||0,a=+($("fAdv").value.trim())||0;$("fBal").value="₹"+Math.max(0,e-a);}
 function readParts(){var rows=document.querySelectorAll("#partsList .partRow");editParts=Array.prototype.map.call(rows,function(r){return {name:r.querySelector(".pName").value,warranty:r.querySelector(".pWar").value}});}
 function addPart(){readParts();editParts.push({name:"",warranty:""});renderParts();}
@@ -449,7 +503,8 @@ function editCurrent(){var j=current;if(!j)return;editId=j.id;editPhotos=(j.phot
   $("fImei").value=j.imei||"";$("fPass").value=j.devicePass||"";$("fFault").value=j.fault||"";
   $("fEst").value=j.estimate||"";$("fAdv").value=j.advance||"";$("fNotes").value=j.notes||"";calcBal();
   editParts=(j.parts&&j.parts.length)?j.parts.map(function(p){return {name:p.name||"",warranty:p.warranty||""}}):(j.partWarranty?[{name:"Part",warranty:j.partWarranty}]:[]);
-  renderParts();drawPhotoRow();go("edit")}
+  editUsedParts=(j.usedParts&&j.usedParts.length)?j.usedParts.map(function(p){return {id:p.id,name:p.name,qty:+p.qty||1,cost:+p.cost||0}}):[];
+  renderParts();renderUsedParts();drawPhotoRow();go("edit")}
 function drawPhotoRow(){
   var row=$("photoRow");row.innerHTML="";
   editPhotos.forEach(function(pid,idx){
@@ -473,6 +528,10 @@ function saveJob(){
   j.customerName=name;j.customerPhone=$("fPhone").value.trim();j.brand=brand;j.imei=$("fImei").value.trim();
   j.devicePass=$("fPass").value.trim();j.fault=$("fFault").value.trim();j.estimate=+($("fEst").value.trim())||0;j.advance=+($("fAdv").value.trim())||0;
   readParts();j.parts=editParts.filter(function(p){return (p.name||"").trim()||(p.warranty||"").trim()}).map(function(p){return {name:(p.name||"").trim(),warranty:(p.warranty||"").trim()}});
+  var oldUsed=base?(base.usedParts||[]):[];
+  j.usedParts=editUsedParts.map(function(p){return {id:p.id,name:p.name,qty:+p.qty||0,cost:+p.cost||0}});
+  if(j.usedParts.length)j.partsCost=usedTotal();
+  reconcileStock(oldUsed,j.usedParts);
   j.notes=$("fNotes").value.trim();j.photos=editPhotos.slice();
   var id=editId||j.id||col().doc().id; j.id=id; var data=Object.assign({},j);delete data.id;
   toast("Saving…");
@@ -494,8 +553,11 @@ function renderDetail(j){
   var rep=kv("Problem",j.fault)+kv("Received",j.dateIn)+kv("Estimate",j.estimate?("₹"+j.estimate):"");
   if(j.advance)rep+=kv("Advance paid","₹"+j.advance);
   if(j.status!=="DELIVERED"&&(j.estimate||j.advance))rep+=kv("Balance","₹"+Math.max(0,(+j.estimate||0)-(+j.advance||0)));
-  rep+=kv("Parts",partsTxt)+kv("Phone",j.customerPhone);
-  if(j.status==="DELIVERED"){rep+=kv("Parts",j.partsUsed)+kv("Parts cost",j.partsCost?("₹"+j.partsCost):"")+kv("Delivered",j.dateOut)+kv("Final charge",j.finalCharge?("₹"+j.finalCharge):"")+kv("Balance at delivery","₹"+Math.max(0,(+j.finalCharge||0)-(+j.advance||0)))}
+  rep+=kv("Parts",partsTxt);
+  if(j.usedParts&&j.usedParts.length)rep+=kv("Parts used (stock)",j.usedParts.map(function(p){return p.name+" ×"+p.qty}).join(", "));
+  rep+=kv("Phone",j.customerPhone);
+  if(j.status==="DELIVERED"){rep+=kv("Parts cost",j.partsCost?("₹"+j.partsCost):"")+kv("Delivered",j.dateOut)+kv("Final charge",j.finalCharge?("₹"+j.finalCharge):"")+kv("Balance at delivery","₹"+Math.max(0,(+j.finalCharge||0)-(+j.advance||0)));
+    if(j.finalCharge)rep+=kv("Profit","₹"+((+j.finalCharge||0)-(+j.partsCost||0)));}
   if(j.notes)rep+=kv("Notes",j.notes);
   $("dRepair").innerHTML=rep;
   $("dDeliver").style.display=j.status==="DELIVERED"?"none":"flex";
@@ -520,8 +582,8 @@ function pickStatus(s){closeModal();saveCurrent({status:s});whatsapp(Object.assi
 function openDeliver(){
   var adv=+current.advance||0;
   modal('<h3>Mark delivered</h3><p>Record the final charge for today\'s earnings.</p>'+
-    '<div class="field"><label>Parts used (optional)</label><input id="mParts" placeholder="e.g. Display"></div>'+
-    '<div class="field"><label>Parts cost (optional)</label><input id="mPcost" inputmode="numeric" placeholder="0"></div>'+
+    '<div class="field"><label>Parts used (optional)</label><input id="mParts" placeholder="e.g. Display" value="'+((current.usedParts||[]).map(function(p){return p.name+(p.qty>1?(" ×"+p.qty):"")}).join(", "))+'"></div>'+
+    '<div class="field"><label>Parts cost (optional)</label><input id="mPcost" inputmode="numeric" placeholder="0" value="'+(current.partsCost||"")+'"></div>'+
     '<div class="field"><label>Final charge to customer (₹)</label><input id="mCharge" inputmode="numeric" value="'+(current.estimate||"")+'" oninput="calcDelBal()"></div>'+
     (adv?'<div class="field"><label>Advance already paid</label><input readonly style="background:#f1f5f9" value="₹'+adv+'"></div>':'')+
     '<div class="field"><label>Balance to collect now</label><input id="mBal" readonly style="background:#f1f5f9;font-weight:700" value="₹'+Math.max(0,(+current.estimate||0)-adv)+'"></div>'+
@@ -572,6 +634,7 @@ function deleteCurrent(){
     '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
 function confirmDelete(){var j=current;closeModal();(j.photos||[]).forEach(function(p){delPhoto(p)});
+  if(j.usedParts&&j.usedParts.length)reconcileStock(j.usedParts,[]);   // put stock back
   col().doc(j.id).delete().then(function(){toast("Deleted");go("home")}).catch(function(){toast("Couldn't delete");})}
 
 /* ---------- menu ---------- */
