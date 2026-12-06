@@ -1,0 +1,11 @@
+{
+  "name": "Cityikon IMEI Check",
+  "short_name": "IMEI Check",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#E53935",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23E53935'/%3E%3Crect x='60' y='34' width='72' height='124' rx='12' fill='none' stroke='white' stroke-width='9'/%3E%3Cpath d='M78 96 l12 12 l26 -28' fill='none' stroke='white' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E", "sizes": "192x192", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E53935">
+<title>Cityikon IMEI Check</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{--b1:#FB8C00;--b2:#E53935;--ink:#1f2937;--mut:#64748b;--bg:#eef1f5;--card:#fff;--line:#e6e9ef;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+  .hdr{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;
+    padding:calc(env(safe-area-inset-top,0px) + 22px) 20px 24px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(229,57,53,.25)}
+  .hdr h1{font-size:22px;font-weight:800;letter-spacing:.2px}
+  .hdr .sub{opacity:.95;font-size:13px;margin-top:3px;font-weight:600}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,30,50,.06)}
+  label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+  .hint{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5}
+  input{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:14px;font-size:20px;letter-spacing:1px;font-weight:700;color:var(--ink);text-align:center}
+  input.model{font-size:15px;letter-spacing:0;text-align:left;font-weight:500}
+  input:focus{outline:none;border-color:var(--b1);box-shadow:0 0 0 3px rgba(251,140,0,.15)}
+  .status{margin-top:10px;font-size:15px;font-weight:800;text-align:center;min-height:22px}
+  .ok{color:#059669}.bad{color:#dc2626}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px;color:#fff}
+  .btn.sms{background:#059669}.btn.portal{background:#2563eb}.btn.ghost{background:#f1f3f7;color:var(--ink)}
+  .btn:disabled{opacity:.45}
+  .sechd{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--mut);text-transform:uppercase;margin:4px 0 8px}
+  .resrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .resbtn{flex:1;min-width:46%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
+  .resbtn.clean{color:#059669;border-color:#a7f3d0}.resbtn.bl{color:#dc2626;border-color:#fecaca}
+  .logitem{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .logitem:last-child{border-bottom:0}
+  .logitem .im{font-weight:700;font-size:14px}
+  .logitem .mt{font-size:12px;color:var(--mut)}
+  .badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .badge.clean{background:#d1fae5;color:#059669}.badge.bl{background:#fee2e2;color:#dc2626}.badge.other{background:#fef3c7;color:#b45309}
+  .del{margin-left:auto;background:none;border:0;color:#dc2626;font-size:16px;cursor:pointer}
+  .chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin-bottom:9px;color:#374151}
+  .chk b{color:var(--ink)}
+  .empty{text-align:center;color:var(--mut);font-size:13px;padding:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 18px;border-radius:30px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>📱 IMEI Check</h1>
+    <div class="sub">Before you buy a used phone — Cityikon Mobiles</div>
+  </div>
+  <div class="wrap">
+
+    <div class="card">
+      <label>Phone's IMEI number (15 digits)</label>
+      <input id="imei" inputmode="numeric" maxlength="19" placeholder="000000000000000" oninput="onImei()">
+      <div class="status" id="status"></div>
+      <div class="hint">💡 Dial <b>*#06#</b> on the phone to see its IMEI. Check it matches the box/bill.</div>
+      <button class="btn sms" id="smsBtn" disabled onclick="checkSms()">📩 Check status on 14422 (free SMS)</button>
+      <button class="btn portal" onclick="openPortal()">🌐 Open official CEIR / Sanchar Saathi</button>
+      <div class="hint">You'll get a reply from 14422 saying the phone is <b>normal</b>, or <b>blacklisted / duplicate / already in use</b>. If it's anything but normal — <b>don't buy it.</b></div>
+    </div>
+
+    <div class="card">
+      <div class="sechd">Save this check to your log</div>
+      <input class="model" id="model" placeholder="Phone model (optional) e.g. Redmi Note 12">
+      <div class="hint" style="margin-top:8px">After 14422 replies, tap the result to save it:</div>
+      <div class="resrow">
+        <button class="resbtn clean" onclick="save('Clean')">✅ Clean</button>
+        <button class="resbtn bl" onclick="save('Blacklisted')">⛔ Blacklisted</button>
+        <button class="resbtn" onclick="save('Duplicate')">⚠️ Duplicate</button>
+        <button class="resbtn" onclick="save('Already in use')">⚠️ In use</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sechd">Also check before buying</div>
+      <div class="chk">🔓 <span><b>No account lock.</b> Make the seller remove their Google / Mi / iCloud account in front of you. A locked phone can be stolen.</span></div>
+      <div class="chk">🧾 <span><b>Original bill + seller's ID.</b> Keep a copy. No bill or a rush to sell = warning.</span></div>
+      <div class="chk">🔢 <span><b>IMEI matches</b> the *#06# screen, the box, and the bill.</span></div>
+      <div class="chk">💰 <span><b>Too cheap?</b> A price far below market is a red flag.</span></div>
+    </div>
+
+    <div class="card">
+      <div class="sechd">Checked phones log</div>
+      <div id="log"></div>
+    </div>
+
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+function $(id){return document.getElementById(id)}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},1800)}
+function digits(s){return (s||"").replace(/\D/g,"")}
+
+function luhnValid(num){
+  if(!/^\d{15}$/.test(num))return false;
+  var sum=0,alt=false;
+  for(var i=num.length-1;i>=0;i--){var d=+num[i];if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}
+  return sum%10===0;
+}
+function curImei(){return digits($("imei").value)}
+function onImei(){
+  var im=curImei(),st=$("status"),ok=false;
+  if(im.length===0){st.textContent="";}
+  else if(im.length<15){st.textContent="Keep typing… "+im.length+"/15";st.className="status";}
+  else if(im.length>15){st.textContent="✗ Too long — IMEI is 15 digits";st.className="status bad";}
+  else if(luhnValid(im)){st.textContent="✓ Valid IMEI number";st.className="status ok";ok=true;}
+  else{st.textContent="✗ Not a valid IMEI (failed checksum)";st.className="status bad";}
+  $("smsBtn").disabled=!(im.length===15);  // allow SMS check even if checksum odd, 14422 is authority
+}
+function checkSms(){
+  var im=curImei();if(im.length!==15){toast("Enter the 15-digit IMEI");return}
+  window.location.href="sms:14422?body="+encodeURIComponent("KYM "+im);
+}
+function openPortal(){window.open("https://www.sancharsaathi.gov.in/","_blank")}
+
+function getLog(){try{return JSON.parse(localStorage.getItem("imei_log")||"[]")}catch(e){return[]}}
+function setLog(a){try{localStorage.setItem("imei_log",JSON.stringify(a))}catch(e){}}
+function save(result){
+  var im=curImei();if(im.length!==15){toast("Enter the IMEI first");return}
+  var a=getLog();
+  a.unshift({imei:im,model:$("model").value.trim(),result:result,date:new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})});
+  setLog(a);renderLog();toast("Saved to log");
+  $("model").value="";
+}
+function badgeClass(r){if(r==="Clean")return"clean";if(r==="Blacklisted")return"bl";return"other"}
+function renderLog(){
+  var a=getLog(),c=$("log");
+  if(!a.length){c.innerHTML='<div class="empty">No phones checked yet.</div>';return}
+  c.innerHTML=a.map(function(e,i){
+    return '<div class="logitem"><div><div class="im">'+e.imei+'</div><div class="mt">'+(e.model?e.model+" · ":"")+e.date+'</div></div>'+
+      '<span class="badge '+badgeClass(e.result)+'">'+e.result+'</span>'+
+      '<button class="del" onclick="delLog('+i+')">✕</button></div>';
+  }).join("");
+}
+function delLog(i){var a=getLog();a.splice(i,1);setLog(a);renderLog()}
+renderLog();
+</script>
+</body>
+</html>
