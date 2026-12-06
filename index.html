@@ -309,9 +309,51 @@
 </section>
 
 <!-- ===== bottom tab bar ===== -->
+<!-- ===== IMEI check ===== -->
+<section id="ihome" class="screen">
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">🔎</div>
+      <div><h1>IMEI Check</h1><div class="sub">Before buying a used phone</div></div>
+      <button class="menuBtn" onclick="openMenu()">⋮</button>
+    </div>
+  </div>
+  <div class="body">
+    <div class="field"><label>Phone's IMEI (15 digits)</label>
+      <input id="iImei" inputmode="numeric" maxlength="19" placeholder="000000000000000" oninput="iCheck()" style="text-align:center;font-size:19px;letter-spacing:1px;font-weight:700">
+      <div id="iStatus" style="text-align:center;font-weight:800;margin-top:8px;min-height:20px"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5">💡 Dial <b>*#06#</b> on the phone to see its IMEI. Check it matches the box/bill.</div>
+    </div>
+    <button class="btn" id="iSmsBtn" disabled style="background:#059669;color:#fff" onclick="iSms()">📩 Check status on 14422 (free SMS)</button>
+    <button class="btn" style="background:#2563eb;color:#fff;margin-top:8px" onclick="iPortal()">🌐 Official CEIR / Sanchar Saathi</button>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">14422 replies saying the phone is <b>normal</b>, or <b>blacklisted / duplicate / already in use</b>. Anything but normal — <b>don't buy it.</b></div>
+
+    <div class="sechd">Save this check to your log</div>
+    <div class="field"><input id="iModel" placeholder="Model (optional) e.g. Redmi Note 12"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" style="flex:1;min-width:46%;color:#059669" onclick="iSave('Clean')">✅ Clean</button>
+      <button class="btn ghost" style="flex:1;min-width:46%;color:#dc2626" onclick="iSave('Blacklisted')">⛔ Blacklisted</button>
+      <button class="btn ghost" style="flex:1;min-width:46%" onclick="iSave('Duplicate')">⚠️ Duplicate</button>
+      <button class="btn ghost" style="flex:1;min-width:46%" onclick="iSave('Already in use')">⚠️ In use</button>
+    </div>
+
+    <div class="sechd">Also check before buying</div>
+    <div class="card" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;font-size:13.5px;line-height:1.5;color:#374151">
+      <div>🔓 <b>No account lock.</b> Make the seller remove their Google / Mi / iCloud account in front of you.</div>
+      <div>🧾 <b>Original bill + seller's ID.</b> Keep a copy. No bill or a rush to sell = warning.</div>
+      <div>🔢 <b>IMEI matches</b> the *#06# screen, the box, and the bill.</div>
+      <div>💰 <b>Too cheap?</b> A price far below market is a red flag.</div>
+    </div>
+
+    <div class="sechd">Checked phones log</div>
+    <div id="iLog"></div>
+  </div>
+</section>
+
 <nav class="tabbar" id="tabbar">
   <button id="tabRep" onclick="switchTab('repairs')"><span class="ic">🔧</span>Repairs</button>
   <button id="tabParts" onclick="switchTab('parts')"><span class="ic">📦</span>Parts</button>
+  <button id="tabImei" onclick="switchTab('imei')"><span class="ic">🔎</span>IMEI</button>
 </nav>
 
 <div id="modalHost"></div>
@@ -326,13 +368,13 @@ var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
 var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="";
-var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[], _smsText="";
+var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[], _smsText="", ilog=[];
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s)}
-function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome")}
-function switchTab(which){go(which==="parts"?"phome":"home")}
+function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabImei").classList.toggle("on",s==="ihome")}
+function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":"home")}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
 function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
@@ -382,9 +424,10 @@ function startApp(){
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
     var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
-    all=docs.filter(function(o){return o._kind!=="part"});
+    all=docs.filter(function(o){return !o._kind});
     pall=docs.filter(function(o){return o._kind==="part"});
-    render();prender();
+    ilog=docs.filter(function(o){return o._kind==="imei"});
+    render();prender();irender();
   },function(){toast("Offline — showing saved data")});
 }
 
@@ -762,6 +805,39 @@ function pdeleteCurrent(){
     '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
 function pconfirmDelete(){var id=peditId;closeModal();pcol().doc(id).delete().then(function(){toast("Deleted");switchTab("parts")}).catch(function(){toast("Couldn't delete")});}
+
+/* ================= IMEI CHECK ================= */
+function iDig(){return ($("iImei").value||"").replace(/\D/g,"")}
+function iLuhn(num){if(!/^\d{15}$/.test(num))return false;var s=0,a=false;for(var i=num.length-1;i>=0;i--){var d=+num[i];if(a){d*=2;if(d>9)d-=9;}s+=d;a=!a;}return s%10===0;}
+function iCheck(){
+  var im=iDig(),st=$("iStatus");
+  if(im.length===0){st.textContent="";st.style.color="";}
+  else if(im.length<15){st.textContent="Keep typing… "+im.length+"/15";st.style.color="var(--muted)";}
+  else if(im.length>15){st.textContent="✗ Too long — IMEI is 15 digits";st.style.color="#dc2626";}
+  else if(iLuhn(im)){st.textContent="✓ Valid IMEI number";st.style.color="#059669";}
+  else{st.textContent="✗ Not a valid IMEI (failed checksum)";st.style.color="#dc2626";}
+  $("iSmsBtn").disabled=(im.length!==15);
+}
+function iSms(){var im=iDig();if(im.length!==15){toast("Enter the 15-digit IMEI");return}window.location.href="sms:14422?body="+encodeURIComponent("KYM "+im);}
+function iPortal(){window.open("https://www.sancharsaathi.gov.in/","_blank")}
+function iSave(result){
+  var im=iDig();if(im.length!==15){toast("Enter the IMEI first");return}
+  var id=col().doc().id;
+  col().doc(id).set({_kind:"imei",imei:im,model:$("iModel").value.trim(),result:result,createdAt:Date.now()}).then(function(){toast("Saved to log")}).catch(function(){toast("Saved offline")});
+  $("iModel").value="";
+}
+function iBadge(r){if(r==="Clean")return"#059669";if(r==="Blacklisted")return"#dc2626";return"#b45309"}
+function irender(){
+  var c=$("iLog");if(!c)return;
+  if(!ilog.length){c.innerHTML='<div class="empty">No phones checked yet.</div>';return}
+  c.innerHTML=ilog.map(function(e){
+    var d=e.createdAt?new Date(e.createdAt).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"";
+    return '<div class="row" style="align-items:center"><div style="flex:1"><div style="font-weight:700">'+esc(e.imei||"")+'</div><div style="font-size:12px;color:var(--muted)">'+(e.model?esc(e.model)+" · ":"")+d+'</div></div>'+
+      '<span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;background:'+iBadge(e.result)+'">'+esc(e.result||"")+'</span>'+
+      '<button class="del" style="background:none;border:0;color:#dc2626;font-size:16px;margin-left:10px" onclick="iDelete(\''+e.id+'\')">✕</button></div>';
+  }).join("");
+}
+function iDelete(id){col().doc(id).delete().then(function(){toast("Removed")}).catch(function(){toast("Couldn't remove")})}
 
 boot();
 </script>
