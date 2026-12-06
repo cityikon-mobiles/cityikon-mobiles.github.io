@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Noor — Islamic Clock</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:#fff; overflow:hidden; position:relative;
+    background:#1a0b0b;
+    min-height:100vh; min-height:100dvh;
+    -webkit-user-select:none; user-select:none;
+  }
+  /* --- Scenic background (pure CSS/SVG, no external image) --- */
+  .sky {
+    position:fixed; inset:0; z-index:0;
+    background:linear-gradient(180deg,#2b0f14 0%,#6e1f22 30%,#b5423a 55%,#d9663f 72%,#3a1418 100%);
+  }
+  .sun {
+    position:fixed; left:50%; top:46%; transform:translate(-50%,-50%);
+    width:min(78vw,340px); height:min(78vw,340px); border-radius:50%;
+    background:radial-gradient(circle,#ffd9a0 0%,#ff9d5c66 40%,transparent 70%);
+    z-index:0; opacity:.55; filter:blur(4px);
+  }
+  .silhouette { position:fixed; left:0; right:0; bottom:0; z-index:1; width:100%; display:block; }
+  .scrim { position:fixed; inset:0; z-index:2;
+    background:linear-gradient(180deg,rgba(20,6,8,.45) 0%,rgba(20,6,8,0) 25%,rgba(20,6,8,0) 55%,rgba(20,6,8,.75) 100%); }
+  /* --- Foreground content --- */
+  .wrap {
+    position:relative; z-index:3;
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding:calc(env(safe-area-inset-top,0px) + 28px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);
+  }
+  .top { text-align:center; }
+  .date { font-size:21px; font-weight:600; letter-spacing:.3px; opacity:.97; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .clock { font-size:min(28vw,122px); font-weight:800; line-height:.95; margin-top:2px;
+    letter-spacing:-2px; text-shadow:0 4px 24px rgba(0,0,0,.45); }
+  .mid { margin-top:18px; display:flex; gap:14px; align-items:flex-start; justify-content:space-between; }
+  .verse { flex:1; min-width:0; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .verse .ref { font-size:15px; font-weight:700; opacity:.95; }
+  .verse .ar { font-size:19px; line-height:1.9; margin:4px 0 6px; direction:rtl; font-weight:500; opacity:.96;
+    font-family:"Noto Naskh Arabic","Traditional Arabic","Scheherazade",serif; }
+  .verse .tr { font-size:14.5px; line-height:1.45; opacity:.95; }
+  .prayers { text-align:right; flex-shrink:0; font-size:14px; line-height:1.7; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .prayers .ptime { font-weight:600; }
+  .prayers .lbl { opacity:.8; }
+  .countdown { margin-top:8px; font-size:30px; font-weight:800; letter-spacing:.5px; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .countdown small { display:block; font-size:12px; font-weight:600; opacity:.8; letter-spacing:.5px; margin-top:1px; }
+  .spacer { flex:1; }
+  .foot { text-align:center; font-size:12px; opacity:.6; margin-top:10px; }
+  .foot b { opacity:.9; }
+  .enable {
+    position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 70px); transform:translateX(-50%);
+    z-index:5; background:rgba(255,255,255,.16); backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.25); color:#fff; padding:12px 20px; border-radius:30px;
+    font-size:14px; font-weight:600; display:none; cursor:pointer;
+  }
+  .tapnote { position:fixed; right:16px; top:calc(env(safe-area-inset-top,0px) + 14px); z-index:5;
+    font-size:11px; opacity:.5; }
+  @media (max-height:680px){ .clock{font-size:min(24vw,96px);} .verse .ar{display:none;} }
+</style>
+</head>
+<body onclick="newVerse()">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <div class="scrim"></div>
+  <svg class="silhouette" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#1a0a0d">
+      <rect x="0" y="120" width="400" height="60"/>
+      <!-- minarets -->
+      <rect x="60" y="40" width="7" height="90"/><circle cx="63.5" cy="38" r="6"/>
+      <rect x="330" y="40" width="7" height="90"/><circle cx="333.5" cy="38" r="6"/>
+      <rect x="120" y="55" width="6" height="75"/><circle cx="123" cy="53" r="5"/>
+      <rect x="275" y="55" width="6" height="75"/><circle cx="278" cy="53" r="5"/>
+      <!-- main dome -->
+      <path d="M160 130 L160 95 Q160 60 200 55 Q240 60 240 95 L240 130 Z"/>
+      <circle cx="200" cy="50" r="7"/>
+      <!-- side domes -->
+      <path d="M95 130 L95 108 Q95 88 115 86 Q135 88 135 108 L135 130 Z"/>
+      <path d="M265 130 L265 108 Q265 88 285 86 Q305 88 305 108 L305 130 Z"/>
+      <!-- city blocks -->
+      <rect x="10" y="112" width="40" height="18"/><rect x="345" y="110" width="45" height="20"/>
+    </g>
+  </svg>
+
+  <div class="tapnote">tap for new verse</div>
+  <div class="wrap">
+    <div class="top">
+      <div class="date" id="date">—</div>
+      <div class="clock" id="clock">--:--</div>
+    </div>
+    <div class="mid">
+      <div class="verse">
+        <div class="ref" id="vref">Loading verse…</div>
+        <div class="ar" id="var"></div>
+        <div class="tr" id="vtr"></div>
+      </div>
+      <div class="prayers" id="prayers">
+        <div class="countdown" id="cd">—<small id="cdlbl">next prayer</small></div>
+        <div id="plist"></div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="foot">﷽ &nbsp;·&nbsp; <b>Noor</b></div>
+  </div>
+  <button class="enable" id="enableBtn" onclick="askLoc(event)">📍 Enable location for prayer times</button>
+
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/dist/adhan.umd.min.js"></script>
+<script>
+var LS = window.localStorage;
+function $(id){return document.getElementById(id);}
+function pad(n){return (n<10?"0":"")+n;}
+
+/* ---------- Clock + date ---------- */
+function tick(){
+  var d=new Date();
+  $("clock").textContent = pad(d.getHours())+":"+pad(d.getMinutes());
+  var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var mon=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  $("date").textContent = days[d.getDay()]+", "+mon[d.getMonth()]+" "+d.getDate();
+  updateCountdown();
+}
+
+/* ---------- Prayer times (adhan.js, offline from location) ---------- */
+var coords=null;
+function loadCoords(){
+  try{var c=JSON.parse(LS.getItem("noor_coords")||"null");if(c&&c.lat)coords=c;}catch(e){}
+}
+function saveCoords(lat,lng){coords={lat:lat,lng:lng};try{LS.setItem("noor_coords",JSON.stringify(coords));}catch(e){}}
+function askLoc(ev){ if(ev)ev.stopPropagation();
+  if(!navigator.geolocation){return;}
+  navigator.geolocation.getCurrentPosition(function(p){
+    saveCoords(p.coords.latitude,p.coords.longitude);
+    $("enableBtn").style.display="none";
+    renderPrayers();
+  },function(){ $("enableBtn").style.display="block"; },{enableHighAccuracy:false,timeout:10000,maximumAge:3600000});
+}
+function fmt12(d){var h=d.getHours(),m=d.getMinutes(),ap=h>=12?"PM":"AM";h=h%12;if(h===0)h=12;return h+":"+pad(m)+" "+ap;}
+function getTimes(date){
+  if(!coords||!window.adhan)return null;
+  var cc=new adhan.Coordinates(coords.lat,coords.lng);
+  var params=adhan.CalculationMethod.Karachi();        // common in the subcontinent
+  params.madhab=adhan.Madhab.Hanafi;                    // Hanafi Asr (common here)
+  return new adhan.PrayerTimes(cc,date,params);
+}
+function renderPrayers(){
+  if(!coords){ $("enableBtn").style.display="block"; $("plist").innerHTML=""; $("cd").innerHTML='Set location<small>for prayer times</small>'; return; }
+  var pt=getTimes(new Date());
+  if(!pt)return;
+  var rows=[["Fajr",pt.fajr],["Dhuhr",pt.dhuhr],["Asr",pt.asr],["Maghrib",pt.maghrib],["Isha",pt.isha]];
+  $("plist").innerHTML = rows.map(function(r){return '<div><span class="lbl">'+r[0]+'</span> <span class="ptime">'+fmt12(r[1])+'</span></div>';}).join("");
+  updateCountdown();
+}
+function nextPrayerInfo(){
+  if(!coords)return null;
+  var now=new Date();
+  var pt=getTimes(now);
+  if(!pt)return null;
+  var order=[["Fajr",pt.fajr],["Dhuhr",pt.dhuhr],["Asr",pt.asr],["Maghrib",pt.maghrib],["Isha",pt.isha]];
+  for(var i=0;i<order.length;i++){ if(order[i][1]>now) return {name:order[i][0],time:order[i][1]}; }
+  // after Isha -> tomorrow Fajr
+  var tm=new Date(now); tm.setDate(now.getDate()+1);
+  var pt2=getTimes(tm);
+  return {name:"Fajr",time:pt2.fajr};
+}
+function updateCountdown(){
+  var info=nextPrayerInfo();
+  if(!info){return;}
+  var diff=Math.max(0,info.time-new Date());
+  var hh=Math.floor(diff/3600000), mm=Math.floor((diff%3600000)/60000);
+  $("cd").innerHTML = pad(hh)+":"+pad(mm)+'<small>until '+info.name+'</small>';
+}
+
+/* ---------- Daily Quran verse (fetched + cached) ---------- */
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function showVerse(v){
+  $("vref").textContent = v.ref;
+  $("var").textContent = v.ar||"";
+  $("vtr").textContent = v.tr||"";
+}
+function fetchVerse(force){
+  var n = 1 + Math.floor(Math.random()*6236);
+  $("vref").textContent="Loading verse…"; $("var").textContent=""; $("vtr").textContent="";
+  fetch("https://api.alquran.cloud/v1/ayah/"+n+"/editions/quran-uthmani,en.sahih")
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d||!d.data)throw 0;
+      var ar=d.data[0], en=d.data[1];
+      var v={ ref: en.surah.englishName+" "+en.surah.number+":"+en.numberInSurah,
+              ar: ar.text, tr: en.text };
+      showVerse(v);
+      try{ LS.setItem("noor_verse", JSON.stringify(v)); LS.setItem("noor_verse_day", todayKey()); }catch(e){}
+    })
+    .catch(function(){
+      // offline / failed: use cached if any
+      try{var cv=JSON.parse(LS.getItem("noor_verse")||"null");if(cv){showVerse(cv);return;}}catch(e){}
+      showVerse({ref:"Al-Fatihah 1:1", ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", tr:"In the name of Allah, the Entirely Merciful, the Especially Merciful."});
+    });
+}
+function newVerse(){ fetchVerse(true); }       // tap anywhere = new verse
+function dailyVerse(){
+  try{
+    var day=LS.getItem("noor_verse_day"), cv=JSON.parse(LS.getItem("noor_verse")||"null");
+    if(day===todayKey() && cv){ showVerse(cv); return; }
+  }catch(e){}
+  fetchVerse(false);
+}
+
+/* ---------- Keep screen awake while open (best effort) ---------- */
+var wl=null;
+async function keepAwake(){ try{ if('wakeLock' in navigator){ wl=await navigator.wakeLock.request('screen'); } }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ keepAwake(); tick(); renderPrayers(); } });
+
+/* ---------- Boot ---------- */
+loadCoords();
+tick(); setInterval(tick,1000);
+dailyVerse();
+if(coords){ renderPrayers(); } else { askLoc(); }   // try silently; shows button if blocked
+keepAwake();
+</script>
+</body>
+</html>
