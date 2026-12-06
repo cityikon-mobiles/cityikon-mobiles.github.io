@@ -326,7 +326,7 @@ var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
 var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="";
-var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[];
+var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[], _smsText="";
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
@@ -622,12 +622,21 @@ function buildMsg(job){
   else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
   else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news! Your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
   else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+payIn+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
-  _msgIntl=intl;_msgDigits=digits;_msgText=msg;return true;
+  // --- Short plain-text SMS (no emoji / no ₹ so it stays 1 message, number visible) ---
+  var est=+j.estimate||0, fin=+j.finalCharge||0, bal=Math.max(0,est-adv);
+  var shop="Cityikon Mobiles", tel=" Call 9596547195.";
+  var sms;
+  if(j.status==="READY")sms=shop+": Hi "+nm+", your "+dev+" (Token #"+j.token+") is ready for pickup."+tel;
+  else if(j.status==="DELIVERED")sms=shop+": Thank you "+nm+"! Your "+dev+" (Token #"+j.token+") has been delivered. Total Rs."+fin+"."+tel;
+  else if(j.status==="WAITING PART")sms=shop+": Hi "+nm+", we are arranging the part for your "+dev+" (Token #"+j.token+") and will resume soon."+tel;
+  else if(j.status==="IN PROGRESS")sms=shop+": Hi "+nm+", your "+dev+" (Token #"+j.token+") is now being repaired. We will update you."+tel;
+  else sms=shop+": Hi "+nm+", we received your "+dev+" for repair. Token #"+j.token+". Estimate Rs."+est+(adv?(", Advance Rs."+adv+", Balance Rs."+bal):"")+"."+tel;
+  _msgIntl=intl;_msgDigits=digits;_msgText=msg;_smsText=sms;return true;
 }
 /* Fire SMS automatically (free), and WhatsApp as before — same message */
 function whatsapp(job){
   if(!buildMsg(job))return;
-  var sms="sms:+"+_msgIntl+"?body="+encodeURIComponent(_msgText);
+  var sms="sms:+"+_msgIntl+"?body="+encodeURIComponent(_smsText||_msgText);
   var wa="https://wa.me/"+_msgIntl+"?text="+encodeURIComponent(_msgText);
   // SMS first (priority — it's free and must always go)
   var a=document.createElement("a");a.href=sms;document.body.appendChild(a);a.click();a.remove();
