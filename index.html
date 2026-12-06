@@ -633,16 +633,21 @@ function buildMsg(job){
   else sms=shop+": Hi "+nm+", we received your "+dev+" for repair. Token #"+j.token+". Estimate Rs."+est+(adv?(", Advance Rs."+adv+", Balance Rs."+bal):"")+"."+tel;
   _msgIntl=intl;_msgDigits=digits;_msgText=msg;_smsText=sms;return true;
 }
-/* Fire SMS automatically (free), and WhatsApp as before — same message */
+/* SMS fires now (free, priority); WhatsApp opens when you return to the app from SMS */
+var _pendingWa=null,_pendingWaAt=0;
 function whatsapp(job){
   if(!buildMsg(job))return;
   var sms="sms:+"+_msgIntl+"?body="+encodeURIComponent(_smsText||_msgText);
-  var wa="whatsapp://send?phone="+_msgIntl+"&text="+encodeURIComponent(_msgText);
-  // SMS first (priority — it's free and must always go)
+  _pendingWa="whatsapp://send?phone="+_msgIntl+"&text="+encodeURIComponent(_msgText);
+  _pendingWaAt=Date.now();
   var a=document.createElement("a");a.href=sms;document.body.appendChild(a);a.click();a.remove();
-  // WhatsApp opens right after — direct app link (no api.whatsapp.com "Open app" page)
-  setTimeout(function(){var w=document.createElement("a");w.href=wa;document.body.appendChild(w);w.click();w.remove();},700);
 }
+function fireWa(wa){var w=document.createElement("a");w.href=wa;document.body.appendChild(w);w.click();w.remove();}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&_pendingWa&&(Date.now()-_pendingWaAt<120000)){
+    var wa=_pendingWa;_pendingWa=null;setTimeout(function(){fireWa(wa)},350);
+  }
+});
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
 function deleteCurrent(){
   modal('<h3>Delete job #'+current.token+'?</h3><p>This permanently removes the record and its photos. This can\'t be undone.</p>'+
