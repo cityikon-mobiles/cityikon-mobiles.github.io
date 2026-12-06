@@ -514,11 +514,24 @@ function drawPhotoRow(){
 function onPhoto(ev){var f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
   resize(f).then(function(blob){var pid="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
     putPhoto(pid,blob).then(function(){editPhotos.push(pid);drawPhotoRow()}).catch(function(){toast("Couldn't save photo")})})}
+/* Running token numbers: first job is #2018, then 2019, 2020 ... (old random tokens are left as they are) */
+var TOKEN_START=2018;
+function nextToken(){
+  var n=TOKEN_START-1,used={};
+  all.forEach(function(j){var q=parseInt(j.seq,10);if(q>n)n=q;used[String(j.token)]=1});
+  var mine=0;try{mine=parseInt(localStorage.getItem("cityikon_tok"),10)||0}catch(e){}
+  if(mine>n)n=mine;
+  n++;
+  while(used[String(n)])n++;
+  try{localStorage.setItem("cityikon_tok",String(n))}catch(e){}
+  return String(n);
+}
 function saveJob(){
   var name=$("fName").value.trim(),brand=$("fBrand").value.trim();
   if(!name&&!brand){toast("Enter at least customer name or device");return}
   var base=editId?all.filter(function(j){return j.id===editId})[0]:null;
-  var j=base?Object.assign({},base):{status:"RECEIVED",dateIn:today(),createdAt:Date.now(),token:String((Date.now()%9000)+1000)};
+  var j=base?Object.assign({},base):{status:"RECEIVED",dateIn:today(),createdAt:Date.now(),token:nextToken()};
+  if(!base&&!j.seq)j.seq=parseInt(j.token,10);
   j.customerName=name;j.customerPhone=$("fPhone").value.trim();j.brand=brand;j.imei=$("fImei").value.trim();
   j.devicePass=$("fPass").value.trim();j.fault=$("fFault").value.trim();j.estimate=+($("fEst").value.trim())||0;j.advance=+($("fAdv").value.trim())||0;
   readParts();j.parts=editParts.filter(function(p){return (p.name||"").trim()||(p.warranty||"").trim()}).map(function(p){return {name:(p.name||"").trim(),warranty:(p.warranty||"").trim()}});
