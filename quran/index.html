@@ -9,6 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Noor — Islamic Clock</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; }
@@ -47,9 +50,10 @@
   .mid { margin-top:18px; display:flex; gap:14px; align-items:flex-start; justify-content:space-between; }
   .verse { flex:1; min-width:0; text-shadow:0 2px 8px rgba(0,0,0,.6); }
   .verse .ref { font-size:15px; font-weight:700; opacity:.95; }
-  .verse .ar { font-size:19px; line-height:1.9; margin:4px 0 6px; direction:rtl; font-weight:500; opacity:.96;
-    font-family:"Noto Naskh Arabic","Traditional Arabic","Scheherazade",serif; }
-  .verse .tr { font-size:14.5px; line-height:1.45; opacity:.95; }
+  .verse .ar { font-size:22px; line-height:1.9; margin:4px 0 10px; direction:rtl; text-align:right; font-weight:400; opacity:.98;
+    font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif; }
+  .verse .tr { font-size:17px; line-height:2.3; opacity:.96; direction:rtl; text-align:right;
+    font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif; }
   .prayers { text-align:right; flex-shrink:0; font-size:14px; line-height:1.7; text-shadow:0 2px 8px rgba(0,0,0,.6); }
   .prayers .ptime { font-weight:600; }
   .prayers .lbl { opacity:.8; }
@@ -66,7 +70,7 @@
   }
   .tapnote { position:fixed; right:16px; top:calc(env(safe-area-inset-top,0px) + 14px); z-index:5;
     font-size:11px; opacity:.5; }
-  @media (max-height:680px){ .clock{font-size:min(24vw,96px);} .verse .ar{display:none;} }
+  @media (max-height:680px){ .clock{font-size:min(22vw,88px);} .verse .ar{font-size:19px;line-height:1.7;} .verse .tr{font-size:15px;line-height:2;} }
 </style>
 </head>
 <body onclick="newVerse()">
@@ -190,20 +194,20 @@ function showVerse(v){
 function fetchVerse(force){
   var n = 1 + Math.floor(Math.random()*6236);
   $("vref").textContent="Loading verse…"; $("var").textContent=""; $("vtr").textContent="";
-  fetch("https://api.alquran.cloud/v1/ayah/"+n+"/editions/quran-uthmani,en.sahih")
+  fetch("https://api.alquran.cloud/v1/ayah/"+n+"/editions/quran-uthmani,ur.jalandhry")
     .then(function(r){return r.json();})
     .then(function(d){
       if(!d||!d.data)throw 0;
-      var ar=d.data[0], en=d.data[1];
-      var v={ ref: en.surah.englishName+" "+en.surah.number+":"+en.numberInSurah,
-              ar: ar.text, tr: en.text };
+      var ar=d.data[0], ur=d.data[1];
+      var v={ ref: ur.surah.englishName+" "+ur.surah.number+":"+ur.numberInSurah,
+              ar: ar.text, tr: ur.text };
       showVerse(v);
       try{ LS.setItem("noor_verse", JSON.stringify(v)); LS.setItem("noor_verse_day", todayKey()); }catch(e){}
     })
     .catch(function(){
       // offline / failed: use cached if any
       try{var cv=JSON.parse(LS.getItem("noor_verse")||"null");if(cv){showVerse(cv);return;}}catch(e){}
-      showVerse({ref:"Al-Fatihah 1:1", ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", tr:"In the name of Allah, the Entirely Merciful, the Especially Merciful."});
+      showVerse({ref:"Al-Fatihah 1:1", ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", tr:"شروع اللہ کے نام سے جو بڑا مہربان نہایت رحم والا ہے۔"});
     });
 }
 function newVerse(){ fetchVerse(true); }       // tap anywhere = new verse
