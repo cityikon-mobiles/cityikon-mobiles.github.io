@@ -113,6 +113,21 @@
   .chip:active{transform:scale(.96)}
   .statusopt:active{background:#f1f3f7}
   .field input:focus,.field textarea:focus{box-shadow:0 0 0 3px rgba(251,140,0,.15)}
+.field select{width:100%;background:#fff;border:1.5px solid #e6e9ef;border-radius:13px;padding:13px 14px;font-size:15px;color:var(--ink)}
+.field select:focus{outline:none;border-color:var(--brand1);box-shadow:0 0 0 3px rgba(251,140,0,.15)}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;display:none;z-index:30;background:#fff;border-top:1px solid #e6e9ef;box-shadow:0 -4px 16px rgba(20,30,50,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar.show{display:flex}
+.tabbar button{flex:1;border:0;background:none;padding:9px 0 11px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer}
+.tabbar button .ic{font-size:22px;line-height:1}
+.tabbar button.on{color:var(--brand2)}
+.fab{bottom:88px}
+.screen{padding-bottom:104px}
+.pqty{font-size:30px;font-weight:800;line-height:1}
+.pqtyrow{display:flex;align-items:center;gap:10px}
+.stepbtn{width:42px;height:42px;border-radius:13px;border:0;font-size:24px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stepbtn.plus{background:#10b981;color:#fff}
+.stepbtn.minus{background:#fee2e2;color:#dc2626}
+.lowbadge{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#dc2626;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
   .search:focus{outline:none;box-shadow:0 0 0 3px rgba(251,140,0,.15)}
   ::selection{background:rgba(251,140,0,.25)}
 </style>
@@ -229,6 +244,74 @@
   </div>
 </section>
 
+<!-- ===== PARTS: home ===== -->
+<section id="phome" class="screen">
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">📦</div>
+      <div><h1>Cityikon Parts</h1><div class="sub" id="psub">Spare parts stock</div></div>
+      <button class="menuBtn" onclick="openMenu()">⋮</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stItems">0</div><div class="l">Items</div></div>
+      <div class="stat"><div class="n" id="stUnits">0</div><div class="l">In stock</div></div>
+      <div class="stat"><div class="n" id="stLow">0</div><div class="l">Low</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <input class="search" id="psearch" placeholder="🔍  Search part or model" oninput="prender()">
+    <div class="chips" id="pchips"></div>
+    <div id="plist"></div>
+  </div>
+  <button class="fab" onclick="popenAdd()">+</button>
+</section>
+
+<!-- ===== PARTS: add / edit ===== -->
+<section id="pedit" class="screen">
+  <div class="toolbar"><button class="back" onclick="switchTab('parts')">←</button><h2 id="peditTitle">New part</h2></div>
+  <div class="body" style="padding-top:0">
+    <div class="field"><label>Part name</label><input id="pName" placeholder="e.g. Display, Battery, Charging port"></div>
+    <div class="field"><label>Category</label>
+      <select id="pCat">
+        <option>Display</option><option>Battery</option><option>Charging port</option><option>Back glass</option>
+        <option>Camera</option><option>Speaker</option><option>Mic</option><option>Flex / button</option>
+        <option>Glass / touch</option><option>Other</option>
+      </select></div>
+    <div class="field"><label>Compatible model / brand</label><input id="pModel" placeholder="e.g. Redmi Note 12"></div>
+    <div class="field"><label>Quantity in stock</label><input id="pQty" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label>Low-stock alert at</label><input id="pLow" inputmode="numeric" placeholder="2"></div>
+    <div class="field"><label>Cost price ₹ (what you paid)</label><input id="pCost" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label>Selling price ₹</label><input id="pPrice" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label>Supplier (optional)</label><input id="pSup" placeholder="Dealer name"></div>
+    <div class="field"><label>Notes (optional)</label><textarea id="pNotes" placeholder="Anything else"></textarea></div>
+    <button class="btn brand" onclick="psavePart()">Save part</button>
+    <button class="btn ghost" id="pDelBtn" style="display:none;margin-top:8px;color:#dc2626" onclick="pdeleteCurrent()">Delete part</button>
+  </div>
+</section>
+
+<!-- ===== PARTS: detail ===== -->
+<section id="pdetail" class="screen">
+  <div class="toolbar"><button class="back" onclick="switchTab('parts')">←</button><h2 id="pdTitle">Part</h2></div>
+  <div class="body" style="padding-top:0">
+    <div class="card" style="cursor:default">
+      <div class="pqtyrow" style="width:100%">
+        <div><div class="pqty" id="pdQty">0</div><div style="font-size:12px;color:var(--muted);font-weight:700">in stock</div></div>
+        <div style="flex:1"></div>
+        <button class="stepbtn minus" onclick="padjust(-1)">−</button>
+        <button class="stepbtn plus" onclick="padjust(1)">+</button>
+      </div>
+    </div>
+    <div class="card" style="cursor:default;flex-direction:column;align-items:stretch" id="pdInfo"></div>
+    <button class="btn brand" onclick="peditCurrent()">Edit part</button>
+  </div>
+</section>
+
+<!-- ===== bottom tab bar ===== -->
+<nav class="tabbar" id="tabbar">
+  <button id="tabRep" onclick="switchTab('repairs')"><span class="ic">🔧</span>Repairs</button>
+  <button id="tabParts" onclick="switchTab('parts')"><span class="ic">📦</span>Parts</button>
+</nav>
+
 <div id="modalHost"></div>
 <div class="toast" id="toast"></div>
 
@@ -241,10 +324,13 @@ var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
 var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="";
+var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null;
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
-function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0)}
+function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s)}
+function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome")}
+function switchTab(which){go(which==="parts"?"phome":"home")}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
 function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
@@ -278,14 +364,14 @@ function boot(){
   var cfg=(EMBEDDED_CONFIG&&EMBEDDED_CONFIG.apiKey)?EMBEDDED_CONFIG:null;
   if(!cfg){try{var s=JSON.parse(localStorage.getItem("cityikon_fb"));if(s&&s.apiKey)cfg=s}catch(e){}}
   if(cfg&&cfg.apiKey){initFirebase(cfg)} else {go("setup")}
-  buildChips();
+  buildChips();pbuildChips();
 }
 
 /* ---------- auth ---------- */
 function doLogin(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||!p){toast("Enter email and password");return}auth.signInWithEmailAndPassword(e,p).catch(function(x){toast("Login failed: "+x.message)})}
 function doCreate(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||p.length<6){toast("Enter email and a 6+ char password");return}auth.createUserWithEmailAndPassword(e,p).catch(function(x){toast("Couldn't create: "+x.message)})}
 function doForgot(){var e=$("liEmail").value.trim();if(!e){toast("Type your email first");return}auth.sendPasswordResetEmail(e).then(function(){toast("Reset link sent to "+e)}).catch(function(x){toast(x.message)})}
-function logout(){if(unsub){unsub();unsub=null}auth.signOut()}
+function logout(){if(unsub){unsub();unsub=null}if(punsub){punsub();punsub=null}auth.signOut()}
 
 /* ---------- data ---------- */
 function col(){return db.collection("users").doc(auth.currentUser.uid).collection("jobs")}
@@ -296,6 +382,11 @@ function startApp(){
     all=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
     render();
   },function(){toast("Offline — showing saved data")});
+  if(punsub)punsub();
+  punsub=pcol().orderBy("createdAt","desc").onSnapshot(function(snap){
+    pall=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+    prender();
+  },function(){});
 }
 
 /* ---------- chips ---------- */
@@ -493,6 +584,82 @@ function openMenu(){
 function reconfig(){closeModal();var c=null;try{c=JSON.parse(localStorage.getItem("cityikon_fb"))}catch(e){}$("cfgText").value=c?JSON.stringify(c,null,2):"";go("setup")}
 
 /* ---------- service worker ---------- */
+/* ================= PARTS INVENTORY ================= */
+function pcol(){return db.collection("users").doc(auth.currentUser.uid).collection("parts")}
+var PCATS=["Display","Battery","Charging port","Back glass","Camera","Speaker","Mic","Flex / button","Glass / touch","Other"];
+function pbuildChips(){
+  var defs=[["ALL","All"],["LOW","Low stock"]].concat(PCATS.map(function(c){return [c,c]}));
+  $("pchips").innerHTML=defs.map(function(d){return '<button class="chip'+(pfilter===d[0]?" on":"")+'" onclick="psetFilter(\''+d[0]+'\')">'+d[1]+'</button>'}).join("");
+}
+function psetFilter(f){pfilter=f;pbuildChips();prender()}
+function prender(){
+  if(!auth||!auth.currentUser)return;
+  var q=($("psearch").value||"").trim().toLowerCase();
+  var l=pall.slice();
+  if(pfilter==="LOW")l=l.filter(function(p){return (+p.qty||0)<=(+p.low||0)});
+  else if(pfilter!=="ALL")l=l.filter(function(p){return (p.category||"Other")===pfilter});
+  if(q)l=l.filter(function(p){return[(p.name||""),(p.model||""),(p.category||""),(p.supplier||"")].join(" ").toLowerCase().indexOf(q)>=0});
+  var units=pall.reduce(function(s,p){return s+(+p.qty||0)},0);
+  var low=pall.filter(function(p){return (+p.qty||0)<=(+p.low||0)}).length;
+  var val=pall.reduce(function(s,p){return s+(+p.qty||0)*(+p.cost||0)},0);
+  $("stItems").textContent=pall.length;$("stUnits").textContent=units;$("stLow").textContent=low;
+  $("psub").textContent="Stock value ₹"+val.toLocaleString("en-IN");
+  if(!l.length){$("plist").innerHTML='<div class="empty">No parts here yet.<br>Tap + to add a spare part.</div>';return}
+  l.sort(function(a,b){return (a.name||"").localeCompare(b.name||"")});
+  $("plist").innerHTML=l.map(function(p){
+    var qty=+p.qty||0, isLow=qty<=(+p.low||0);
+    var c=isLow?"#dc2626":"#10b981";
+    return '<div class="card" onclick="popenDetail(\''+p.id+'\')">'+
+      '<div class="bar" style="background:'+c+'"></div>'+
+      '<div class="thumb" style="background:linear-gradient(135deg,'+c+'cc,'+c+')">📦</div>'+
+      '<div class="meta"><div class="top"><span class="nm">'+esc(p.name||"Part")+'</span>'+(isLow?'<span class="lowbadge">LOW</span>':'')+'</div>'+
+      '<div class="dv">'+esc(p.model||p.category||"—")+'</div>'+
+      '<div class="ft">'+(p.price?("Sells ₹"+p.price):"")+(p.supplier?("  ·  "+esc(p.supplier)):"")+'</div></div>'+
+      '<div class="pill" style="background:'+c+'">'+qty+'</div></div>';
+  }).join("");
+}
+function popenAdd(){peditId=null;$("peditTitle").textContent="New part";
+  ["pName","pModel","pQty","pCost","pPrice","pSup","pNotes"].forEach(function(i){$(i).value=""});
+  $("pLow").value="2";$("pCat").value="Display";$("pDelBtn").style.display="none";go("pedit");}
+function peditCurrent(){var p=pcurrent;if(!p)return;peditId=p.id;$("peditTitle").textContent="Edit part";
+  $("pName").value=p.name||"";$("pCat").value=p.category||"Other";$("pModel").value=p.model||"";
+  $("pQty").value=(p.qty!=null?p.qty:"");$("pLow").value=(p.low!=null?p.low:"2");
+  $("pCost").value=p.cost||"";$("pPrice").value=p.price||"";$("pSup").value=p.supplier||"";$("pNotes").value=p.notes||"";
+  $("pDelBtn").style.display="block";go("pedit");}
+function psavePart(){
+  var name=$("pName").value.trim();
+  if(!name){toast("Enter a part name");return}
+  var base=peditId?pall.filter(function(p){return p.id===peditId})[0]:null;
+  var p=base?Object.assign({},base):{createdAt:Date.now()};
+  p.name=name;p.category=$("pCat").value;p.model=$("pModel").value.trim();
+  p.qty=+($("pQty").value.trim())||0;p.low=+($("pLow").value.trim())||0;
+  p.cost=+($("pCost").value.trim())||0;p.price=+($("pPrice").value.trim())||0;
+  p.supplier=$("pSup").value.trim();p.notes=$("pNotes").value.trim();
+  var id=peditId||p.id||pcol().doc().id;p.id=id;var data=Object.assign({},p);delete data.id;
+  toast("Saving…");
+  pcol().doc(id).set(data).then(function(){toast("Saved");switchTab("parts")}).catch(function(){toast("Saved offline — will sync");switchTab("parts")});
+}
+function popenDetail(id){pcurrent=pall.filter(function(p){return p.id===id})[0];if(!pcurrent)return;prenderDetail(pcurrent);go("pdetail")}
+function prenderDetail(p){
+  $("pdTitle").textContent=p.name||"Part";
+  $("pdQty").textContent=(+p.qty||0);
+  var info=kv("Category",p.category)+kv("Model / brand",p.model)+kv("Cost price",p.cost?("₹"+p.cost):"")+kv("Selling price",p.price?("₹"+p.price):"")+kv("Low-stock alert",(p.low!=null?("≤ "+p.low):""))+kv("Supplier",p.supplier)+kv("Notes",p.notes);
+  $("pdInfo").innerHTML=info||'<div class="row"><span class="k">No details</span></div>';
+}
+function padjust(delta){
+  if(!pcurrent)return;
+  var q=Math.max(0,(+pcurrent.qty||0)+delta);
+  pcurrent.qty=q;$("pdQty").textContent=q;
+  pcol().doc(pcurrent.id).update({qty:q}).catch(function(){toast("Saved offline")});
+}
+function pdeleteCurrent(){
+  if(!peditId)return;
+  modal('<h3>Delete this part?</h3><p>This removes it from your stock list. This can\'t be undone.</p>'+
+    '<button class="btn" style="color:#fff;background:#dc2626" onclick="pconfirmDelete()">Delete</button>'+
+    '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
+}
+function pconfirmDelete(){var id=peditId;closeModal();pcol().doc(id).delete().then(function(){toast("Deleted");switchTab("parts")}).catch(function(){toast("Couldn't delete")});}
+
 boot();
 </script>
 </body>
