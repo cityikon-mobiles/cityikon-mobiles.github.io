@@ -276,12 +276,13 @@
   <div class="toolbar"><button class="back" onclick="switchTab('parts')">←</button><h2 id="peditTitle">New part</h2></div>
   <div class="body" style="padding-top:0">
     <div class="field"><label>Part name</label><input id="pName" placeholder="e.g. Display, Battery, Charging port"></div>
-    <div class="field"><label>Category</label>
-      <select id="pCat">
+    <div class="field"><label>Category (pick one or type your own)</label>
+      <input id="pCat" list="pCatList" placeholder="e.g. Display — or type a new one">
+      <datalist id="pCatList">
         <option>Display</option><option>Battery</option><option>Charging port</option><option>Back glass</option>
         <option>Camera</option><option>Speaker</option><option>Mic</option><option>Flex / button</option>
-        <option>Glass / touch</option><option>Other</option>
-      </select></div>
+        <option>Glass / touch</option><option>Motherboard</option><option>Accessory</option><option>Other</option>
+      </datalist></div>
     <div class="field"><label>Compatible model / brand</label><input id="pModel" placeholder="e.g. Redmi Note 12"></div>
     <div class="field"><label>Quantity in stock</label><input id="pQty" inputmode="numeric" placeholder="0"></div>
     <div class="field"><label>Low-stock alert at</label><input id="pLow" inputmode="numeric" placeholder="2"></div>
@@ -647,10 +648,11 @@ function reconfig(){closeModal();var c=null;try{c=JSON.parse(localStorage.getIte
 /* ================= PARTS INVENTORY ================= */
 /* Parts live in the same jobs collection (already allowed by your Firestore rules), tagged _kind:"part" */
 function pcol(){return col()}
-var PCATS=["Display","Battery","Charging port","Back glass","Camera","Speaker","Mic","Flex / button","Glass / touch","Other"];
 function pbuildChips(){
-  var defs=[["ALL","All"],["LOW","Low stock"]].concat(PCATS.map(function(c){return [c,c]}));
-  $("pchips").innerHTML=defs.map(function(d){return '<button class="chip'+(pfilter===d[0]?" on":"")+'" onclick="psetFilter(\''+d[0]+'\')">'+d[1]+'</button>'}).join("");
+  var cats={};pall.forEach(function(p){if(p.category)cats[p.category]=1});
+  var list=Object.keys(cats).sort();
+  var defs=[["ALL","All"],["LOW","Low stock"]].concat(list.map(function(c){return [c,c]}));
+  $("pchips").innerHTML=defs.map(function(d){return '<button class="chip'+(pfilter===d[0]?" on":"")+'" onclick="psetFilter(\''+d[0].replace(/'/g,"\\'")+'\')">'+esc(d[1])+'</button>'}).join("");
 }
 function psetFilter(f){pfilter=f;pbuildChips();prender()}
 function prender(){
@@ -665,6 +667,7 @@ function prender(){
   var val=pall.reduce(function(s,p){return s+(+p.qty||0)*(+p.cost||0)},0);
   $("stItems").textContent=pall.length;$("stUnits").textContent=units;$("stLow").textContent=low;
   $("psub").textContent="Stock value ₹"+val.toLocaleString("en-IN");
+  pbuildChips();
   if(!l.length){$("plist").innerHTML='<div class="empty">No parts here yet.<br>Tap + to add a spare part.</div>';return}
   l.sort(function(a,b){return (a.name||"").localeCompare(b.name||"")});
   $("plist").innerHTML=l.map(function(p){
