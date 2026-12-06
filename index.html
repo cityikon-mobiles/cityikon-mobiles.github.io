@@ -276,13 +276,9 @@
   <div class="toolbar"><button class="back" onclick="switchTab('parts')">←</button><h2 id="peditTitle">New part</h2></div>
   <div class="body" style="padding-top:0">
     <div class="field"><label>Part name</label><input id="pName" placeholder="e.g. Display, Battery, Charging port"></div>
-    <div class="field"><label>Category (pick one or type your own)</label>
-      <input id="pCat" list="pCatList" placeholder="e.g. Display — or type a new one">
-      <datalist id="pCatList">
-        <option>Display</option><option>Battery</option><option>Charging port</option><option>Back glass</option>
-        <option>Camera</option><option>Speaker</option><option>Mic</option><option>Flex / button</option>
-        <option>Glass / touch</option><option>Motherboard</option><option>Accessory</option><option>Other</option>
-      </datalist></div>
+    <div class="field"><label>Category</label>
+      <select id="pCat" onchange="onCatChange()"></select>
+      <input id="pCatCustom" placeholder="Type the new category name" style="display:none;margin-top:8px"></div>
     <div class="field"><label>Compatible model / brand</label><input id="pModel" placeholder="e.g. Redmi Note 12"></div>
     <div class="field"><label>Quantity in stock</label><input id="pQty" inputmode="numeric" placeholder="0"></div>
     <div class="field"><label>Low-stock alert at</label><input id="pLow" inputmode="numeric" placeholder="2"></div>
@@ -648,6 +644,20 @@ function reconfig(){closeModal();var c=null;try{c=JSON.parse(localStorage.getIte
 /* ================= PARTS INVENTORY ================= */
 /* Parts live in the same jobs collection (already allowed by your Firestore rules), tagged _kind:"part" */
 function pcol(){return col()}
+var PCATS_BASE=["Display","Battery","Charging port","Back glass","Camera","Speaker","Mic","Flex / button","Glass / touch","Motherboard","Accessory","Other"];
+function pfillCats(sel){
+  var extra={};pall.forEach(function(p){if(p.category&&PCATS_BASE.indexOf(p.category)<0)extra[p.category]=1});
+  var list=PCATS_BASE.concat(Object.keys(extra).sort());
+  var opts=list.map(function(c){return '<option value="'+esc(c)+'"'+(sel===c?' selected':'')+'>'+esc(c)+'</option>'}).join("");
+  opts+='<option value="__custom__">➕ Add custom…</option>';
+  $("pCat").innerHTML=opts;
+  $("pCatCustom").style.display="none";$("pCatCustom").value="";
+}
+function onCatChange(){
+  var cu=$("pCatCustom");
+  if($("pCat").value==="__custom__"){cu.style.display="block";cu.focus();}
+  else{cu.style.display="none";}
+}
 function pbuildChips(){
   var cats={};pall.forEach(function(p){if(p.category)cats[p.category]=1});
   var list=Object.keys(cats).sort();
@@ -684,9 +694,9 @@ function prender(){
 }
 function popenAdd(){peditId=null;$("peditTitle").textContent="New part";
   ["pName","pModel","pQty","pCost","pPrice","pSup","pNotes"].forEach(function(i){$(i).value=""});
-  $("pLow").value="2";$("pCat").value="Display";$("pDelBtn").style.display="none";go("pedit");}
+  $("pLow").value="2";pfillCats("Display");$("pDelBtn").style.display="none";go("pedit");}
 function peditCurrent(){var p=pcurrent;if(!p)return;peditId=p.id;$("peditTitle").textContent="Edit part";
-  $("pName").value=p.name||"";$("pCat").value=p.category||"Other";$("pModel").value=p.model||"";
+  $("pName").value=p.name||"";pfillCats(p.category||"Other");$("pModel").value=p.model||"";
   $("pQty").value=(p.qty!=null?p.qty:"");$("pLow").value=(p.low!=null?p.low:"2");
   $("pCost").value=p.cost||"";$("pPrice").value=p.price||"";$("pSup").value=p.supplier||"";$("pNotes").value=p.notes||"";
   $("pDelBtn").style.display="block";go("pedit");}
@@ -696,7 +706,8 @@ function psavePart(){
   var base=peditId?pall.filter(function(p){return p.id===peditId})[0]:null;
   var p=base?Object.assign({},base):{createdAt:Date.now()};
   p._kind="part";
-  p.name=name;p.category=$("pCat").value;p.model=$("pModel").value.trim();
+  var cat=$("pCat").value;if(cat==="__custom__")cat=($("pCatCustom").value.trim()||"Other");
+  p.name=name;p.category=cat;p.model=$("pModel").value.trim();
   p.qty=+($("pQty").value.trim())||0;p.low=+($("pLow").value.trim())||0;
   p.cost=+($("pCost").value.trim())||0;p.price=+($("pPrice").value.trim())||0;
   p.supplier=$("pSup").value.trim();p.notes=$("pNotes").value.trim();
