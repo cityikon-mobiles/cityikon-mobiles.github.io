@@ -637,11 +637,11 @@ function buildMsg(job){
 function whatsapp(job){
   if(!buildMsg(job))return;
   var sms="sms:+"+_msgIntl+"?body="+encodeURIComponent(_smsText||_msgText);
-  var wa="https://wa.me/"+_msgIntl+"?text="+encodeURIComponent(_msgText);
+  var wa="whatsapp://send?phone="+_msgIntl+"&text="+encodeURIComponent(_msgText);
   // SMS first (priority — it's free and must always go)
   var a=document.createElement("a");a.href=sms;document.body.appendChild(a);a.click();a.remove();
-  // WhatsApp opens right after, in its own tab, exactly as before
-  setTimeout(function(){window.open(wa,"_blank");},600);
+  // WhatsApp opens right after — direct app link (no api.whatsapp.com "Open app" page)
+  setTimeout(function(){var w=document.createElement("a");w.href=wa;document.body.appendChild(w);w.click();w.remove();},700);
 }
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
 function deleteCurrent(){
