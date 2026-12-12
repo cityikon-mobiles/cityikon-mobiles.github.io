@@ -182,11 +182,10 @@
 /* Used tab — its own teal identity */
 #uhome .hdr,#uform .hdr,#udetail .hdr,#usell .hdr,#urecover .hdr{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 #phome .hdr,#pedit .hdr,#pdetail .hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
-.hubwrap{padding:18px;padding-bottom:90px;display:flex;flex-direction:column;gap:14px}
-.hubbtn{background:#fff;border:0;border-radius:18px;padding:22px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
-.hubbtn .hic{font-size:34px;margin-bottom:5px}
-.hubbtn .ht{font-size:19px;font-weight:800;color:#1f2937}
-.hubbtn .hs{font-size:13px;color:#64748b}
+.repmenu{position:fixed;left:14px;bottom:calc(62px + env(safe-area-inset-bottom));width:210px;max-width:72%;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:60;overflow:hidden}
+.repmenu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:#fff;padding:15px 17px;font-size:15.5px;font-weight:600;color:#1f2937;text-align:left}
+.repmenu button+button{border-top:1px solid #eef0f4}
+.repmenu .ric{font-size:20px}
 .u-tabs button.on{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 .u-fab{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 18px rgba(13,148,136,.4)}
 .u-btn{background:linear-gradient(135deg,#14b8a6,#0d9488)}
@@ -219,17 +218,6 @@
     <button class="btn brand" onclick="doLogin()">Log in</button>
     <button class="btn ghost" onclick="doCreate()">Create account</button>
     <div class="link" onclick="doForgot()">Forgot password?</div>
-  </div>
-</section>
-
-<!-- REPAIRS HUB -->
-<section id="rephub" class="screen">
-  <div class="hdr">
-    <div class="brand"><div class="logo">🔧</div><div><h1>Cityikon Repairs</h1><div class="sub">Service &amp; Parts</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
-  </div>
-  <div class="hubwrap">
-    <button class="hubbtn" onclick="go('home')"><span class="hic">🔧</span><span class="ht">Service</span><span class="hs">Repair jobs, status &amp; customer updates</span></button>
-    <button class="hubbtn" onclick="go('phome')"><span class="hic">📦</span><span class="ht">Parts</span><span class="hs">Spare parts inventory &amp; stock</span></button>
   </div>
 </section>
 
@@ -483,8 +471,12 @@
   </div>
 </section>
 
+<div id="repMenu" class="repmenu" hidden>
+  <button onclick="repPick('home')"><span class="ric">🔧</span>Service</button>
+  <button onclick="repPick('phome')"><span class="ric">📦</span>Parts</button>
+</div>
 <nav class="tabbar" id="tabbar">
-  <button id="tabRep" onclick="go('rephub')"><span class="ic">🔧</span>Repairs</button>
+  <button id="tabRep" onclick="repToggle(event)"><span class="ic">🔧</span>Repairs</button>
   <button id="tabUsed" onclick="go('uhome')"><span class="ic">📱</span>Used</button>
 </nav>
 
@@ -507,29 +499,31 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
-var _CKROOTS={rephub:1,uhome:1,login:1,setup:1},_ckCur="rephub",_ckBound=false,_ckArm=0;
+var _CKROOTS={home:1,uhome:1,login:1,setup:1},_ckCur="home",_ckBound=false,_ckArm=0;
 function _ckParent(s){
   if(s==="uform"||s==="udetail"||s==="usell"||s==="urecover")return "uhome";
   if(s==="pedit"||s==="pdetail")return "phome";
-  if(s==="edit"||s==="detail")return "home";
-  if(s==="home"||s==="phome")return "rephub";
+  if(s==="phome")return "home";
   if(s==="ihome")return "uhome";
-  return "rephub";
+  return "home";
 }
 function _ckGuard(){try{history.pushState({ck:"g"},"")}catch(e){}}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);
-  _ckCur=s;
-  if(s==="rephub"||s==="uhome"){try{localStorage.setItem("ck_tab",s)}catch(e){}}
+  _ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;
+  if(s==="home"||s==="uhome"){try{localStorage.setItem("ck_tab",s)}catch(e){}}
   if(!_ckBound){_ckBound=true;try{history.replaceState({ck:"base"},"");_ckGuard();window.addEventListener("popstate",_ckBack)}catch(e){}}
 }
 function _ckBack(){
   if(!_CKROOTS[_ckCur]){go(_ckParent(_ckCur));_ckGuard();return;}
-  if(_ckCur!=="rephub"&&_ckCur!=="login"&&_ckCur!=="setup"){go("rephub");_ckGuard();return;}
+  if(_ckCur!=="home"&&_ckCur!=="login"&&_ckCur!=="setup"){go("home");_ckGuard();return;}
   var n=Date.now();
   if(n-_ckArm<2500){try{window.removeEventListener("popstate",_ckBack)}catch(e){}_ckBound=false;history.back();return;}
   _ckArm=n;toast("Press back again to exit");_ckGuard();
 }
-function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="rephub"||s==="home"||s==="phome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="rephub"||s==="home"||s==="phome");$("tabUsed").classList.toggle("on",s==="uhome")}
+function repToggle(e){if(e&&e.stopPropagation)e.stopPropagation();var m=$("repMenu");if(m)m.hidden=!m.hidden}
+function repPick(s){var m=$("repMenu");if(m)m.hidden=true;go(s)}
+document.addEventListener("click",function(e){var m=$("repMenu");if(m&&!m.hidden&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest("#tabRep")))m.hidden=true});
+function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home"||s==="phome");$("tabUsed").classList.toggle("on",s==="uhome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
 /* ===== Used Phones logic ===== */
 function uMoney(n){n=Math.round(n||0);return "₹"+n.toLocaleString("en-IN")}
@@ -730,7 +724,7 @@ function logout(){if(unsub){unsub();unsub=null}if(punsub){punsub();punsub=null}a
 /* ---------- data ---------- */
 function col(){return db.collection("users").doc(auth.currentUser.uid).collection("jobs")}
 function startApp(){
-  go((function(){try{var t=localStorage.getItem("ck_tab");return(t==="uhome")?t:"rephub"}catch(e){return "rephub"}})());
+  go((function(){try{var t=localStorage.getItem("ck_tab");return(t==="uhome")?t:"home"}catch(e){return "home"}})());
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
     var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
