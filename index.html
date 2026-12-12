@@ -634,7 +634,11 @@ function uSharePdf(blob,fname,text){var file=new File([blob],fname,{type:"applic
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:text}).catch(function(){});return;}
   var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);toast("Receipt downloaded — attach it in WhatsApp");}
 function uPdfReceipt(r){if(!window.jspdf){toast("Still loading — try again in a second");return}var kind=r.status==="sold"?"sale":"purchase";
-  var fname=(kind==="sale"?"Sale":"Purchase")+"-"+((r.brand||"phone")+"").replace(/\s+/g,"")+".pdf";uSharePdf(uMakePdf(r,kind),fname,uReceiptText(r,kind));}
+  var fname=(kind==="sale"?"Sale":"Purchase")+"-"+((r.brand||"phone")+"").replace(/\s+/g,"")+".pdf";
+  var blob=uMakePdf(r,kind);var intl=uIntl(kind==="sale"?r.buyerPh:r.sellerPh);
+  if(intl){var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},8000);
+    toast("PDF saved ✓  Opening chat — tap 📎 › Document › "+fname);setTimeout(function(){window.location.href="whatsapp://send?phone="+intl},1400);}
+  else{uSharePdf(blob,fname,uReceiptText(r,kind,true));}}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
 function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
