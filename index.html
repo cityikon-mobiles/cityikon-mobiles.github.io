@@ -614,13 +614,12 @@ function uMoneyPdf(n){return "Rs "+(Math.round(n||0)).toLocaleString("en-IN")}
 function uMakePdf(r,kind){var J=window.jspdf.jsPDF;var doc=new J({unit:"mm",format:"a6"});
   var W=105,M=9,sale=kind==="sale";
   var teal=[13,148,136],tLite=[230,248,244],ink=[31,41,55],mut=[120,130,140],ln=[228,232,237];
-  doc.setFillColor(teal[0],teal[1],teal[2]);doc.rect(0,0,W,4,'F');
-  doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(ink[0],ink[1],ink[2]);doc.text("CITYIKON MOBILES",W/2,16,{align:"center"});
-  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(mut[0],mut[1],mut[2]);doc.text("Mobile shop  .  Handwara  .  Since 2018",W/2,21,{align:"center"});
-  var tw=sale?36:46,ty=26;doc.setFillColor(teal[0],teal[1],teal[2]);doc.roundedRect((W-tw)/2,ty,tw,7.5,3.5,3.5,'F');
+  doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(ink[0],ink[1],ink[2]);doc.text("CITYIKON MOBILES",W/2,15,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(mut[0],mut[1],mut[2]);doc.text("New Bus Stand, Handwara",W/2,20,{align:"center"});
+  var tw=sale?36:46,ty=25;doc.setFillColor(teal[0],teal[1],teal[2]);doc.roundedRect((W-tw)/2,ty,tw,7.5,3.5,3.5,'F');
   doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(sale?"SALE RECEIPT":"PURCHASE RECEIPT",W/2,ty+5.1,{align:"center"});
-  try{if(doc.GState){doc.setGState(new doc.GState({opacity:0.06}));var ww=82;doc.addImage(ULOGO,'JPEG',(W-ww)/2,58,ww,ww);doc.setGState(new doc.GState({opacity:1}));}}catch(e){}
-  var y=43;
+  try{if(doc.GState){doc.setGState(new doc.GState({opacity:0.07}));var ww=46;doc.addImage(ULOGO,'JPEG',(W-ww)/2,68,ww,ww);doc.setGState(new doc.GState({opacity:1}));}}catch(e){}
+  var y=42;
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(mut[0],mut[1],mut[2]);doc.text("Date",M,y);
   doc.setFont("helvetica","bold");doc.setTextColor(ink[0],ink[1],ink[2]);doc.text(uFmtDate(sale?(r.sellDate||uToday()):(r.buyDate||uToday())),W-M,y,{align:"right"});
   y+=4;doc.setDrawColor(ln[0],ln[1],ln[2]);doc.line(M,y,W-M,y);y+=7;
