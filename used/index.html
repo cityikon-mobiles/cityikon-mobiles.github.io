@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FB8C00">
+<title>Cityikon Used Phone Register</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --brand1:#FB8C00; --brand2:#E53935; --bg:#eef1f6; --card:#fff; --ink:#1f2937; --muted:#64748b; --line:#eef0f4;
+  --stock:#10b981; --sold:#64748b; --danger:#e53935;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(20px + env(safe-area-inset-bottom));font-size:15px}
+.screen{display:none}
+.screen.on{display:block}
+/* header */
+.topbar{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;
+  padding:calc(30px + env(safe-area-inset-top)) 16px 16px;border-radius:0 0 22px 22px;position:relative}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}
+.brand h1{font-size:18px;margin:0;font-weight:700;line-height:1.15}
+.brand .sub{font-size:12px;opacity:.9;margin-top:2px}
+.sumrow{display:flex;gap:10px;margin-top:16px}
+.sumcard{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:11px 12px;backdrop-filter:blur(4px)}
+.sumcard .n{font-size:19px;font-weight:800;line-height:1.1}
+.sumcard .l{font-size:11px;opacity:.9;margin-top:3px}
+/* body */
+.wrap{padding:16px}
+.tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;margin:14px 16px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;margin-bottom:12px;background:var(--card)}
+.card{background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:11px;box-shadow:0 1px 5px rgba(0,0,0,.05);display:flex;gap:12px;align-items:center;cursor:pointer}
+.thumb{width:52px;height:52px;border-radius:12px;background:#f1f5f9;flex:0 0 auto;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:22px;color:#94a3b8;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.card .mid{flex:1;min-width:0}
+.card .mid .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .mid .s{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .right{text-align:right;flex:0 0 auto}
+.pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;color:#fff;display:inline-block}
+.pill.stock{background:var(--stock)}
+.pill.sold{background:var(--sold)}
+.card .right .pr{font-weight:800;font-size:14px;margin-top:6px}
+.profit{color:var(--stock)}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;font-size:14px}
+.empty .big{font-size:40px;margin-bottom:10px}
+/* FAB */
+.fab{position:fixed;left:50%;transform:translateX(calc(260px - 100%));bottom:calc(20px + env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;border:0;
+  font-size:30px;box-shadow:0 6px 18px rgba(229,57,53,.4);z-index:40}
+@media(max-width:520px){.fab{left:auto;right:18px;transform:none}}
+/* forms */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:15px;background:#fafbfc;font-family:inherit}
+.field textarea{min-height:64px;resize:vertical}
+.row2{display:flex;gap:10px}
+.row2 .field{flex:1}
+.imeichk{display:flex;gap:8px;align-items:center;margin-top:-6px;margin-bottom:13px;font-size:12.5px}
+.imeichk .ok{color:var(--stock);font-weight:700}
+.imeichk .bad{color:var(--danger);font-weight:700}
+.imeichk button{margin-left:auto;border:0;background:#eef2ff;color:#4f46e5;font-weight:700;padding:7px 11px;border-radius:9px;font-size:12px}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.photo{width:74px;height:74px;border-radius:12px;background:#f1f5f9;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;text-align:center}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border:0;width:20px;height:20px;border-radius:50%;font-size:13px;line-height:1}
+.addphoto{width:74px;height:74px;border-radius:12px;border:2px dashed #cbd5e1;background:#fafbfc;color:#94a3b8;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.addphoto .ic{font-size:22px}
+.btn{width:100%;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--brand1),var(--brand2));margin-top:6px}
+.btn.sold{background:linear-gradient(135deg,#10b981,#059669)}
+.btn.ghost{background:#f1f5f9;color:var(--ink)}
+.btn.dangr{background:#fff;color:var(--danger);border:1.5px solid #fecaca}
+.backbar{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.backbar button{background:rgba(255,255,255,.2);border:0;color:#fff;width:34px;height:34px;border-radius:10px;font-size:19px}
+.backbar h2{font-size:17px;margin:0;font-weight:700}
+/* detail */
+.dsec{background:var(--card);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.05)}
+.dsec h3{margin:0 0 11px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.dl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.dl:last-child{border-bottom:0}
+.dl .k{color:var(--muted)}
+.dl .v{font-weight:600;text-align:right}
+.dgrid{display:flex;gap:8px;flex-wrap:wrap}
+.dgrid img{width:88px;height:88px;border-radius:12px;object-fit:cover}
+.lead{font-size:20px;font-weight:800;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:11px 18px;border-radius:30px;font-size:13.5px;z-index:100;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+/* login */
+.loginwrap{padding:30px 22px;text-align:center}
+.loginwrap .big{font-size:52px;margin:30px 0 10px}
+.loginwrap h2{margin:0 0 4px}
+.loginwrap p{color:var(--muted);font-size:13px;margin:0 0 24px}
+.loginwrap .field{text-align:left}
+.muted{color:var(--muted);font-size:13px}
+.linkbtn{background:0;border:0;color:#4f46e5;font-weight:700;font-size:14px;margin-top:14px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+  <div class="loginwrap">
+    <div class="big">📱</div>
+    <h2>Cityikon Used Phones</h2>
+    <p>Second-hand phone register</p>
+    <div class="field"><label>Email</label><input id="liEmail" type="email" autocomplete="username" placeholder="you@email.com"></div>
+    <div class="field"><label>Password</label><input id="liPass" type="password" autocomplete="current-password" placeholder="••••••"></div>
+    <button class="btn" onclick="doLogin()">Log in</button>
+    <button class="linkbtn" onclick="doCreate()">Create an account</button>
+    <p class="hint">Use the same login as your repair app — all records sync to the same account.</p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">📱</div>
+      <div><h1>Used Phone Register</h1><div class="sub">Cityikon Mobiles</div></div>
+    </div>
+    <div class="sumrow">
+      <div class="sumcard"><div class="n" id="sStock">0</div><div class="l">In stock</div></div>
+      <div class="sumcard"><div class="n" id="sValue">₹0</div><div class="l">Stock value</div></div>
+      <div class="sumcard"><div class="n" id="sProfit">₹0</div><div class="l">Profit (month)</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button id="tabStock" class="on" onclick="setTab('stock')">In Stock</button>
+    <button id="tabSold" onclick="setTab('sold')">Sold</button>
+  </div>
+  <div class="wrap">
+    <input class="search" id="search" placeholder="🔍 Search IMEI, model, name…" oninput="render()">
+    <div id="list"></div>
+  </div>
+  <button class="fab" onclick="openAdd()">+</button>
+</div>
+
+<!-- ADD / EDIT -->
+<div id="form" class="screen">
+  <div class="topbar">
+    <div class="backbar"><button onclick="go('home')">←</button><h2 id="formTitle">Add Used Phone</h2></div>
+  </div>
+  <div class="wrap">
+    <div class="row2">
+      <div class="field"><label>Brand</label><input id="fBrand" placeholder="Samsung"></div>
+      <div class="field"><label>Model</label><input id="fModel" placeholder="Galaxy A14"></div>
+    </div>
+    <div class="field"><label>IMEI</label><input id="fImei" inputmode="numeric" placeholder="15-digit IMEI" oninput="imeiLive()"></div>
+    <div class="imeichk"><span id="imeiMsg"></span><button type="button" onclick="kymCheck()">KYM check (14422)</button></div>
+    <div class="field"><label>Condition / notes</label><textarea id="fCond" placeholder="Minor scratches, battery 90%, box + charger…"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Buy price ₹</label><input id="fBuy" inputmode="numeric" placeholder="8000"></div>
+      <div class="field"><label>Buy date</label><input id="fBuyDate" type="date"></div>
+    </div>
+
+    <div class="dsec" style="box-shadow:none;background:#f8fafc;padding:13px">
+      <h3>Seller details</h3>
+      <div class="row2">
+        <div class="field" style="margin-bottom:0"><label>Name</label><input id="fSeller" placeholder="Seller name"></div>
+        <div class="field" style="margin-bottom:0"><label>Phone</label><input id="fSellerPh" inputmode="tel" placeholder="98xxxxxxxx"></div>
+      </div>
+    </div>
+
+    <div class="field"><label>Seller ID proof (Aadhaar/photo)</label>
+      <div class="photos" id="idPhotos"></div>
+    </div>
+    <div class="field"><label>Phone condition photos</label>
+      <div class="photos" id="condPhotos"></div>
+    </div>
+
+    <button class="btn" id="saveBtn" onclick="saveRec()">Save</button>
+    <input type="file" id="fileIn" accept="image/*" capture="environment" style="display:none" onchange="onFile(event)">
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div id="detail" class="screen">
+  <div class="topbar">
+    <div class="backbar"><button onclick="go('home')">←</button><h2>Phone Details</h2></div>
+  </div>
+  <div class="wrap" id="detailBody"></div>
+</div>
+
+<!-- SELL -->
+<div id="sell" class="screen">
+  <div class="topbar">
+    <div class="backbar"><button onclick="openDetail(cur.id)">←</button><h2>Mark as Sold</h2></div>
+  </div>
+  <div class="wrap">
+    <div class="dsec" style="box-shadow:none;background:#f8fafc" id="sellHead"></div>
+    <div class="row2">
+      <div class="field"><label>Sell price ₹</label><input id="fSell" inputmode="numeric" placeholder="10000" oninput="sellProfit()"></div>
+      <div class="field"><label>Sell date</label><input id="fSellDate" type="date"></div>
+    </div>
+    <div id="profitLine" class="lead profit" style="margin:4px 0 14px"></div>
+    <div class="row2">
+      <div class="field"><label>Buyer name</label><input id="fBuyer" placeholder="Buyer name"></div>
+      <div class="field"><label>Buyer phone</label><input id="fBuyerPh" inputmode="tel" placeholder="98xxxxxxx"></div>
+    </div>
+    <button class="btn sold" onclick="confirmSell()">Confirm Sale</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
+var auth,db,unsub,recs=[],photos={},tab="stock",cur=null,staged=[],editId=null;
+function $(id){return document.getElementById(id)}
+function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("on")});$(s).classList.add("on");window.scrollTo(0,0)}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},2600)}
+function money(n){n=Math.round(n||0);return "₹"+n.toLocaleString("en-IN")}
+
+/* ---- auth ---- */
+function doLogin(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||!p){toast("Enter email and password");return}
+  auth.signInWithEmailAndPassword(e,p).catch(function(x){toast("Login failed: "+x.message)})}
+function doCreate(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||p.length<6){toast("Enter email and a 6+ char password");return}
+  auth.createUserWithEmailAndPassword(e,p).catch(function(x){toast("Could not create: "+x.message)})}
+
+function initFirebase(cfg){
+  try{
+    firebase.initializeApp(cfg);
+    auth=firebase.auth();db=firebase.firestore();
+    db.enablePersistence({synchronizeTabs:true}).catch(function(){});
+    auth.onAuthStateChanged(function(u){if(u){startApp()}else{go("login")}});
+  }catch(e){toast("Connection error: "+e.message)}
+}
+function col(){return db.collection("users").doc(auth.currentUser.uid).collection("jobs")}
+
+function startApp(){
+  go("home");
+  if(unsub)unsub();
+  unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
+    var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+    recs=docs.filter(function(o){return o._kind==="used"});
+    photos={};
+    docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){
+      (photos[o.pid]=photos[o.pid]||[]).push(o);
+    });
+    render();
+    if(cur&&$("detail").classList.contains("on"))openDetail(cur.id);
+  },function(err){toast("Sync error: "+err.message)});
+}
+
+/* ---- list ---- */
+function setTab(t){tab=t;$("tabStock").classList.toggle("on",t==="stock");$("tabSold").classList.toggle("on",t==="sold");render()}
+function firstThumb(id){var p=photos[id]||[];var c=p.filter(function(x){return x.slot==="cond"});var u=c.length?c:p;return u.length?u[0].data:null}
+function render(){
+  var q=($("search").value||"").toLowerCase().trim();
+  var stock=recs.filter(function(r){return r.status!=="sold"});
+  var sold=recs.filter(function(r){return r.status==="sold"});
+  // summary
+  $("sStock").textContent=stock.length;
+  $("sValue").textContent=money(stock.reduce(function(a,r){return a+(+r.buyP||0)},0));
+  var now=new Date(),m=now.getMonth(),y=now.getFullYear();
+  var mp=sold.reduce(function(a,r){if(r.sellDate){var d=new Date(r.sellDate);if(d.getMonth()===m&&d.getFullYear()===y)return a+((+r.sellP||0)-(+r.buyP||0))}return a},0);
+  $("sProfit").textContent=money(mp);
+  var arr=(tab==="stock"?stock:sold);
+  if(q)arr=arr.filter(function(r){return((r.brand||"")+" "+(r.model||"")+" "+(r.imei||"")+" "+(r.seller||"")+" "+(r.buyer||"")).toLowerCase().indexOf(q)>=0});
+  var html="";
+  if(!arr.length){
+    html='<div class="empty"><div class="big">'+(tab==="stock"?"📦":"✅")+'</div>'+
+      (q?"No matches.":(tab==="stock"?"No phones in stock yet.<br>Tap + to add one.":"No phones sold yet."))+'</div>';
+  }else{
+    arr.forEach(function(r){
+      var th=firstThumb(r.id);
+      var sub=(r.imei?("IMEI "+r.imei.slice(-6)):"")+(r.seller?(" · "+r.seller):"");
+      var right=(r.status==="sold")
+        ?'<span class="pill sold">SOLD</span><div class="pr profit">+'+money((+r.sellP||0)-(+r.buyP||0)).replace("₹","₹")+'</div>'
+        :'<span class="pill stock">STOCK</span><div class="pr">'+money(r.buyP)+'</div>';
+      html+='<div class="card" onclick="openDetail(\''+r.id+'\')">'+
+        '<div class="thumb">'+(th?'<img src="'+th+'">':"📱")+'</div>'+
+        '<div class="mid"><div class="t">'+((r.brand||"")+" "+(r.model||"")).trim()+'</div><div class="s">'+sub+'</div></div>'+
+        '<div class="right">'+right+'</div></div>';
+    });
+  }
+  $("list").innerHTML=html;
+}
+
+/* ---- IMEI ---- */
+function luhn(num){var s=0,alt=false;for(var i=num.length-1;i>=0;i--){var d=+num[i];if(alt){d*=2;if(d>9)d-=9}s+=d;alt=!alt}return s%10===0}
+function imeiLive(){var v=$("fImei").value.replace(/\D/g,"").slice(0,15);$("fImei").value=v;var m=$("imeiMsg");
+  if(v.length===0){m.innerHTML="";return}
+  if(v.length<15){m.innerHTML='<span class="muted">'+v.length+'/15 digits</span>';return}
+  m.innerHTML=luhn(v)?'<span class="ok">✓ Valid IMEI format</span>':'<span class="bad">✗ Invalid checksum — re-check</span>';}
+function kymCheck(){var v=$("fImei").value.replace(/\D/g,"");if(v.length!==15){toast("Enter the full 15-digit IMEI first");return}
+  window.location.href="sms:14422?body=KYM "+v;}
+
+/* ---- photos ---- */
+var photoSlot="cond";
+function addPhotoBtn(slot){return '<button type="button" class="addphoto" onclick="photoSlot=\''+slot+'\';$(\'fileIn\').click()"><span class="ic">＋</span>Add</button>'}
+function renderStaged(){
+  var idH="",condH="";
+  staged.forEach(function(p,i){
+    var cell='<div class="photo"><img src="'+p.data+'"><button class="x" onclick="rmStaged('+i+')">×</button></div>';
+    if(p.slot==="id")idH+=cell;else condH+=cell;
+  });
+  $("idPhotos").innerHTML=idH+addPhotoBtn("id");
+  $("condPhotos").innerHTML=condH+addPhotoBtn("cond");
+}
+function rmStaged(i){staged.splice(i,1);renderStaged()}
+function onFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;
+  resize(f).then(function(data){staged.push({slot:photoSlot,data:data});renderStaged()})}
+function resize(file){return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);
+  img.onload=function(){var max=1100,w=img.width,h=img.height;
+    if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}
+    var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.62))};
+  img.onerror=function(){res(null)};img.src=url})}
+
+/* ---- add / edit ---- */
+function openAdd(){editId=null;cur=null;staged=[];$("formTitle").textContent="Add Used Phone";
+  ["fBrand","fModel","fImei","fCond","fBuy","fSeller","fSellerPh"].forEach(function(id){$(id).value=""});
+  $("fBuyDate").value=new Date().toISOString().slice(0,10);$("imeiMsg").innerHTML="";
+  renderStaged();go("form")}
+function openEdit(r){editId=r.id;cur=r;staged=[];
+  $("formTitle").textContent="Edit Phone";
+  $("fBrand").value=r.brand||"";$("fModel").value=r.model||"";$("fImei").value=r.imei||"";
+  $("fCond").value=r.cond||"";$("fBuy").value=r.buyP||"";$("fBuyDate").value=r.buyDate||"";
+  $("fSeller").value=r.seller||"";$("fSellerPh").value=r.sellerPh||"";imeiLive();
+  (photos[r.id]||[]).forEach(function(p){staged.push({slot:p.slot,data:p.data,docId:p.id})});
+  renderStaged();go("form")}
+
+function saveRec(){
+  var rec={_kind:"used",brand:$("fBrand").value.trim(),model:$("fModel").value.trim(),
+    imei:$("fImei").value.replace(/\D/g,""),cond:$("fCond").value.trim(),
+    buyP:+$("fBuy").value||0,buyDate:$("fBuyDate").value,
+    seller:$("fSeller").value.trim(),sellerPh:$("fSellerPh").value.trim()};
+  if(!rec.brand&&!rec.model){toast("Add at least a brand or model");return}
+  $("saveBtn").disabled=true;$("saveBtn").textContent="Saving…";
+  var p;
+  if(editId){rec.updatedAt=Date.now();p=col().doc(editId).set(rec,{merge:true}).then(function(){return syncPhotos(editId)})}
+  else{rec.createdAt=Date.now();p=col().add(rec).then(function(ref){return syncPhotos(ref.id)})}
+  p.then(function(){$("saveBtn").disabled=false;$("saveBtn").textContent="Save";toast("Saved & backed up ✓");go("home")})
+   .catch(function(x){$("saveBtn").disabled=false;$("saveBtn").textContent="Save";toast("Save failed: "+x.message)});
+}
+function syncPhotos(pid){
+  // delete removed existing photos, add new staged ones
+  var existing=(photos[pid]||[]);
+  var keepIds=staged.filter(function(s){return s.docId}).map(function(s){return s.docId});
+  var batch=[];
+  existing.forEach(function(e){if(keepIds.indexOf(e.id)<0)batch.push(col().doc(e.id).delete())});
+  staged.forEach(function(s){if(!s.docId)batch.push(col().add({_kind:"uphoto",pid:pid,slot:s.slot,data:s.data,createdAt:Date.now()}))});
+  return Promise.all(batch);
+}
+
+/* ---- detail ---- */
+function openDetail(id){var r=recs.filter(function(x){return x.id===id})[0];if(!r){go("home");return}cur=r;
+  var ph=photos[id]||[];
+  var idP=ph.filter(function(p){return p.slot==="id"}),condP=ph.filter(function(p){return p.slot!=="id"});
+  var h="";
+  h+='<div class="dsec"><div class="lead">'+((r.brand||"")+" "+(r.model||"")).trim()+'</div>'+
+     '<span class="pill '+(r.status==="sold"?"sold":"stock")+'">'+(r.status==="sold"?"SOLD":"IN STOCK")+'</span></div>';
+  h+='<div class="dsec"><h3>Phone</h3>'+
+     dl("IMEI",r.imei||"—")+dl("Condition",r.cond||"—")+
+     dl("Buy price",money(r.buyP))+dl("Buy date",fmtDate(r.buyDate))+'</div>';
+  h+='<div class="dsec"><h3>Seller</h3>'+dl("Name",r.seller||"—")+dl("Phone",r.sellerPh||"—")+'</div>';
+  if(r.status==="sold"){
+    h+='<div class="dsec"><h3>Sale</h3>'+dl("Sell price",money(r.sellP))+dl("Sell date",fmtDate(r.sellDate))+
+       dl("Buyer",r.buyer||"—")+dl("Buyer phone",r.buyerPh||"—")+
+       '<div class="dl"><span class="k">Profit</span><span class="v profit">'+money((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>';
+  }
+  if(condP.length)h+='<div class="dsec"><h3>Condition photos</h3><div class="dgrid">'+condP.map(function(p){return '<img src="'+p.data+'" onclick="viewImg(\''+p.id+'\')">'}).join("")+'</div></div>';
+  if(idP.length)h+='<div class="dsec"><h3>Seller ID proof</h3><div class="dgrid">'+idP.map(function(p){return '<img src="'+p.data+'" onclick="viewImg(\''+p.id+'\')">'}).join("")+'</div></div>';
+  h+='<div style="margin-top:4px">';
+  if(r.status!=="sold")h+='<button class="btn sold" onclick="openSell()">💰 Mark as Sold</button>';
+  h+='<button class="btn ghost" style="margin-top:10px" onclick="openEdit(cur)">✏️ Edit</button>'+
+     '<button class="btn dangr" style="margin-top:10px" onclick="delRec()">🗑 Delete</button></div>';
+  $("detailBody").innerHTML=h;go("detail");
+}
+function dl(k,v){return '<div class="dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
+function fmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
+function viewImg(pid){var p=(photos[cur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;
+  var w=window.open();if(w){w.document.write('<img src="'+p.data+'" style="width:100%">')}}
+function delRec(){if(!confirm2())return;
+  var batch=[col().doc(cur.id).delete()];
+  (photos[cur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});
+  Promise.all(batch).then(function(){toast("Deleted");go("home")}).catch(function(x){toast("Delete failed: "+x.message)});
+}
+var _delArm=0;
+function confirm2(){var n=Date.now();if(n-_delArm<4000){return true}_delArm=n;toast("Tap Delete again to confirm");return false}
+
+/* ---- sell ---- */
+function openSell(){var r=cur;
+  $("sellHead").innerHTML='<div style="font-weight:700">'+((r.brand||"")+" "+(r.model||"")).trim()+'</div><div class="muted">Buy price '+money(r.buyP)+(r.imei?(" · IMEI "+r.imei.slice(-6)):"")+'</div>';
+  $("fSell").value="";$("fSellDate").value=new Date().toISOString().slice(0,10);
+  $("fBuyer").value="";$("fBuyerPh").value="";$("profitLine").textContent="";go("sell")}
+function sellProfit(){var s=+$("fSell").value||0;var p=s-(+cur.buyP||0);
+  $("profitLine").textContent=s?("Profit: "+money(p)):"";$("profitLine").style.color=p<0?"var(--danger)":"var(--stock)"}
+function confirmSell(){var s=+$("fSell").value||0;if(!s){toast("Enter the sell price");return}
+  col().doc(cur.id).set({status:"sold",sellP:s,sellDate:$("fSellDate").value,buyer:$("fBuyer").value.trim(),buyerPh:$("fBuyerPh").value.trim(),soldAt:Date.now()},{merge:true})
+    .then(function(){toast("Marked as sold ✓");go("home")}).catch(function(x){toast("Failed: "+x.message)});
+}
+
+/* ---- boot ---- */
+initFirebase(EMBEDDED_CONFIG);
+</script>
+</body>
+</html>

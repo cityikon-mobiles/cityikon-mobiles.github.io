@@ -1,0 +1,15 @@
+{
+  "name": "Cityikon Used Phone Register",
+  "short_name": "Used Phones",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eef1f6",
+  "theme_color": "#FB8C00",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23FB8C00'/%3E%3Ctext x='96' y='135' font-size='110' text-anchor='middle'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
