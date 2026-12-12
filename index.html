@@ -492,20 +492,20 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
-var _CKROOTS={home:1,phome:1,uhome:1,ihome:1,login:1,setup:1},_ckCur="home",_ckBound=false,_ckExitArm=0,_ckSkip=false;
+var _CKROOTS={home:1,phome:1,uhome:1,ihome:1,login:1,setup:1},_ckCur="home",_ckBound=false,_ckArm=0;
 function _ckParent(s){return s[0]==="u"?"uhome":s[0]==="p"?"phome":"home"}
+function _ckGuard(){try{history.pushState({ck:"g"},"")}catch(e){}}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);
   _ckCur=s;
   if(s==="home"||s==="phome"||s==="uhome"||s==="ihome"){try{localStorage.setItem("ck_tab",s)}catch(e){}}
-  if(!_ckBound){_ckBound=true;try{history.replaceState({ck:"base"},"");window.addEventListener("popstate",_ckBack)}catch(e){}}
-  if(!_ckSkip){try{history.pushState({ck:s},"")}catch(e){}}
+  if(!_ckBound){_ckBound=true;try{history.replaceState({ck:"base"},"");_ckGuard();window.addEventListener("popstate",_ckBack)}catch(e){}}
 }
 function _ckBack(){
-  if(!_CKROOTS[_ckCur]){_ckSkip=true;go(_ckParent(_ckCur));_ckSkip=false;try{history.pushState({ck:_ckCur},"")}catch(e){}return;}
-  if(_ckCur!=="home"&&_ckCur!=="login"&&_ckCur!=="setup"){_ckSkip=true;go("home");_ckSkip=false;try{history.pushState({ck:"home"},"")}catch(e){}return;}
+  if(!_CKROOTS[_ckCur]){go(_ckParent(_ckCur));_ckGuard();return;}
+  if(_ckCur!=="home"&&_ckCur!=="login"&&_ckCur!=="setup"){go("home");_ckGuard();return;}
   var n=Date.now();
-  if(n-_ckExitArm<2500){return;}
-  _ckExitArm=n;toast("Press back again to exit");try{history.pushState({ck:_ckCur},"")}catch(e){}
+  if(n-_ckArm<2500){try{window.removeEventListener("popstate",_ckBack)}catch(e){}_ckBound=false;history.back();return;}
+  _ckArm=n;toast("Press back again to exit");_ckGuard();
 }
 function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabUsed").classList.toggle("on",s==="uhome"||s==="ihome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
