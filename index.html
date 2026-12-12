@@ -136,7 +136,7 @@
 .u-sc .n{font-size:18px;font-weight:800;line-height:1.1}
 .u-sc .l{font-size:11px;opacity:.9;margin-top:3px}
 .u-tabs{display:flex;background:#fff;border-radius:12px;padding:4px;margin:14px 16px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.u-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:600;color:#64748b}
+.u-tabs button{flex:1;border:0;background:transparent;padding:8px 2px;border-radius:9px;font-size:12px;font-weight:600;color:#64748b;line-height:1.2}
 .u-tabs button.on{background:linear-gradient(135deg,var(--brand1,#FB8C00),var(--brand2,#E53935));color:#fff}
 .u-wrap{padding:16px;padding-bottom:90px}
 .u-search{width:100%;border:1px solid #eef0f4;border-radius:12px;padding:11px 14px;font-size:15px;margin-bottom:12px;background:#fff;box-sizing:border-box}
@@ -148,7 +148,8 @@
 .u-mid .s{font-size:12.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .u-right{text-align:right;flex:0 0 auto}
 .u-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;color:#fff;display:inline-block}
-.u-pill.stock{background:#10b981}.u-pill.sold{background:#64748b}
+.u-pill.stock{background:#10b981}.u-pill.sold{background:#64748b}.u-pill.ret{background:#f59e0b}
+.u-btn.ret{background:linear-gradient(135deg,#f59e0b,#d97706)}
 .u-pr{font-weight:800;font-size:14px;margin-top:6px}
 .profit{color:#10b981}
 .u-empty{text-align:center;color:#64748b;padding:50px 20px;font-size:14px}
@@ -403,7 +404,7 @@
     <div class="brand"><div class="logo">📱</div><div><h1>Used Phones</h1><div class="sub">Buy &amp; resell register</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
     <div class="u-sum"><div class="u-sc"><div class="n" id="uStock">0</div><div class="l">In stock</div></div><div class="u-sc"><div class="n" id="uValue">₹0</div><div class="l">Stock value</div></div><div class="u-sc"><div class="n" id="uProfit">₹0</div><div class="l">Profit (mo)</div></div></div>
   </div>
-  <div class="u-tabs"><button id="uTabStock" class="on" onclick="uSetTab('stock')">In Stock</button><button id="uTabSold" onclick="uSetTab('sold')">Sold</button></div>
+  <div class="u-tabs"><button id="uTabAll" class="on" onclick="uSetTab('all')">All</button><button id="uTabStock" onclick="uSetTab('stock')">In Stock</button><button id="uTabSold" onclick="uSetTab('sold')">Sold</button><button id="uTabRet" onclick="uSetTab('returned')">Returned</button></div>
   <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="Search IMEI, model, name…" oninput="urender()"><button class="u-recbtn" onclick="uRecover()">🛟 Find &amp; import my old data</button><div id="uList"></div></div>
   <button class="u-fab" onclick="uOpenAdd()">+</button>
 </section>
@@ -466,7 +467,7 @@
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
-var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="", uall=[], uphotos={}, ucur=null, ueditId=null, ustaged=[], uphotoSlot="cond", utab="stock", uFoundImport=null;
+var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="", uall=[], uphotos={}, ucur=null, ueditId=null, ustaged=[], uphotoSlot="cond", utab="all", uFoundImport=null;
 var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[], _smsText="", ilog=[];
 
 /* ---------- tiny helpers ---------- */
@@ -477,27 +478,28 @@ function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":whic
 /* ===== Used Phones logic ===== */
 function uMoney(n){n=Math.round(n||0);return "₹"+n.toLocaleString("en-IN")}
 function uToday(){return new Date().toISOString().slice(0,10)}
-function uSetTab(t){utab=t;$("uTabStock").classList.toggle("on",t==="stock");$("uTabSold").classList.toggle("on",t==="sold");urender()}
+function uSetTab(t){utab=t;var map={all:"uTabAll",stock:"uTabStock",sold:"uTabSold",returned:"uTabRet"};["all","stock","sold","returned"].forEach(function(x){$(map[x]).classList.toggle("on",t===x)});urender()}
 function uFirstThumb(id){var p=uphotos[id]||[];var c=p.filter(function(x){return x.slot!=="id"&&x.slot!=="cust"&&x.slot!=="altid"});return c.length?c[0].data:null}
 function uPhotoSec(ph,slot,title){var arr=ph.filter(function(p){return slot==="cond"?(p.slot!=="id"&&p.slot!=="cust"&&p.slot!=="altid"):p.slot===slot});if(!arr.length)return "";return '<div class="u-dsec"><h3>'+title+'</h3><div class="u-dgrid">'+arr.map(function(p){return '<img src="'+p.data+'" onclick="uViewImg(\''+p.id+'\')">'}).join("")+'</div></div>'}
 function urender(){
   if(!$("uList"))return;
   var q=($("uSearch").value||"").toLowerCase().trim();
-  var stock=uall.filter(function(r){return r.status!=="sold"});
+  var stock=uall.filter(function(r){return r.status!=="sold"&&r.status!=="returned"});
   var sold=uall.filter(function(r){return r.status==="sold"});
+  var returned=uall.filter(function(r){return r.status==="returned"});
   $("uStock").textContent=stock.length;
   $("uValue").textContent=uMoney(stock.reduce(function(a,r){return a+(+r.buyP||0)},0));
   var now=new Date(),m=now.getMonth(),y=now.getFullYear();
   var mp=sold.reduce(function(a,r){if(r.sellDate){var d=new Date(r.sellDate);if(d.getMonth()===m&&d.getFullYear()===y)return a+((+r.sellP||0)-(+r.buyP||0))}return a},0);
   $("uProfit").textContent=uMoney(mp);
-  var arr=(utab==="stock"?stock:sold);
+  var arr=utab==="sold"?sold:utab==="returned"?returned:utab==="stock"?stock:uall;
   if(q)arr=arr.filter(function(r){return ((r.brand||"")+" "+(r.model||"")+" "+(r.imei||"")+" "+(r.seller||"")+" "+(r.buyer||"")).toLowerCase().indexOf(q)>=0});
   var html="";
-  if(!arr.length){html='<div class="u-empty"><div class="big">'+(utab==="stock"?"📦":"✅")+'</div>'+(q?"No matches.":(utab==="stock"?"No phones in stock yet.<br>Tap + to add one.":"No phones sold yet."))+'</div>';}
+  if(!arr.length){var emo=utab==="sold"?"✅":utab==="returned"?"↩️":"📦";var msg=q?"No matches.":utab==="sold"?"No phones sold yet.":utab==="returned"?"No returned phones.":"No phones yet.<br>Tap + to add one.";html='<div class="u-empty"><div class="big">'+emo+'</div>'+msg+'</div>';}
   else{arr.forEach(function(r){
     var th=uFirstThumb(r.id);
     var sub=(r.imei?("IMEI "+r.imei.slice(-6)):"")+(r.seller?(" · "+esc(r.seller)):"");
-    var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit">+'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
+    var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit">+'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':(r.status==="returned")?'<span class="u-pill ret">RETURNED</span><div class="u-pr">'+uMoney(r.buyP)+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
     html+='<div class="u-card" onclick="uOpenDetail(\''+r.id+'\')"><div class="u-thumb">'+(th?'<img src="'+th+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div><div class="u-right">'+right+'</div></div>';
   });}
   $("uList").innerHTML=html;
@@ -515,13 +517,15 @@ function uSave(){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:$("u
 function uSyncPhotos(pid){var existing=(uphotos[pid]||[]);var keep=ustaged.filter(function(s){return s.docId}).map(function(s){return s.docId});var batch=[];existing.forEach(function(e){if(keep.indexOf(e.id)<0)batch.push(col().doc(e.id).delete())});ustaged.forEach(function(s){if(!s.docId)batch.push(col().add({_kind:"uphoto",pid:pid,slot:s.slot,data:s.data,createdAt:Date.now()}))});return Promise.all(batch)}
 function uFmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
 function uDl(k,v){return '<div class="u-dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
-function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}ucur=r;var ph=uphotos[id]||[];var h="";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+(r.status==="sold"?"sold":"stock")+'">'+(r.status==="sold"?"SOLD":"IN STOCK")+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+'<div class="u-dl"><span class="k">Profit</span><span class="v profit">'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Condition photos")+uPhotoSec(ph,"cust","Customer photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof");h+='<div style="margin-top:4px">';if(r.status!=="sold")h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;go("udetail")}
+function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}ucur=r;var ph=uphotos[id]||[];var h="";var pc=r.status==="sold"?"sold":r.status==="returned"?"ret":"stock";var pt=r.status==="sold"?"SOLD":r.status==="returned"?"RETURNED":"IN STOCK";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+pc+'">'+pt+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+'<div class="u-dl"><span class="k">Profit</span><span class="v profit">'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Condition photos")+uPhotoSec(ph,"cust","Customer photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof");h+='<div style="margin-top:4px">';if(r.status!=="sold"&&r.status!=="returned"){h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button><button class="u-btn ret" onclick="uMarkReturned()">↩️ Mark Returned</button>';}if(r.status==="returned")h+='<button class="u-btn" onclick="uBackToStock()">📦 Move back to stock</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;go("udetail")}
 function uViewImg(pid){var p=(uphotos[ucur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;var w=window.open();if(w){w.document.write('<img src="'+p.data+'" style="width:100%">')}}
 var _uDelArm=0;
 function uDelRec(){var n=Date.now();if(n-_uDelArm>=4000){_uDelArm=n;toast("Tap Delete again to confirm");return}var batch=[col().doc(ucur.id).delete()];(uphotos[ucur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});Promise.all(batch).then(function(){toast("Deleted");go("uhome")}).catch(function(x){toast("Delete failed: "+x.message)})}
 function uSellOpen(){var r=ucur;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+r.imei.slice(-6)):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uProfitLine").textContent="";go("usell")}
 function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uProfitLine").textContent=s?("Profit: "+uMoney(p)):"";$("uProfitLine").style.color=p<0?"#e53935":"#10b981"}
 function uConfirmSell(){var s=+$("uSell").value||0;if(!s){toast("Enter the sell price");return}col().doc(ucur.id).set({status:"sold",sellP:s,sellDate:$("uSellDate").value,buyer:$("uBuyer").value.trim(),buyerPh:$("uBuyerPh").value.trim(),soldAt:Date.now()},{merge:true}).then(function(){toast("Marked as sold ✓");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
+function uMarkReturned(){col().doc(ucur.id).set({status:"returned",returnDate:uToday(),returnedAt:Date.now()},{merge:true}).then(function(){toast("Marked as returned ✓");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
+function uBackToStock(){col().doc(ucur.id).set({status:"stock"},{merge:true}).then(function(){toast("Moved back to stock");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
 /* ===== Recover old-app data ===== */
 function uPreview(d){var o={};Object.keys(d).forEach(function(k){var v=d[k];if(typeof v==="string"&&v.length>60)o[k]="[str"+v.length+((v.indexOf("data:")===0)?" dataimg":(v.indexOf("http")===0?" url":""))+"]";else if(Array.isArray(v))o[k]="[arr"+v.length+"]";else o[k]=v});try{return JSON.stringify(o)}catch(e){return "?"}}
 function uRecover(){go("urecover");var el=$("uRecoverOut");el.textContent="Scanning…";$("uImportBtn").style.display="none";uFoundImport=null;
