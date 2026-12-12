@@ -175,6 +175,7 @@
 .u-dl:last-child{border-bottom:0}.u-dl .k{color:#64748b}.u-dl .v{font-weight:600;text-align:right}
 .u-dgrid{display:flex;gap:8px;flex-wrap:wrap}.u-dgrid img{width:88px;height:88px;border-radius:12px;object-fit:cover}
 .u-lead{font-size:20px;font-weight:800;margin-bottom:6px}
+.u-imeibtn{width:100%;border:0;border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;color:#4f46e5;background:#eef2ff;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -402,7 +403,7 @@
     <div class="u-sum"><div class="u-sc"><div class="n" id="uStock">0</div><div class="l">In stock</div></div><div class="u-sc"><div class="n" id="uValue">₹0</div><div class="l">Stock value</div></div><div class="u-sc"><div class="n" id="uProfit">₹0</div><div class="l">Profit (mo)</div></div></div>
   </div>
   <div class="u-tabs"><button id="uTabStock" class="on" onclick="uSetTab('stock')">In Stock</button><button id="uTabSold" onclick="uSetTab('sold')">Sold</button></div>
-  <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="🔍 Search IMEI, model, name…" oninput="urender()"><div id="uList"></div></div>
+  <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="Search IMEI, model, name…" oninput="urender()"><button class="u-imeibtn" onclick="go('ihome')">🔎 Check an IMEI before buying (KYM 14422)</button><div id="uList"></div></div>
   <button class="u-fab" onclick="uOpenAdd()">+</button>
 </section>
 <section id="uform" class="screen">
@@ -439,7 +440,6 @@
 <nav class="tabbar" id="tabbar">
   <button id="tabRep" onclick="switchTab('repairs')"><span class="ic">🔧</span>Repairs</button>
   <button id="tabParts" onclick="switchTab('parts')"><span class="ic">📦</span>Parts</button>
-  <button id="tabImei" onclick="switchTab('imei')"><span class="ic">🔎</span>IMEI</button>
   <button id="tabUsed" onclick="switchTab('used')"><span class="ic">📱</span>Used</button>
 </nav>
 
@@ -460,7 +460,7 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s)}
-function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabImei").classList.toggle("on",s==="ihome");$("tabUsed").classList.toggle("on",s==="uhome")}
+function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabUsed").classList.toggle("on",s==="uhome"||s==="ihome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
 /* ===== Used Phones logic ===== */
 function uMoney(n){n=Math.round(n||0);return "₹"+n.toLocaleString("en-IN")}
