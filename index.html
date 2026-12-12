@@ -181,6 +181,7 @@
 .u-recbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;margin-bottom:12px}
 /* Used tab — its own teal identity */
 #uhome .hdr,#uform .hdr,#udetail .hdr,#usell .hdr,#urecover .hdr{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+#phome .hdr,#pedit .hdr,#pdetail .hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
 .u-tabs button.on{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 .u-fab{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 18px rgba(13,148,136,.4)}
 .u-btn{background:linear-gradient(135deg,#14b8a6,#0d9488)}
@@ -491,20 +492,20 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
-var _CKROOTS={home:1,phome:1,uhome:1,ihome:1,login:1,setup:1},_ckCur="home",_ckBound=false,_ckExitArm=0;
+var _CKROOTS={home:1,phome:1,uhome:1,ihome:1,login:1,setup:1},_ckCur="home",_ckBound=false,_ckExitArm=0,_ckSkip=false;
 function _ckParent(s){return s[0]==="u"?"uhome":s[0]==="p"?"phome":"home"}
-function _ckGuard(){try{history.pushState({ckGuard:1},"")}catch(e){}}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);
   _ckCur=s;
   if(s==="home"||s==="phome"||s==="uhome"||s==="ihome"){try{localStorage.setItem("ck_tab",s)}catch(e){}}
-  if(!_ckBound){_ckBound=true;try{history.replaceState({ckBase:1},"");_ckGuard();window.addEventListener("popstate",_ckBack)}catch(e){}}
+  if(!_ckBound){_ckBound=true;try{history.replaceState({ck:"base"},"");window.addEventListener("popstate",_ckBack)}catch(e){}}
+  if(!_ckSkip){try{history.pushState({ck:s},"")}catch(e){}}
 }
 function _ckBack(){
-  if(!_CKROOTS[_ckCur]){go(_ckParent(_ckCur));_ckGuard();return;}
-  if(_ckCur!=="home"&&_ckCur!=="login"&&_ckCur!=="setup"){go("home");_ckGuard();return;}
+  if(!_CKROOTS[_ckCur]){_ckSkip=true;go(_ckParent(_ckCur));_ckSkip=false;try{history.pushState({ck:_ckCur},"")}catch(e){}return;}
+  if(_ckCur!=="home"&&_ckCur!=="login"&&_ckCur!=="setup"){_ckSkip=true;go("home");_ckSkip=false;try{history.pushState({ck:"home"},"")}catch(e){}return;}
   var n=Date.now();
-  if(n-_ckExitArm<2500){history.back();return;}
-  _ckExitArm=n;toast("Press back again to exit");_ckGuard();
+  if(n-_ckExitArm<2500){return;}
+  _ckExitArm=n;toast("Press back again to exit");try{history.pushState({ck:_ckCur},"")}catch(e){}
 }
 function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabUsed").classList.toggle("on",s==="uhome"||s==="ihome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
