@@ -176,6 +176,7 @@
 .u-dgrid{display:flex;gap:8px;flex-wrap:wrap}.u-dgrid img{width:88px;height:88px;border-radius:12px;object-fit:cover}
 .u-lead{font-size:20px;font-weight:800;margin-bottom:6px}
 .u-imeibtn{width:100%;border:0;border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;color:#4f46e5;background:#eef2ff;margin-bottom:12px}
+.u-recbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -403,7 +404,7 @@
     <div class="u-sum"><div class="u-sc"><div class="n" id="uStock">0</div><div class="l">In stock</div></div><div class="u-sc"><div class="n" id="uValue">₹0</div><div class="l">Stock value</div></div><div class="u-sc"><div class="n" id="uProfit">₹0</div><div class="l">Profit (mo)</div></div></div>
   </div>
   <div class="u-tabs"><button id="uTabStock" class="on" onclick="uSetTab('stock')">In Stock</button><button id="uTabSold" onclick="uSetTab('sold')">Sold</button></div>
-  <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="Search IMEI, model, name…" oninput="urender()"><div id="uList"></div></div>
+  <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="Search IMEI, model, name…" oninput="urender()"><button class="u-recbtn" onclick="uRecover()">🛟 Find &amp; import my old data</button><div id="uList"></div></div>
   <button class="u-fab" onclick="uOpenAdd()">+</button>
 </section>
 <section id="uform" class="screen">
@@ -438,6 +439,14 @@
     <button class="u-btn sold" onclick="uConfirmSell()">Confirm Sale</button>
   </div>
 </section>
+<section id="urecover" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1>Find old data</h1></div></div></div>
+  <div class="u-wrap">
+    <pre id="uRecoverOut" style="white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:#fff;border-radius:12px;padding:12px;line-height:1.5;color:#1f2937">Tap below to scan.</pre>
+    <button class="u-btn" onclick="uRecover()">🔍 Scan the cloud for my records</button>
+    <button class="u-btn sold" id="uImportBtn" style="display:none" onclick="uImportFound()">⬇ Import found records into Used</button>
+  </div>
+</section>
 
 <nav class="tabbar" id="tabbar">
   <button id="tabRep" onclick="switchTab('repairs')"><span class="ic">🔧</span>Repairs</button>
@@ -456,7 +465,7 @@
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
-var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="", uall=[], uphotos={}, ucur=null, ueditId=null, ustaged=[], uphotoSlot="cond", utab="stock";
+var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="", uall=[], uphotos={}, ucur=null, ueditId=null, ustaged=[], uphotoSlot="cond", utab="stock", uFoundImport=null;
 var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[], _smsText="", ilog=[];
 
 /* ---------- tiny helpers ---------- */
@@ -512,6 +521,44 @@ function uDelRec(){var n=Date.now();if(n-_uDelArm>=4000){_uDelArm=n;toast("Tap D
 function uSellOpen(){var r=ucur;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+r.imei.slice(-6)):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uProfitLine").textContent="";go("usell")}
 function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uProfitLine").textContent=s?("Profit: "+uMoney(p)):"";$("uProfitLine").style.color=p<0?"#e53935":"#10b981"}
 function uConfirmSell(){var s=+$("uSell").value||0;if(!s){toast("Enter the sell price");return}col().doc(ucur.id).set({status:"sold",sellP:s,sellDate:$("uSellDate").value,buyer:$("uBuyer").value.trim(),buyerPh:$("uBuyerPh").value.trim(),soldAt:Date.now()},{merge:true}).then(function(){toast("Marked as sold ✓");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
+/* ===== Recover old-app data ===== */
+function uPreview(d){var o={};Object.keys(d).forEach(function(k){var v=d[k];if(typeof v==="string"&&v.length>60)o[k]="[str"+v.length+((v.indexOf("data:")===0)?" dataimg":(v.indexOf("http")===0?" url":""))+"]";else if(Array.isArray(v))o[k]="[arr"+v.length+"]";else o[k]=v});try{return JSON.stringify(o)}catch(e){return "?"}}
+function uRecover(){go("urecover");var el=$("uRecoverOut");el.textContent="Scanning…";$("uImportBtn").style.display="none";uFoundImport=null;
+  if(!auth.currentUser){el.textContent="Not logged in.";return}
+  var uid=auth.currentUser.uid;var out="Account: "+auth.currentUser.email+"\nUID: "+uid+"\n\n";
+  var names=["jobs","phones","usedphones","used_phones","usedPhones","used","devices","inventory","stock","records","usedPhone","phoneRecords","usedphonerecords"];
+  var paths=[];names.forEach(function(n){paths.push("users/"+uid+"/"+n)});names.forEach(function(n){paths.push(n)});
+  var i=0;(function next(){
+    if(i>=paths.length){if(uFoundImport){out+="\n→ Found "+uFoundImport.docs.length+" records in '"+uFoundImport.path+"'. Send me a screenshot first, then tap Import.";$("uImportBtn").style.display="block"}else{out+="\nNo separate collection found. Screenshot this and send it to me."}el.textContent=out;return}
+    var path=paths[i++];
+    db.collection(path).limit(100).get().then(function(snap){
+      if(snap.size>0){out+="✔ "+path+" → "+snap.size+" docs\n   keys: "+Object.keys(snap.docs[0].data()).join(", ")+"\n   sample: "+uPreview(snap.docs[0].data())+"\n\n";
+        if(path.indexOf("/jobs")<0&&path!=="jobs"&&(!uFoundImport||snap.size>uFoundImport.docs.length))uFoundImport={path:path,docs:snap.docs};}
+      else out+="· "+path+" → 0\n";
+      el.textContent=out;next();
+    }).catch(function(e){out+="✗ "+path+" → "+(e.code||e.message)+"\n";el.textContent=out;next()});
+  })();}
+function uNum(v){v=(""+(v===0?0:v||"")).replace(/[^\d.]/g,"");return +v||0}
+function uImportFound(){if(!uFoundImport){toast("Run the scan first");return}
+  var btn=$("uImportBtn");btn.disabled=true;btn.textContent="Importing…";
+  var done={};uall.forEach(function(r){if(r._impId)done[r._impId]=1});
+  var tasks=[];
+  uFoundImport.docs.forEach(function(dd){var d=dd.data();if(done[dd.id]||d._kind)return;
+    var model=d.model||d.name||d.device||"";var brand=d.brand||"";
+    if(brand&&model.toLowerCase().indexOf(brand.toLowerCase())===0)model=model.slice(brand.length).trim();
+    var sold=/sold/i.test(d.status||"");
+    var rec={_kind:"used",_impId:dd.id,brand:brand,model:model,imei:(""+(d.imei||"")).replace(/\D/g,""),
+      cond:d.cond||d.condition||d.notes||"",buyP:uNum(d.buyP||d.buyPrice||d.buy||d.purchasePrice||d.price),
+      buyDate:d.buyDate||d.date||"",seller:d.seller||d.sellerName||"",sellerPh:d.sellerPh||d.sellerPhone||d.sellerMobile||"",
+      status:sold?"sold":"stock",sellP:uNum(d.sellP||d.sellPrice||d.sell||d.salePrice),sellDate:d.sellDate||"",
+      buyer:d.buyer||d.buyerName||"",buyerPh:d.buyerPh||d.buyerPhone||"",origStatus:d.status||"",createdAt:Date.now()};
+    var pics=[];function addPic(val,slot){if(val&&typeof val==="string"&&(val.indexOf("data:")===0||val.indexOf("http")===0))pics.push({slot:slot,data:val})}
+    Object.keys(d).forEach(function(k){var v=d[k];var lk=k.toLowerCase();var slot=/aadh|idproof|id_proof|\bid\b/.test(lk)?"id":(/cust|person|owner|face|selfie/.test(lk)?"cust":"cond");
+      if(Array.isArray(v))v.forEach(function(x){addPic(x,slot)});else addPic(v,slot)});
+    tasks.push(col().add(rec).then(function(ref){return Promise.all(pics.map(function(p){return col().add({_kind:"uphoto",pid:ref.id,slot:p.slot,data:p.data,createdAt:Date.now()})}))}));
+  });
+  if(!tasks.length){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Nothing new to import (already done)");return}
+  Promise.all(tasks).then(function(){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Imported "+tasks.length+" records ✓");go("uhome")}).catch(function(x){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Import error: "+x.message)});}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
 function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
