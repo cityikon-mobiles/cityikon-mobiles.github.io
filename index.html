@@ -423,7 +423,8 @@
     <div class="field"><label>Seller ID proof (Aadhaar/photo)</label><div class="u-photos" id="uPh_id"></div></div>
     <div class="field"><label>Alternate ID proof (parent etc.)</label><div class="u-photos" id="uPh_altid"></div></div>
     <button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button>
-    <input type="file" id="uFile" accept="image/*" style="display:none" onchange="uOnFile(event)">
+    <input type="file" id="uFileGal" accept="image/*" style="display:none" onchange="uOnFile(event)">
+    <input type="file" id="uFileCam" accept="image/*" capture="environment" style="display:none" onchange="uOnFile(event)">
   </div>
 </section>
 <section id="udetail" class="screen">
@@ -507,7 +508,7 @@ function urender(){
 function uImeiLive(){var v=$("uImei").value.replace(/\D/g,"").slice(0,15);$("uImei").value=v;var m=$("uImeiMsg");if(v.length===0){m.innerHTML="";return}if(v.length<15){m.innerHTML='<span class="u-mut">'+v.length+'/15</span>';return}m.innerHTML=iLuhn(v)?'<span class="u-ok">✓ Valid IMEI</span>':'<span class="u-bad">✗ Invalid checksum</span>'}
 function uKym(){var v=$("uImei").value.replace(/\D/g,"");if(v.length!==15){toast("Enter the full 15-digit IMEI");return}window.location.href="sms:14422?body=KYM "+v}
 function uResize(file){return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.62))};img.onerror=function(){res(null)};img.src=url})}
-function uAddBtn(slot){return '<button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFile\').click()"><span class="ic">＋</span>Add</button>'}
+function uAddBtn(slot){return '<button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFileGal\').click()"><span class="ic">🖼</span>Gallery</button><button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFileCam\').click()"><span class="ic">📷</span>Camera</button>'}
 function uRenderStaged(){var b={cond:"",cust:"",id:"",altid:""};ustaged.forEach(function(p,i){var slot=(b[p.slot]!==undefined)?p.slot:"cond";b[slot]+='<div class="u-photo"><img src="'+p.data+'"><button class="x" onclick="uRmStaged('+i+')">×</button></div>'});["cond","cust","id","altid"].forEach(function(s){var el=$("uPh_"+s);if(el)el.innerHTML=b[s]+uAddBtn(s)})}
 function uRmStaged(i){ustaged.splice(i,1);uRenderStaged()}
 function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;uResize(f).then(function(d){if(d){ustaged.push({slot:uphotoSlot,data:d});uRenderStaged()}})}
