@@ -460,6 +460,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 /* ---------- constants ---------- */
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
@@ -514,7 +515,7 @@ function uSave(){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:$("u
 function uSyncPhotos(pid){var existing=(uphotos[pid]||[]);var keep=ustaged.filter(function(s){return s.docId}).map(function(s){return s.docId});var batch=[];existing.forEach(function(e){if(keep.indexOf(e.id)<0)batch.push(col().doc(e.id).delete())});ustaged.forEach(function(s){if(!s.docId)batch.push(col().add({_kind:"uphoto",pid:pid,slot:s.slot,data:s.data,createdAt:Date.now()}))});return Promise.all(batch)}
 function uFmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
 function uDl(k,v){return '<div class="u-dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
-function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}ucur=r;var ph=uphotos[id]||[];var h="";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+(r.status==="sold"?"sold":"stock")+'">'+(r.status==="sold"?"SOLD":"IN STOCK")+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+uDl("Phone",esc(r.sellerPh||"—"))+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+'<div class="u-dl"><span class="k">Profit</span><span class="v profit">'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Condition photos")+uPhotoSec(ph,"cust","Customer photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof");h+='<div style="margin-top:4px">';if(r.status!=="sold")h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;go("udetail")}
+function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}ucur=r;var ph=uphotos[id]||[];var h="";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+(r.status==="sold"?"sold":"stock")+'">'+(r.status==="sold"?"SOLD":"IN STOCK")+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+'<div class="u-dl"><span class="k">Profit</span><span class="v profit">'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Condition photos")+uPhotoSec(ph,"cust","Customer photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof");h+='<div style="margin-top:4px">';if(r.status!=="sold")h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;go("udetail")}
 function uViewImg(pid){var p=(uphotos[ucur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;var w=window.open();if(w){w.document.write('<img src="'+p.data+'" style="width:100%">')}}
 var _uDelArm=0;
 function uDelRec(){var n=Date.now();if(n-_uDelArm>=4000){_uDelArm=n;toast("Tap Delete again to confirm");return}var batch=[col().doc(ucur.id).delete()];(uphotos[ucur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});Promise.all(batch).then(function(){toast("Deleted");go("uhome")}).catch(function(x){toast("Delete failed: "+x.message)})}
@@ -539,26 +540,27 @@ function uRecover(){go("urecover");var el=$("uRecoverOut");el.textContent="Scann
     }).catch(function(e){out+="✗ "+path+" → "+(e.code||e.message)+"\n";el.textContent=out;next()});
   })();}
 function uNum(v){v=(""+(v===0?0:v||"")).replace(/[^\d.]/g,"");return +v||0}
+function uDateConv(s){if(!s)return "";s=(""+s).trim();var m=s.match(/^(\d{1,2})-(\d{1,2})-(\d{2,4})$/);if(m){var y=m[3];if(y.length===2)y="20"+y;return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2)}return s}
+function uResolvePic(val){return new Promise(function(res){if(!val||typeof val!=="string"){res(null);return}if(val.indexOf("data:")===0||val.indexOf("http")===0){res(val);return}try{firebase.storage().ref(val).getDownloadURL().then(function(u){res(u)},function(){res(null)})}catch(e){res(null)}})}
 function uImportFound(){if(!uFoundImport){toast("Run the scan first");return}
   var btn=$("uImportBtn");btn.disabled=true;btn.textContent="Importing…";
   var done={};uall.forEach(function(r){if(r._impId)done[r._impId]=1});
-  var tasks=[];
-  uFoundImport.docs.forEach(function(dd){var d=dd.data();if(done[dd.id]||d._kind)return;
-    var model=d.model||d.name||d.device||"";var brand=d.brand||"";
-    if(brand&&model.toLowerCase().indexOf(brand.toLowerCase())===0)model=model.slice(brand.length).trim();
-    var sold=/sold/i.test(d.status||"");
-    var rec={_kind:"used",_impId:dd.id,brand:brand,model:model,imei:(""+(d.imei||"")).replace(/\D/g,""),
-      cond:d.cond||d.condition||d.notes||"",buyP:uNum(d.buyP||d.buyPrice||d.buy||d.purchasePrice||d.price),
-      buyDate:d.buyDate||d.date||"",seller:d.seller||d.sellerName||"",sellerPh:d.sellerPh||d.sellerPhone||d.sellerMobile||"",
-      status:sold?"sold":"stock",sellP:uNum(d.sellP||d.sellPrice||d.sell||d.salePrice),sellDate:d.sellDate||"",
-      buyer:d.buyer||d.buyerName||"",buyerPh:d.buyerPh||d.buyerPhone||"",origStatus:d.status||"",createdAt:Date.now()};
-    var pics=[];function addPic(val,slot){if(val&&typeof val==="string"&&(val.indexOf("data:")===0||val.indexOf("http")===0))pics.push({slot:slot,data:val})}
-    Object.keys(d).forEach(function(k){var v=d[k];var lk=k.toLowerCase();var slot=/aadh|idproof|id_proof|\bid\b/.test(lk)?"id":(/cust|person|owner|face|selfie/.test(lk)?"cust":"cond");
-      if(Array.isArray(v))v.forEach(function(x){addPic(x,slot)});else addPic(v,slot)});
-    tasks.push(col().add(rec).then(function(ref){return Promise.all(pics.map(function(p){return col().add({_kind:"uphoto",pid:ref.id,slot:p.slot,data:p.data,createdAt:Date.now()})}))}));
-  });
-  if(!tasks.length){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Nothing new to import (already done)");return}
-  Promise.all(tasks).then(function(){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Imported "+tasks.length+" records ✓");go("uhome")}).catch(function(x){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Import error: "+x.message)});}
+  var docs=uFoundImport.docs.filter(function(dd){return !done[dd.id]&&!dd.data()._kind});
+  if(!docs.length){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Already imported — nothing new");return}
+  var idx=0,okN=0;
+  (function nextDoc(){
+    if(idx>=docs.length){btn.disabled=false;btn.textContent="⬇ Import found records into Used";toast("Imported "+okN+" records ✓");go("uhome");return}
+    var dd=docs[idx++];var d=dd.data();var sold=/sold/i.test(d.status||"");
+    var cp=[];if(d.condition)cp.push(d.condition);if(d.storage)cp.push("Storage: "+d.storage);if(d.notes)cp.push(d.notes);
+    var rec={_kind:"used",_impId:dd.id,brand:d.brand||"",model:"",imei:(""+(d.imei||"")).replace(/\D/g,""),
+      cond:cp.join(" · "),buyP:uNum(d.buyPrice),buyDate:uDateConv(d.dateIn),
+      seller:d.sellerName||"",sellerPh:d.sellerPhone||"",sellerAddr:d.sellerAddress||"",sellerIdNo:d.sellerId||"",
+      status:sold?"sold":"stock",sellP:uNum(d.sellPrice),sellDate:uDateConv(d.dateOut),
+      buyer:d.buyerName||"",buyerPh:d.buyerPhone||"",origStatus:d.status||"",createdAt:d.createdAt||Date.now()};
+    var pj=[{v:d.idPhoto,slot:"id"}];var c=d.conditionPhotos;if(Array.isArray(c))c.forEach(function(x){pj.push({v:x,slot:"cond"})});else if(c)pj.push({v:c,slot:"cond"});
+    col().add(rec).then(function(ref){return Promise.all(pj.map(function(p){return uResolvePic(p.v).then(function(url){if(url)return col().add({_kind:"uphoto",pid:ref.id,slot:p.slot,data:url,createdAt:Date.now()})})}))}).then(function(){okN++;nextDoc()},function(x){toast("Err: "+x.message);nextDoc()});
+  })();
+}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
 function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
