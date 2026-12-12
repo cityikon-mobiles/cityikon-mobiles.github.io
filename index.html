@@ -618,7 +618,7 @@ function uMakePdf(r,kind){var J=window.jspdf.jsPDF;var doc=new J({unit:"mm",form
   doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(mut[0],mut[1],mut[2]);doc.text("New Bus Stand, Handwara",W/2,20,{align:"center"});
   var tw=sale?36:46,ty=25;doc.setFillColor(teal[0],teal[1],teal[2]);doc.roundedRect((W-tw)/2,ty,tw,7.5,3.5,3.5,'F');
   doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(sale?"SALE RECEIPT":"PURCHASE RECEIPT",W/2,ty+5.1,{align:"center"});
-  try{if(doc.GState){doc.setGState(new doc.GState({opacity:0.08}));var ww=24;doc.addImage(ULOGO,'JPEG',(W-ww)/2,49,ww,ww);doc.setGState(new doc.GState({opacity:1}));}}catch(e){}
+  try{if(doc.GState){doc.setGState(new doc.GState({opacity:0.22}));var ww=24;doc.addImage(ULOGO,'JPEG',(W-ww)/2,49,ww,ww);doc.setGState(new doc.GState({opacity:1}));}}catch(e){}
   var y=42;
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(mut[0],mut[1],mut[2]);doc.text("Date",M,y);
   doc.setFont("helvetica","bold");doc.setTextColor(ink[0],ink[1],ink[2]);doc.text(uFmtDate(sale?(r.sellDate||uToday()):(r.buyDate||uToday())),W-M,y,{align:"right"});
