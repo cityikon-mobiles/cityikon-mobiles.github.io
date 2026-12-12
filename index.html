@@ -491,7 +491,13 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
-function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s)}
+var _CKROOTS={home:1,phome:1,uhome:1,ihome:1,login:1,setup:1},_ckCur="home",_ckBound=false;
+function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);
+  _ckCur=s;
+  if(_CKROOTS[s]){if(s==="home"||s==="phome"||s==="uhome"||s==="ihome"){try{localStorage.setItem("ck_tab",s)}catch(e){}}}
+  else{try{history.pushState({ck:s},"")}catch(e){}}
+  if(!_ckBound){_ckBound=true;try{window.addEventListener("popstate",function(){if(!_CKROOTS[_ckCur]){go(_ckCur[0]==="u"?"uhome":_ckCur[0]==="p"?"phome":"home")}})}catch(e){}}
+}
 function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabUsed").classList.toggle("on",s==="uhome"||s==="ihome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
 /* ===== Used Phones logic ===== */
@@ -693,7 +699,7 @@ function logout(){if(unsub){unsub();unsub=null}if(punsub){punsub();punsub=null}a
 /* ---------- data ---------- */
 function col(){return db.collection("users").doc(auth.currentUser.uid).collection("jobs")}
 function startApp(){
-  go("home");
+  go((function(){try{var t=localStorage.getItem("ck_tab");return(t==="phome"||t==="uhome"||t==="ihome")?t:"home"}catch(e){return "home"}})());
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
     var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
