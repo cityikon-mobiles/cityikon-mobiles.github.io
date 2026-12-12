@@ -546,8 +546,16 @@ function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uPr
 function uConfirmSell(){var s=+$("uSell").value||0;if(!s){toast("Enter the sell price");return}col().doc(ucur.id).set({status:"sold",sellP:s,sellDate:$("uSellDate").value,buyer:$("uBuyer").value.trim(),buyerPh:$("uBuyerPh").value.trim(),warranty:$("uWarranty").value.trim(),soldAt:Date.now()},{merge:true}).then(function(){toast("Sold ✓ — send the receipt below");uOpenDetail(ucur.id)}).catch(function(x){toast("Failed: "+x.message)})}
 function uMarkReturned(){col().doc(ucur.id).set({status:"returned",returnDate:uToday(),returnedAt:Date.now()},{merge:true}).then(function(){toast("Marked as returned ✓");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
 function uBackToStock(){col().doc(ucur.id).set({status:"stock"},{merge:true}).then(function(){toast("Moved back to stock");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
+function uReturnText(r,plain){var name=((r.brand||"")+" "+(r.model||"")).trim();var L=[];var dash=plain?"------------":"————————";
+  L.push(plain?"Cityikon Mobiles":"*Cityikon Mobiles*");L.push(dash);
+  L.push((plain?"":"↩️ ")+"RETURN / REFUND");
+  L.push("Date: "+uFmtDate(uToday()));L.push("Phone: "+(name||"-"));if(r.imei)L.push("IMEI: "+r.imei);
+  L.push("Refund: "+uMoneyPlain(r.sellP));if(r.buyer)L.push("Buyer: "+r.buyer);
+  L.push(dash);L.push("Phone received back and amount refunded. Thank you.");return L.join("\n");}
 var _uRetArm=0;
-function uSoldReturn(){var n=Date.now();if(n-_uRetArm>=4000){_uRetArm=n;toast("Tap again to confirm return to stock");return}col().doc(ucur.id).set({status:"stock",sellP:0,sellDate:"",buyer:"",buyerPh:"",warranty:"",soldAt:null},{merge:true}).then(function(){toast("Returned — back in stock");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
+function uSoldReturn(){var n=Date.now();if(n-_uRetArm>=4000){_uRetArm=n;toast("Tap again to confirm return to stock");return}
+  var r=ucur;var intl=uIntl(r.buyerPh);var wa="whatsapp://send?"+(intl?("phone="+intl+"&"):"")+"text="+encodeURIComponent(uReturnText(r));
+  col().doc(r.id).set({status:"stock",sellP:0,sellDate:"",buyer:"",buyerPh:"",warranty:"",soldAt:null},{merge:true}).then(function(){toast("Returned — back in stock. Opening WhatsApp to notify buyer…");setTimeout(function(){window.location.href=wa},900)}).catch(function(x){toast("Failed: "+x.message)})}
 /* ===== Recover old-app data ===== */
 function uPreview(d){var o={};Object.keys(d).forEach(function(k){var v=d[k];if(typeof v==="string"&&v.length>60)o[k]="[str"+v.length+((v.indexOf("data:")===0)?" dataimg":(v.indexOf("http")===0?" url":""))+"]";else if(Array.isArray(v))o[k]="[arr"+v.length+"]";else o[k]=v});try{return JSON.stringify(o)}catch(e){return "?"}}
 function uRecover(){go("urecover");var el=$("uRecoverOut");el.textContent="Scanning…";$("uImportBtn").style.display="none";uFoundImport=null;
