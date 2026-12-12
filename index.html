@@ -130,6 +130,51 @@
 .lowbadge{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#dc2626;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
   .search:focus{outline:none;box-shadow:0 0 0 3px rgba(251,140,0,.15)}
   ::selection{background:rgba(251,140,0,.25)}
+/* ===== Used Phones tab ===== */
+.u-sum{display:flex;gap:10px;margin-top:16px}
+.u-sc{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:11px 12px}
+.u-sc .n{font-size:18px;font-weight:800;line-height:1.1}
+.u-sc .l{font-size:11px;opacity:.9;margin-top:3px}
+.u-tabs{display:flex;background:#fff;border-radius:12px;padding:4px;margin:14px 16px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.u-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:600;color:#64748b}
+.u-tabs button.on{background:linear-gradient(135deg,var(--brand1,#FB8C00),var(--brand2,#E53935));color:#fff}
+.u-wrap{padding:16px;padding-bottom:90px}
+.u-search{width:100%;border:1px solid #eef0f4;border-radius:12px;padding:11px 14px;font-size:15px;margin-bottom:12px;background:#fff;box-sizing:border-box}
+.u-card{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:11px;box-shadow:0 1px 5px rgba(0,0,0,.05);display:flex;gap:12px;align-items:center}
+.u-thumb{width:52px;height:52px;border-radius:12px;background:#f1f5f9;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:22px;color:#94a3b8;overflow:hidden}
+.u-thumb img{width:100%;height:100%;object-fit:cover}
+.u-mid{flex:1;min-width:0}
+.u-mid .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-mid .s{font-size:12.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-right{text-align:right;flex:0 0 auto}
+.u-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;color:#fff;display:inline-block}
+.u-pill.stock{background:#10b981}.u-pill.sold{background:#64748b}
+.u-pr{font-weight:800;font-size:14px;margin-top:6px}
+.profit{color:#10b981}
+.u-empty{text-align:center;color:#64748b;padding:50px 20px;font-size:14px}
+.u-empty .big{font-size:40px;margin-bottom:10px}
+.u-fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--brand1,#FB8C00),var(--brand2,#E53935));color:#fff;border:0;font-size:30px;box-shadow:0 6px 18px rgba(229,57,53,.4);z-index:35}
+@media(min-width:521px){.u-fab{right:calc(50% - 242px)}}
+.u-row2{display:flex;gap:10px}.u-row2 .field{flex:1}
+.u-imei{display:flex;gap:8px;align-items:center;margin-top:-6px;margin-bottom:13px;font-size:12.5px}
+.u-ok{color:#10b981;font-weight:700}.u-bad{color:#e53935;font-weight:700}.u-mut{color:#64748b}
+.u-imei button{margin-left:auto;border:0;background:#eef2ff;color:#4f46e5;font-weight:700;padding:7px 11px;border-radius:9px;font-size:12px}
+.u-photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.u-photo{width:74px;height:74px;border-radius:12px;background:#f1f5f9;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.u-photo img{width:100%;height:100%;object-fit:cover}
+.u-photo .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border:0;width:20px;height:20px;border-radius:50%;font-size:13px;line-height:1}
+.u-addp{width:74px;height:74px;border-radius:12px;border:2px dashed #cbd5e1;background:#fafbfc;color:#94a3b8;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.u-addp .ic{font-size:22px}
+.u-btn{width:100%;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--brand1,#FB8C00),var(--brand2,#E53935));margin-top:10px}
+.u-btn.sold{background:linear-gradient(135deg,#10b981,#059669)}
+.u-btn.ghost{background:#f1f5f9;color:#1f2937}
+.u-btn.dangr{background:#fff;color:#e53935;border:1.5px solid #fecaca}
+.u-dsec{background:#fff;border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.05)}
+.u-dsec h3{margin:0 0 11px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#64748b}
+.u-dl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef0f4;font-size:14.5px;gap:12px}
+.u-dl:last-child{border-bottom:0}.u-dl .k{color:#64748b}.u-dl .v{font-weight:600;text-align:right}
+.u-dgrid{display:flex;gap:8px;flex-wrap:wrap}.u-dgrid img{width:88px;height:88px;border-radius:12px;object-fit:cover}
+.u-lead{font-size:20px;font-weight:800;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -350,10 +395,52 @@
   </div>
 </section>
 
+<!-- ===== Used Phones ===== -->
+<section id="uhome" class="screen">
+  <div class="hdr">
+    <div class="brand"><div class="logo">📱</div><div><h1>Used Phones</h1><div class="sub">Buy &amp; resell register</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
+    <div class="u-sum"><div class="u-sc"><div class="n" id="uStock">0</div><div class="l">In stock</div></div><div class="u-sc"><div class="n" id="uValue">₹0</div><div class="l">Stock value</div></div><div class="u-sc"><div class="n" id="uProfit">₹0</div><div class="l">Profit (mo)</div></div></div>
+  </div>
+  <div class="u-tabs"><button id="uTabStock" class="on" onclick="uSetTab('stock')">In Stock</button><button id="uTabSold" onclick="uSetTab('sold')">Sold</button></div>
+  <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="🔍 Search IMEI, model, name…" oninput="urender()"><div id="uList"></div></div>
+  <button class="u-fab" onclick="uOpenAdd()">+</button>
+</section>
+<section id="uform" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1 id="uFormTitle">Add Used Phone</h1></div></div></div>
+  <div class="u-wrap">
+    <div class="u-row2"><div class="field"><label>Brand</label><input id="uBrand" placeholder="Samsung"></div><div class="field"><label>Model</label><input id="uModel" placeholder="Galaxy A14"></div></div>
+    <div class="field"><label>IMEI</label><input id="uImei" inputmode="numeric" placeholder="15-digit IMEI" oninput="uImeiLive()"></div>
+    <div class="u-imei"><span id="uImeiMsg"></span><button type="button" onclick="uKym()">KYM check (14422)</button></div>
+    <div class="field"><label>Condition / notes</label><textarea id="uCond" placeholder="Minor scratches, battery 90%, box + charger…"></textarea></div>
+    <div class="u-row2"><div class="field"><label>Buy price ₹</label><input id="uBuy" inputmode="numeric" placeholder="8000"></div><div class="field"><label>Buy date</label><input id="uBuyDate" type="date"></div></div>
+    <div class="field"><label>Seller name</label><input id="uSeller" placeholder="Seller name"></div>
+    <div class="field"><label>Seller phone</label><input id="uSellerPh" inputmode="tel" placeholder="98xxxxxxxx"></div>
+    <div class="field"><label>Seller ID proof (Aadhaar/photo)</label><div class="u-photos" id="uIdPhotos"></div></div>
+    <div class="field"><label>Phone condition photos</label><div class="u-photos" id="uCondPhotos"></div></div>
+    <button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button>
+    <input type="file" id="uFile" accept="image/*" capture="environment" style="display:none" onchange="uOnFile(event)">
+  </div>
+</section>
+<section id="udetail" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1>Phone Details</h1></div></div></div>
+  <div class="u-wrap" id="uDetailBody"></div>
+</section>
+<section id="usell" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="uOpenDetail(ucur&&ucur.id)">←</button><div><h1>Mark as Sold</h1></div></div></div>
+  <div class="u-wrap">
+    <div class="u-dsec" id="uSellHead" style="box-shadow:none;background:#f8fafc"></div>
+    <div class="u-row2"><div class="field"><label>Sell price ₹</label><input id="uSell" inputmode="numeric" placeholder="10000" oninput="uSellProfit()"></div><div class="field"><label>Sell date</label><input id="uSellDate" type="date"></div></div>
+    <div id="uProfitLine" class="u-lead profit" style="margin:4px 0 14px"></div>
+    <div class="u-row2"><div class="field"><label>Buyer name</label><input id="uBuyer" placeholder="Buyer name"></div><div class="field"><label>Buyer phone</label><input id="uBuyerPh" inputmode="tel" placeholder="98xxxxxxx"></div></div>
+    <button class="u-btn sold" onclick="uConfirmSell()">Confirm Sale</button>
+  </div>
+</section>
+
 <nav class="tabbar" id="tabbar">
   <button id="tabRep" onclick="switchTab('repairs')"><span class="ic">🔧</span>Repairs</button>
   <button id="tabParts" onclick="switchTab('parts')"><span class="ic">📦</span>Parts</button>
   <button id="tabImei" onclick="switchTab('imei')"><span class="ic">🔎</span>IMEI</button>
+  <button id="tabUsed" onclick="switchTab('used')"><span class="ic">📱</span>Used</button>
 </nav>
 
 <div id="modalHost"></div>
@@ -367,14 +454,61 @@
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
 var STATUSES=["RECEIVED","IN PROGRESS","WAITING PART","READY","DELIVERED"];
 var COLORS={"RECEIVED":"#3b82f6","IN PROGRESS":"#f59e0b","WAITING PART":"#a855f7","READY":"#10b981","DELIVERED":"#64748b"};
-var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="";
+var filter="ALL", all=[], unsub=null, auth=null, db=null, editId=null, editPhotos=[], editParts=[], current=null, _msgIntl="", _msgDigits="", _msgText="", uall=[], uphotos={}, ucur=null, ueditId=null, ustaged=[], uphotoSlot="cond", utab="stock";
 var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedParts=[], _smsText="", ilog=[];
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s)}
-function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabImei").classList.toggle("on",s==="ihome")}
-function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":"home")}
+function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="ihome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home");$("tabParts").classList.toggle("on",s==="phome");$("tabImei").classList.toggle("on",s==="ihome");$("tabUsed").classList.toggle("on",s==="uhome")}
+function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
+/* ===== Used Phones logic ===== */
+function uMoney(n){n=Math.round(n||0);return "₹"+n.toLocaleString("en-IN")}
+function uToday(){return new Date().toISOString().slice(0,10)}
+function uSetTab(t){utab=t;$("uTabStock").classList.toggle("on",t==="stock");$("uTabSold").classList.toggle("on",t==="sold");urender()}
+function uFirstThumb(id){var p=uphotos[id]||[];var c=p.filter(function(x){return x.slot==="cond"});var u=c.length?c:p;return u.length?u[0].data:null}
+function urender(){
+  if(!$("uList"))return;
+  var q=($("uSearch").value||"").toLowerCase().trim();
+  var stock=uall.filter(function(r){return r.status!=="sold"});
+  var sold=uall.filter(function(r){return r.status==="sold"});
+  $("uStock").textContent=stock.length;
+  $("uValue").textContent=uMoney(stock.reduce(function(a,r){return a+(+r.buyP||0)},0));
+  var now=new Date(),m=now.getMonth(),y=now.getFullYear();
+  var mp=sold.reduce(function(a,r){if(r.sellDate){var d=new Date(r.sellDate);if(d.getMonth()===m&&d.getFullYear()===y)return a+((+r.sellP||0)-(+r.buyP||0))}return a},0);
+  $("uProfit").textContent=uMoney(mp);
+  var arr=(utab==="stock"?stock:sold);
+  if(q)arr=arr.filter(function(r){return ((r.brand||"")+" "+(r.model||"")+" "+(r.imei||"")+" "+(r.seller||"")+" "+(r.buyer||"")).toLowerCase().indexOf(q)>=0});
+  var html="";
+  if(!arr.length){html='<div class="u-empty"><div class="big">'+(utab==="stock"?"📦":"✅")+'</div>'+(q?"No matches.":(utab==="stock"?"No phones in stock yet.<br>Tap + to add one.":"No phones sold yet."))+'</div>';}
+  else{arr.forEach(function(r){
+    var th=uFirstThumb(r.id);
+    var sub=(r.imei?("IMEI "+r.imei.slice(-6)):"")+(r.seller?(" · "+esc(r.seller)):"");
+    var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit">+'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
+    html+='<div class="u-card" onclick="uOpenDetail(\''+r.id+'\')"><div class="u-thumb">'+(th?'<img src="'+th+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div><div class="u-right">'+right+'</div></div>';
+  });}
+  $("uList").innerHTML=html;
+}
+function uImeiLive(){var v=$("uImei").value.replace(/\D/g,"").slice(0,15);$("uImei").value=v;var m=$("uImeiMsg");if(v.length===0){m.innerHTML="";return}if(v.length<15){m.innerHTML='<span class="u-mut">'+v.length+'/15</span>';return}m.innerHTML=iLuhn(v)?'<span class="u-ok">✓ Valid IMEI</span>':'<span class="u-bad">✗ Invalid checksum</span>'}
+function uKym(){var v=$("uImei").value.replace(/\D/g,"");if(v.length!==15){toast("Enter the full 15-digit IMEI");return}window.location.href="sms:14422?body=KYM "+v}
+function uResize(file){return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.62))};img.onerror=function(){res(null)};img.src=url})}
+function uAddBtn(slot){return '<button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFile\').click()"><span class="ic">＋</span>Add</button>'}
+function uRenderStaged(){var idH="",condH="";ustaged.forEach(function(p,i){var cell='<div class="u-photo"><img src="'+p.data+'"><button class="x" onclick="uRmStaged('+i+')">×</button></div>';if(p.slot==="id")idH+=cell;else condH+=cell;});$("uIdPhotos").innerHTML=idH+uAddBtn("id");$("uCondPhotos").innerHTML=condH+uAddBtn("cond")}
+function uRmStaged(i){ustaged.splice(i,1);uRenderStaged()}
+function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;uResize(f).then(function(d){if(d){ustaged.push({slot:uphotoSlot,data:d});uRenderStaged()}})}
+function uOpenAdd(){ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh"].forEach(function(id){$(id).value=""});$("uBuyDate").value=uToday();$("uImeiMsg").innerHTML="";uRenderStaged();go("uform")}
+function uOpenEdit(r){ueditId=r.id;ucur=r;ustaged=[];$("uFormTitle").textContent="Edit Phone";$("uBrand").value=r.brand||"";$("uModel").value=r.model||"";$("uImei").value=r.imei||"";$("uCond").value=r.cond||"";$("uBuy").value=r.buyP||"";$("uBuyDate").value=r.buyDate||"";$("uSeller").value=r.seller||"";$("uSellerPh").value=r.sellerPh||"";uImeiLive();(uphotos[r.id]||[]).forEach(function(p){ustaged.push({slot:p.slot,data:p.data,docId:p.id})});uRenderStaged();go("uform")}
+function uSave(){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:$("uModel").value.trim(),imei:$("uImei").value.replace(/\D/g,""),cond:$("uCond").value.trim(),buyP:+$("uBuy").value||0,buyDate:$("uBuyDate").value,seller:$("uSeller").value.trim(),sellerPh:$("uSellerPh").value.trim()};if(!rec.brand&&!rec.model){toast("Add at least a brand or model");return}var b=$("uSaveBtn");b.disabled=true;b.textContent="Saving…";var p;if(ueditId){rec.updatedAt=Date.now();p=col().doc(ueditId).set(rec,{merge:true}).then(function(){return uSyncPhotos(ueditId)})}else{rec.createdAt=Date.now();p=col().add(rec).then(function(ref){return uSyncPhotos(ref.id)})}p.then(function(){b.disabled=false;b.textContent="Save";toast("Saved & backed up ✓");go("uhome")}).catch(function(x){b.disabled=false;b.textContent="Save";toast("Save failed: "+x.message)})}
+function uSyncPhotos(pid){var existing=(uphotos[pid]||[]);var keep=ustaged.filter(function(s){return s.docId}).map(function(s){return s.docId});var batch=[];existing.forEach(function(e){if(keep.indexOf(e.id)<0)batch.push(col().doc(e.id).delete())});ustaged.forEach(function(s){if(!s.docId)batch.push(col().add({_kind:"uphoto",pid:pid,slot:s.slot,data:s.data,createdAt:Date.now()}))});return Promise.all(batch)}
+function uFmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
+function uDl(k,v){return '<div class="u-dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
+function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}ucur=r;var ph=uphotos[id]||[];var idP=ph.filter(function(p){return p.slot==="id"}),condP=ph.filter(function(p){return p.slot!=="id"});var h="";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+(r.status==="sold"?"sold":"stock")+'">'+(r.status==="sold"?"SOLD":"IN STOCK")+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+uDl("Phone",esc(r.sellerPh||"—"))+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+'<div class="u-dl"><span class="k">Profit</span><span class="v profit">'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}if(condP.length)h+='<div class="u-dsec"><h3>Condition photos</h3><div class="u-dgrid">'+condP.map(function(p){return '<img src="'+p.data+'" onclick="uViewImg(\''+p.id+'\')">'}).join("")+'</div></div>';if(idP.length)h+='<div class="u-dsec"><h3>Seller ID proof</h3><div class="u-dgrid">'+idP.map(function(p){return '<img src="'+p.data+'" onclick="uViewImg(\''+p.id+'\')">'}).join("")+'</div></div>';h+='<div style="margin-top:4px">';if(r.status!=="sold")h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;go("udetail")}
+function uViewImg(pid){var p=(uphotos[ucur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;var w=window.open();if(w){w.document.write('<img src="'+p.data+'" style="width:100%">')}}
+var _uDelArm=0;
+function uDelRec(){var n=Date.now();if(n-_uDelArm>=4000){_uDelArm=n;toast("Tap Delete again to confirm");return}var batch=[col().doc(ucur.id).delete()];(uphotos[ucur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});Promise.all(batch).then(function(){toast("Deleted");go("uhome")}).catch(function(x){toast("Delete failed: "+x.message)})}
+function uSellOpen(){var r=ucur;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+r.imei.slice(-6)):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uProfitLine").textContent="";go("usell")}
+function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uProfitLine").textContent=s?("Profit: "+uMoney(p)):"";$("uProfitLine").style.color=p<0?"#e53935":"#10b981"}
+function uConfirmSell(){var s=+$("uSell").value||0;if(!s){toast("Enter the sell price");return}col().doc(ucur.id).set({status:"sold",sellP:s,sellDate:$("uSellDate").value,buyer:$("uBuyer").value.trim(),buyerPh:$("uBuyerPh").value.trim(),soldAt:Date.now()},{merge:true}).then(function(){toast("Marked as sold ✓");go("uhome")}).catch(function(x){toast("Failed: "+x.message)})}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
 function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
@@ -427,7 +561,10 @@ function startApp(){
     all=docs.filter(function(o){return !o._kind});
     pall=docs.filter(function(o){return o._kind==="part"});
     ilog=docs.filter(function(o){return o._kind==="imei"});
-    render();prender();irender();
+    uall=docs.filter(function(o){return o._kind==="used"});
+    uphotos={};docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){(uphotos[o.pid]=uphotos[o.pid]||[]).push(o)});
+    render();prender();irender();urender();
+    if(ucur&&$("udetail")&&$("udetail").classList.contains("active"))uOpenDetail(ucur.id);
   },function(){toast("Offline — showing saved data")});
 }
 
