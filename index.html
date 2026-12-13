@@ -187,10 +187,10 @@
 .repmenu button+button{border-top:1px solid #eef0f4}
 .repmenu .ric{font-size:20px}
 /* ---- polish / micro-interactions ---- */
-.screen.active .hdr{animation:ckhdr .45s cubic-bezier(.2,.8,.3,1)}
-@keyframes ckhdr{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-.screen.active .body,.screen.active .u-wrap,.screen.active .wrap{animation:ckrise .5s cubic-bezier(.2,.8,.3,1)}
-@keyframes ckrise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.screen.active .hdr{animation:ckhdr .72s cubic-bezier(.2,.8,.3,1)}
+@keyframes ckhdr{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.screen.active .body,.screen.active .u-wrap,.screen.active .wrap{animation:ckrise .8s cubic-bezier(.2,.8,.3,1)}
+@keyframes ckrise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 .hubbtn,.u-card,.card,.u-btn,.btn,.fab,.u-fab,.tabbar button,.repmenu button,.u-addp,.u-recbtn,.u-imeibtn,.u-tabs button,.dstat{transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s ease,filter .18s ease}
 .hubbtn:active{transform:scale(.95)}
 .u-card:active,.card:active{transform:scale(.97);filter:brightness(.97)}
@@ -198,13 +198,13 @@
 .fab:active,.u-fab:active{transform:scale(.85)}
 .tabbar button:active,.repmenu button:active{transform:scale(.9)}
 .u-tabs button:active{transform:scale(.94)}
-.repmenu{animation:ckpop .28s cubic-bezier(.2,.9,.3,1.12)}
-@keyframes ckpop{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
-.hubwrap .hubbtn{animation:ckcard .55s cubic-bezier(.2,.85,.3,1.05) backwards}
-.hubwrap .hubbtn:nth-child(1){animation-delay:.06s}
-.hubwrap .hubbtn:nth-child(2){animation-delay:.17s}
-.hubwrap .hubbtn:nth-child(3){animation-delay:.28s}
-@keyframes ckcard{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+.repmenu{animation:ckpop .4s cubic-bezier(.2,.9,.3,1.12)}
+@keyframes ckpop{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+.hubwrap .hubbtn{animation:ckcard .85s cubic-bezier(.2,.85,.3,1.05) backwards}
+.hubwrap .hubbtn:nth-child(1){animation-delay:.1s}
+.hubwrap .hubbtn:nth-child(2){animation-delay:.3s}
+.hubwrap .hubbtn:nth-child(3){animation-delay:.5s}
+@keyframes ckcard{from{opacity:0;transform:translateY(34px) scale(.95)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 #hub .hdr{background:linear-gradient(135deg,#334155,#0f172a)}
 .hubwrap{padding:18px;padding-bottom:30px;display:flex;flex-direction:column;gap:14px}
