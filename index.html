@@ -483,6 +483,7 @@
 <div id="modalHost"></div>
 <div class="toast" id="toast"></div>
 
+<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="doRestore(event)">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1013,9 +1014,25 @@ function openMenu(){
   modal('<h3>Menu</h3>'+
     '<button class="btn ghost" onclick="closeModal()">Close</button>'+
     '<button class="btn ghost" onclick="reconfig()">Firebase settings</button>'+
-    '<button class="btn ghost" onclick="closeModal();doBackup()">⬇ Download backup</button>'+
+    '<button class="btn ghost" onclick="closeModal();openBackup()">💾 Backup &amp; Restore</button>'+
     '<button class="btn del" style="color:#fff;background:#dc2626" onclick="closeModal();logout()">Log out</button>');
 }
+function openBackup(){modal('<h3>Backup &amp; Restore</h3>'+
+  '<p style="font-size:13px;color:#64748b;margin:0 0 14px;text-align:left">Save a copy of ALL your records (repairs, parts, used phones, photos) to a file, or restore them from a saved file.</p>'+
+  '<button class="btn ghost" onclick="closeModal();doBackup()">⬇ Export all (download)</button>'+
+  '<button class="btn ghost" onclick="$(\'restoreFile\').click()">⬆ Import / Restore from file</button>'+
+  '<button class="btn ghost" onclick="closeModal()">Close</button>');
+}
+function doRestore(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;closeModal();
+  var rd=new FileReader();rd.onload=function(){try{
+    var d=JSON.parse(rd.result);
+    var items=[].concat(d.repairs||[],d.parts||[],d.imeiLog||[],d.usedPhones||[],d.usedPhotos||[]);
+    items=items.filter(function(it){return it&&it.id});
+    if(!items.length){toast("No records found in that file");return}
+    toast("Restoring "+items.length+" records…");
+    var tasks=items.map(function(it){var id=it.id,o={};Object.keys(it).forEach(function(k){if(k!=="id")o[k]=it[k]});return col().doc(id).set(o,{merge:true})});
+    Promise.all(tasks).then(function(){toast("Restored "+items.length+" records ✓")}).catch(function(x){toast("Restore error: "+x.message)});
+  }catch(e){toast("Invalid backup file")}};rd.readAsText(f);}
 function doBackup(){try{
   var data={shop:"Cityikon Mobiles",exportedAt:new Date().toISOString(),repairs:(typeof all!=="undefined"?all:[]),parts:(typeof pall!=="undefined"?pall:[]),imeiLog:(typeof ilog!=="undefined"?ilog:[]),usedPhones:(typeof uall!=="undefined"?uall:[]),usedPhotos:[]};
   var up=(typeof uphotos!=="undefined"?uphotos:{});Object.keys(up).forEach(function(k){(up[k]||[]).forEach(function(p){data.usedPhotos.push(p)})});
