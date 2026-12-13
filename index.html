@@ -206,6 +206,13 @@
 .hubwrap .hubbtn:nth-child(3){animation-delay:.5s}
 @keyframes ckcard{from{opacity:0;transform:translateY(34px) scale(.95)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.hbadge{margin-left:auto;background:#eef1f6;color:#334155;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:20px;white-space:nowrap;flex:0 0 auto}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#334155,#0f172a);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+#splash.gone{opacity:0;pointer-events:none}
+#splash .sp-in{text-align:center;animation:ckcard .6s ease}
+#splash img{width:92px;height:92px;border-radius:22px;background:#fff;object-fit:cover;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#splash .sp-name{color:#fff;font-size:22px;font-weight:800;margin-top:16px}
+#splash .sp-sub{color:#cbd5e1;font-size:13px;margin-top:4px}
 #hub .hdr{background:linear-gradient(135deg,#334155,#0f172a)}
 .hubwrap{padding:18px;padding-bottom:30px;display:flex;flex-direction:column;gap:14px}
 .hubbtn{background:#fff;border:0;border-radius:18px;padding:20px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:16px;text-align:left}
@@ -218,6 +225,8 @@
 </style>
 </head>
 <body>
+
+<div id="splash"><div class="sp-in"><img id="splashLogo" alt=""><div class="sp-name">Cityikon Mobiles</div><div class="sp-sub">New Bus Stand, Handwara</div></div></div>
 
 <!-- SETUP (first run: paste Firebase config) -->
 <section id="setup" class="screen">
@@ -253,9 +262,9 @@
     <div class="brand"><div class="logo" style="padding:0;overflow:hidden;background:#fff"><img id="hubLogo" style="width:100%;height:100%;object-fit:cover" alt="logo"></div><div><h1>Cityikon Mobiles</h1><div class="sub">New Bus Stand, Handwara</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
   </div>
   <div class="hubwrap">
-    <button class="hubbtn" onclick="go('home')"><span class="hic">🔧</span><span class="htx"><span class="ht">Service</span><span class="hs">Repair jobs &amp; customer updates</span></span></button>
-    <button class="hubbtn" onclick="go('phome')"><span class="hic">📦</span><span class="htx"><span class="ht">Parts</span><span class="hs">Spare parts inventory &amp; stock</span></span></button>
-    <button class="hubbtn" onclick="go('uhome')"><span class="hic">📱</span><span class="htx"><span class="ht">Used Phones</span><span class="hs">Buy &amp; resell register</span></span></button>
+    <button class="hubbtn" onclick="go('home')"><span class="hic">🔧</span><span class="htx"><span class="ht">Service</span><span class="hs">Repair jobs &amp; customer updates</span></span><span class="hbadge" id="hbService"></span></button>
+    <button class="hubbtn" onclick="go('phome')"><span class="hic">📦</span><span class="htx"><span class="ht">Parts</span><span class="hs">Spare parts inventory &amp; stock</span></span><span class="hbadge" id="hbParts"></span></button>
+    <button class="hubbtn" onclick="go('uhome')"><span class="hic">📱</span><span class="htx"><span class="ht">Used Phones</span><span class="hs">Buy &amp; resell register</span></span><span class="hbadge" id="hbUsed"></span></button>
   </div>
 </section>
 
@@ -539,7 +548,7 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
 var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
-function _ckShow(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
+function _ckShow(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
 function go(s){_ckShow(s);
   if(!_ckBound){_ckBound=true;try{history.replaceState({ck:s},"");window.addEventListener("popstate",_ckBack)}catch(e){}return;}
   if(_ckPop)return;
@@ -555,6 +564,12 @@ function _ckBack(ev){
 function repToggle(e){if(e&&e.stopPropagation)e.stopPropagation();var m=$("repMenu");if(m)m.hidden=!m.hidden}
 function repPick(s){var m=$("repMenu");if(m)m.hidden=true;go(s)}
 document.addEventListener("click",function(e){var m=$("repMenu");if(m&&!m.hidden&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest("#tabRep")))m.hidden=true});
+function uHub(){if(!$("hbService"))return;var A=(typeof all!=="undefined")?all:[],P=(typeof pall!=="undefined")?pall:[],U=(typeof uall!=="undefined")?uall:[];
+  var pend=A.filter(function(j){return j.status!=="DELIVERED"}).length;$("hbService").textContent=pend?(pend+" active"):"—";
+  var low=P.filter(function(p){return p.qty!==undefined&&(+p.qty)<=(+(p.low||p.min||2))}).length;$("hbParts").textContent=low?(low+" low"):(P.length+" items");
+  var stock=U.filter(function(r){return r.status!=="sold"&&r.status!=="returned"}).length;$("hbUsed").textContent=stock+" in stock"}
+document.addEventListener("pointerdown",function(e){try{if(navigator.vibrate&&e.target&&e.target.closest&&e.target.closest(".hubbtn,.u-card,.card,.u-btn,.btn,.fab,.u-fab,#tabbar button,.repmenu button,.u-tabs button,.menuBtn,.u-addp,.chips>*"))navigator.vibrate(8)}catch(x){}},{passive:true});
+(function(){try{var sl=document.getElementById("splashLogo");if(sl&&typeof ULOGO!=="undefined")sl.src=ULOGO}catch(e){}setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("gone");setTimeout(function(){if(s)s.style.display="none"},500)},1200)})();
 function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home"||s==="phome");$("tabUsed").classList.toggle("on",s==="uhome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
 /* ===== Used Phones logic ===== */
@@ -770,7 +785,7 @@ function startApp(){
     ilog=docs.filter(function(o){return o._kind==="imei"});
     uall=docs.filter(function(o){return o._kind==="used"});
     uphotos={};docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){(uphotos[o.pid]=uphotos[o.pid]||[]).push(o)});
-    render();prender();irender();urender();
+    render();prender();irender();urender();uHub();
     if(ucur&&$("udetail")&&$("udetail").classList.contains("active"))uOpenDetail(ucur.id);
   },function(){toast("Offline — showing saved data")});
 }
