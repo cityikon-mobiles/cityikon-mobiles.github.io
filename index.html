@@ -230,7 +230,7 @@
 <!-- HOME LANDING -->
 <section id="hub" class="screen">
   <div class="hdr">
-    <div class="brand"><div class="logo">🏪</div><div><h1>Cityikon Mobiles</h1><div class="sub">New Bus Stand, Handwara</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
+    <div class="brand"><div class="logo" style="padding:0;overflow:hidden;background:#fff"><img id="hubLogo" style="width:100%;height:100%;object-fit:cover" alt="logo"></div><div><h1>Cityikon Mobiles</h1><div class="sub">New Bus Stand, Handwara</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
   </div>
   <div class="hubwrap">
     <button class="hubbtn" onclick="go('home')"><span class="hic">🔧</span><span class="htx"><span class="ht">Service</span><span class="hs">Repair jobs &amp; customer updates</span></span></button>
@@ -519,7 +519,7 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
 var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
-function _ckShow(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
+function _ckShow(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
 function go(s){_ckShow(s);
   if(!_ckBound){_ckBound=true;try{history.replaceState({ck:s},"");window.addEventListener("popstate",_ckBack)}catch(e){}return;}
   if(_ckPop)return;
