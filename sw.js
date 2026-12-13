@@ -1,8 +1,11 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v1";
+var CACHE="cityikon-v2";
 var SHELL=[
   "./",
   "./index.html",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./manifest.webmanifest",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js",
@@ -29,7 +32,10 @@ self.addEventListener("fetch",function(e){
   if(req.mode==="navigate"){
     e.respondWith(
       fetch(req).then(function(res){
-        var copy=res.clone();caches.open(CACHE).then(function(c){c.put("./index.html",copy)});return res;
+        var copy=res.clone();caches.open(CACHE).then(function(c){c.put("./index.html",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./manifest.webmanifest",copy)});return res;
       }).catch(function(){
         return caches.match("./index.html").then(function(m){return m||caches.match("./")});
       })
