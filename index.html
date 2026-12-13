@@ -102,7 +102,8 @@
   .toast.show{opacity:1}
   /* login / setup */
   .center{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:30px 24px}
-  .center .logobig{width:70px;height:70px;border-radius:20px;background:linear-gradient(135deg,var(--brand1),var(--brand2));display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;box-shadow:0 10px 24px rgba(229,57,53,.3)}
+  .center .appicon{background:none!important;padding:0;overflow:hidden}.appicon img{width:100%;height:100%;display:block}
+.logobig{width:70px;height:70px;border-radius:20px;background:linear-gradient(135deg,var(--brand1),var(--brand2));display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;box-shadow:0 10px 24px rgba(229,90,18,.3)}
   .center h1{text-align:center;font-size:24px;font-weight:800}
   .center .tag{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 24px}
   .link{text-align:center;color:var(--brand2);font-weight:700;font-size:14px;padding:14px;cursor:pointer}
@@ -234,7 +235,7 @@
 <!-- SETUP (first run: paste Firebase config) -->
 <section id="setup" class="screen">
   <div class="center">
-    <div class="logobig">🔧</div>
+    <div class="logobig appicon"><img src="icon-192.png" alt=""></div>
     <h1>Connect your database</h1>
     <div class="tag">One-time setup — paste your Firebase web config</div>
     <div class="field"><textarea id="cfgText" placeholder="Paste the firebaseConfig = { ... } block here" style="min-height:150px;font-family:monospace;font-size:13px"></textarea></div>
@@ -248,7 +249,7 @@
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="center">
-    <div class="logobig">🔧</div>
+    <div class="logobig appicon"><img src="icon-192.png" alt=""></div>
     <h1>Cityikon Services</h1>
     <div class="tag">Sign in to see your jobs on any device</div>
     <div class="field"><label>Email</label><input id="liEmail" type="email" autocomplete="username" placeholder="you@email.com"></div>
@@ -275,7 +276,7 @@
 <section id="home" class="screen">
   <div class="hdr">
     <div class="brand">
-      <div class="logo">🔧</div>
+      <div class="logo appicon"><img src="icon-192.png" alt=""></div>
       <div><h1>Cityikon Services</h1><div class="sub" id="hsub">Handwara</div></div>
       <button class="menuBtn" onclick="openMenu()">⋮</button>
     </div>
