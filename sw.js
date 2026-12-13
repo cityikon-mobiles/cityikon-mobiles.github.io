@@ -1,5 +1,5 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v3";
+var CACHE="cityikon-v4";
 var SHELL=[
   "./",
   "./index.html",
@@ -30,14 +30,15 @@ self.addEventListener("fetch",function(e){
   if(/firestore\.googleapis|firebaseio|identitytoolkit|securetoken|firebaseinstallations|firebasestorage|googleapis\.com/.test(h))return;
   /* Page loads: try network (to pick up updates), fall back to cached app. */
   if(req.mode==="navigate"){
+    /* Open instantly from cache; fetch the latest in the background for next time. */
+    var update=fetch(req).then(function(res){
+      if(res&&res.status===200){var copy=res.clone();caches.open(CACHE).then(function(c){c.put("./index.html",copy)})}
+      return res;
+    });
     e.respondWith(
-      fetch(req).then(function(res){
-        var copy=res.clone();caches.open(CACHE).then(function(c){c.put("./index.html",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./manifest.webmanifest",copy)});return res;
-      }).catch(function(){
-        return caches.match("./index.html").then(function(m){return m||caches.match("./")});
+      caches.match("./index.html").then(function(m){
+        if(m){e.waitUntil(update.catch(function(){}));return m}
+        return update.catch(function(){return caches.match("./")});
       })
     );
     return;
