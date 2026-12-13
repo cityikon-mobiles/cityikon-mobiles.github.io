@@ -1,0 +1,49 @@
+/* Cityikon Mobiles service worker — offline app shell */
+var CACHE="cityikon-v1";
+var SHELL=[
+  "./",
+  "./index.html",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+];
+self.addEventListener("install",function(e){
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL).catch(function(){})}));
+});
+self.addEventListener("activate",function(e){
+  e.waitUntil(caches.keys().then(function(keys){
+    return Promise.all(keys.map(function(k){if(k!==CACHE)return caches.delete(k)}));
+  }).then(function(){return self.clients.claim()}));
+});
+self.addEventListener("fetch",function(e){
+  var req=e.request;
+  if(req.method!=="GET")return;
+  var h=req.url;
+  /* Let all Firebase data/auth/storage traffic go straight to network —
+     Firestore's own offline cache handles connectivity. */
+  if(/firestore\.googleapis|firebaseio|identitytoolkit|securetoken|firebaseinstallations|firebasestorage|googleapis\.com/.test(h))return;
+  /* Page loads: try network (to pick up updates), fall back to cached app. */
+  if(req.mode==="navigate"){
+    e.respondWith(
+      fetch(req).then(function(res){
+        var copy=res.clone();caches.open(CACHE).then(function(c){c.put("./index.html",copy)});return res;
+      }).catch(function(){
+        return caches.match("./index.html").then(function(m){return m||caches.match("./")});
+      })
+    );
+    return;
+  }
+  /* App files + CDN libraries: use cache first, update in background. */
+  e.respondWith(
+    caches.match(req).then(function(m){
+      var net=fetch(req).then(function(res){
+        if(res&&(res.status===200||res.type==="opaque")){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(req,copy)})}
+        return res;
+      }).catch(function(){return m});
+      return m||net;
+    })
+  );
+});

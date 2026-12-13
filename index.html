@@ -1224,6 +1224,7 @@ function irender(){
 function iDelete(id){col().doc(id).delete().then(function(){toast("Removed")}).catch(function(){toast("Couldn't remove")})}
 
 boot();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
