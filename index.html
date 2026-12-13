@@ -186,6 +186,12 @@
 .repmenu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:#fff;padding:15px 17px;font-size:15.5px;font-weight:600;color:#1f2937;text-align:left}
 .repmenu button+button{border-top:1px solid #eef0f4}
 .repmenu .ric{font-size:20px}
+#hub .hdr{background:linear-gradient(135deg,#334155,#0f172a)}
+.hubwrap{padding:18px;padding-bottom:30px;display:flex;flex-direction:column;gap:14px}
+.hubbtn{background:#fff;border:0;border-radius:18px;padding:20px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:16px;text-align:left}
+.hubbtn .hic{font-size:34px;flex:0 0 auto}
+.hubbtn .ht{font-size:19px;font-weight:800;color:#1f2937;display:block}
+.hubbtn .hs{font-size:13px;color:#64748b;display:block;margin-top:2px}
 .u-tabs button.on{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 .u-fab{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 18px rgba(13,148,136,.4)}
 .u-btn{background:linear-gradient(135deg,#14b8a6,#0d9488)}
@@ -218,6 +224,18 @@
     <button class="btn brand" onclick="doLogin()">Log in</button>
     <button class="btn ghost" onclick="doCreate()">Create account</button>
     <div class="link" onclick="doForgot()">Forgot password?</div>
+  </div>
+</section>
+
+<!-- HOME LANDING -->
+<section id="hub" class="screen">
+  <div class="hdr">
+    <div class="brand"><div class="logo">🏪</div><div><h1>Cityikon Mobiles</h1><div class="sub">New Bus Stand, Handwara</div></div><button class="menuBtn" onclick="openMenu()">⋮</button></div>
+  </div>
+  <div class="hubwrap">
+    <button class="hubbtn" onclick="go('home')"><span class="hic">🔧</span><span class="htx"><span class="ht">Service</span><span class="hs">Repair jobs &amp; customer updates</span></span></button>
+    <button class="hubbtn" onclick="go('phome')"><span class="hic">📦</span><span class="htx"><span class="ht">Parts</span><span class="hs">Spare parts inventory &amp; stock</span></span></button>
+    <button class="hubbtn" onclick="go('uhome')"><span class="hic">📱</span><span class="htx"><span class="ht">Used Phones</span><span class="hs">Buy &amp; resell register</span></span></button>
   </div>
 </section>
 
@@ -500,26 +518,29 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 
 /* ---------- tiny helpers ---------- */
 function $(id){return document.getElementById(id)}
-var _CKROOTS={home:1,uhome:1,login:1,setup:1},_ckCur="home",_ckBound=false,_ckArm=0;
+var _ckCur="hub",_ckBound=false,_ckArm=0;
+function _ckTab(s){return s==="home"||s==="phome"||s==="uhome"}
 function _ckParent(s){
   if(s==="uform"||s==="udetail"||s==="usell"||s==="urecover")return "uhome";
   if(s==="pedit"||s==="pdetail")return "phome";
-  if(s==="phome")return "home";
+  if(s==="edit"||s==="detail")return "home";
   if(s==="ihome")return "uhome";
   return "home";
 }
 function _ckGuard(){try{history.pushState({ck:"g"},"")}catch(e){}}
 function go(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);
   _ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;
-  if(s==="home"||s==="uhome"){try{localStorage.setItem("ck_tab",s)}catch(e){}}
+  if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}
   if(!_ckBound){_ckBound=true;try{history.replaceState({ck:"base"},"");_ckGuard();window.addEventListener("popstate",_ckBack)}catch(e){}}
 }
 function _ckBack(){
-  if(!_CKROOTS[_ckCur]){go(_ckParent(_ckCur));_ckGuard();return;}
-  if(_ckCur!=="home"&&_ckCur!=="login"&&_ckCur!=="setup"){go("home");_ckGuard();return;}
-  var n=Date.now();
-  if(n-_ckArm<2500){try{window.removeEventListener("popstate",_ckBack)}catch(e){}_ckBound=false;history.back();return;}
-  _ckArm=n;toast("Press back again to exit");_ckGuard();
+  if(_ckCur==="hub"||_ckCur==="login"||_ckCur==="setup"){
+    var n=Date.now();
+    if(n-_ckArm<2500){try{localStorage.setItem("ck_exited","1")}catch(e){}try{window.removeEventListener("popstate",_ckBack)}catch(e){}_ckBound=false;history.back();return;}
+    _ckArm=n;toast("Press back again to exit");_ckGuard();return;
+  }
+  if(_ckTab(_ckCur)){go("hub");_ckGuard();return;}
+  go(_ckParent(_ckCur));_ckGuard();
 }
 function repToggle(e){if(e&&e.stopPropagation)e.stopPropagation();var m=$("repMenu");if(m)m.hidden=!m.hidden}
 function repPick(s){var m=$("repMenu");if(m)m.hidden=true;go(s)}
@@ -725,7 +746,10 @@ function logout(){if(unsub){unsub();unsub=null}if(punsub){punsub();punsub=null}a
 /* ---------- data ---------- */
 function col(){return db.collection("users").doc(auth.currentUser.uid).collection("jobs")}
 function startApp(){
-  go((function(){try{var t=localStorage.getItem("ck_tab");return(t==="uhome")?t:"home"}catch(e){return "home"}})());
+  go((function(){try{
+    if(localStorage.getItem("ck_exited")==="1"){localStorage.removeItem("ck_exited");return "hub"}
+    var t=localStorage.getItem("ck_last");return(t==="hub"||t==="home"||t==="phome"||t==="uhome")?t:"hub"
+  }catch(e){return "hub"}})());
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
     var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
