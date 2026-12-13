@@ -1013,8 +1013,17 @@ function openMenu(){
   modal('<h3>Menu</h3>'+
     '<button class="btn ghost" onclick="closeModal()">Close</button>'+
     '<button class="btn ghost" onclick="reconfig()">Firebase settings</button>'+
+    '<button class="btn ghost" onclick="closeModal();doBackup()">⬇ Download backup</button>'+
     '<button class="btn del" style="color:#fff;background:#dc2626" onclick="closeModal();logout()">Log out</button>');
 }
+function doBackup(){try{
+  var data={shop:"Cityikon Mobiles",exportedAt:new Date().toISOString(),repairs:(typeof all!=="undefined"?all:[]),parts:(typeof pall!=="undefined"?pall:[]),imeiLog:(typeof ilog!=="undefined"?ilog:[]),usedPhones:(typeof uall!=="undefined"?uall:[]),usedPhotos:[]};
+  var up=(typeof uphotos!=="undefined"?uphotos:{});Object.keys(up).forEach(function(k){(up[k]||[]).forEach(function(p){data.usedPhotos.push(p)})});
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var fn="cityikon-backup-"+new Date().toISOString().slice(0,10)+".json";
+  var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},8000);
+  toast("Backup downloaded ✓");
+}catch(e){toast("Backup failed: "+e.message)}}
 function reconfig(){closeModal();var c=null;try{c=JSON.parse(localStorage.getItem("cityikon_fb"))}catch(e){}$("cfgText").value=c?JSON.stringify(c,null,2):"";go("setup")}
 
 /* ---------- service worker ---------- */
