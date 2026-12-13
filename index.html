@@ -527,10 +527,10 @@ function go(s){_ckShow(s);
 }
 function _ckBack(ev){
   var st=ev&&ev.state;
-  if(st&&st.ck){_ckPop=true;_ckShow(st.ck);_ckPop=false;return;}
+  if(st&&st.ck&&!st.base){_ckPop=true;_ckShow(st.ck);_ckPop=false;return;}
   var n=Date.now();
   if(n-_ckArm<2500){try{localStorage.setItem("ck_exited","1")}catch(e){}try{window.removeEventListener("popstate",_ckBack)}catch(e){}_ckBound=false;history.back();return;}
-  _ckArm=n;toast("Press back again to exit");try{history.pushState({guard:1},"")}catch(e){}
+  _ckArm=n;toast("Press back again to exit");try{history.pushState({ck:"hub"},"")}catch(e){}
 }
 function repToggle(e){if(e&&e.stopPropagation)e.stopPropagation();var m=$("repMenu");if(m)m.hidden=!m.hidden}
 function repPick(s){var m=$("repMenu");if(m)m.hidden=true;go(s)}
@@ -738,9 +738,9 @@ function col(){return db.collection("users").doc(auth.currentUser.uid).collectio
 function startApp(){
   (function(){var proper=false,last=null;try{proper=localStorage.getItem("ck_exited")==="1";if(proper)localStorage.removeItem("ck_exited");last=localStorage.getItem("ck_last")}catch(e){}
     if(!_ckBound){_ckBound=true;try{window.addEventListener("popstate",_ckBack)}catch(e){}}
-    try{history.replaceState({ck:"hub"},"")}catch(e){}
+    try{history.replaceState({ck:"base",base:true},"");history.pushState({ck:"hub"},"")}catch(e){}
     _ckShow("hub");
-    if(!proper&&(last==="home"||last==="phome"||last==="uhome"))go(last);
+    if(!proper&&(last==="home"||last==="phome"||last==="uhome")){try{history.pushState({ck:last},"")}catch(e){}_ckShow(last);}
   })();
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
