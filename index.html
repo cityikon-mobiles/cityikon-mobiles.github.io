@@ -186,6 +186,24 @@
 .repmenu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:#fff;padding:15px 17px;font-size:15.5px;font-weight:600;color:#1f2937;text-align:left}
 .repmenu button+button{border-top:1px solid #eef0f4}
 .repmenu .ric{font-size:20px}
+/* ---- polish / micro-interactions ---- */
+.screen.active{animation:ckfade .22s ease}
+@keyframes ckfade{from{opacity:.3}to{opacity:1}}
+.hubbtn,.u-card,.card,.u-btn,.btn,.fab,.u-fab,.tabbar button,.repmenu button,.u-addp,.u-recbtn,.u-imeibtn,.u-tabs button,.dstat{transition:transform .13s cubic-bezier(.2,.8,.3,1),box-shadow .13s ease,filter .13s ease}
+.hubbtn:active{transform:scale(.97)}
+.u-card:active,.card:active{transform:scale(.985);filter:brightness(.98)}
+.u-btn:active,.btn:active,.u-addp:active,.u-recbtn:active,.u-imeibtn:active{transform:scale(.96)}
+.fab:active,.u-fab:active{transform:scale(.9)}
+.tabbar button:active,.repmenu button:active{transform:scale(.93)}
+.u-tabs button:active{transform:scale(.96)}
+.repmenu{animation:ckpop .17s cubic-bezier(.2,.8,.3,1)}
+@keyframes ckpop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.hubwrap .hubbtn{animation:ckrise .34s cubic-bezier(.2,.8,.3,1) backwards}
+.hubwrap .hubbtn:nth-child(1){animation-delay:.03s}
+.hubwrap .hubbtn:nth-child(2){animation-delay:.09s}
+.hubwrap .hubbtn:nth-child(3){animation-delay:.15s}
+@keyframes ckrise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 #hub .hdr{background:linear-gradient(135deg,#334155,#0f172a)}
 .hubwrap{padding:18px;padding-bottom:30px;display:flex;flex-direction:column;gap:14px}
 .hubbtn{background:#fff;border:0;border-radius:18px;padding:20px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:16px;text-align:left}
