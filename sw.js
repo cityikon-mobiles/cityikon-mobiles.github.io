@@ -1,5 +1,5 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v5";
+var CACHE="cityikon-v6";
 var SHELL=[
   "./",
   "./index.html",
@@ -32,7 +32,14 @@ self.addEventListener("fetch",function(e){
   if(req.mode==="navigate"){
     /* Other pages (/imei/, /used/, /sec/, /invoice/) are separate apps: always load them normally. */
     var p=new URL(h).pathname;
-    if(!(p==="/"||p==="/index.html"))return;
+    if(!(p==="/"||p==="/index.html")){
+      /* Load fresh when online, keep a copy of that page for offline use. */
+      e.respondWith(fetch(req).then(function(res){
+        if(res&&res.status===200){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(req,cp)})}
+        return res;
+      }).catch(function(){return caches.match(req,{ignoreSearch:true})}));
+      return;
+    }
     /* Open instantly from cache; fetch the latest in the background for next time. */
     var update=fetch(req).then(function(res){
       if(res&&res.status===200){var copy=res.clone();caches.open(CACHE).then(function(c){c.put("./index.html",copy)})}
