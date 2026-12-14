@@ -119,7 +119,7 @@ button:active{transform:scale(.98)}
 </div>
 
 <div class="card">
-  <h2>Past bills</h2>
+  <h2>Last bill</h2>
   <div class="hist" id="hist"></div>
 </div>
 
@@ -271,16 +271,16 @@ function makePdf(share,dd){
     doc.save(fn);
   }).catch(function(e){try{document.body.removeChild(holder)}catch(x){}var p=$("invPrev");if(p)p.id="inv";alert("PDF error: "+e.message)});
 }
-function hist(){try{return JSON.parse(ls("civ_hist")||"[]")}catch(e){return[]}}
+function hist(){try{return JSON.parse(ls("civ_hist")||"[]").slice(0,1)}catch(e){return[]}}
 function saveBill(d){
-  var h=hist().filter(function(x){return x.no!==d.no});h.unshift(d);ls("civ_hist",JSON.stringify(h.slice(0,200)));
+  ls("civ_hist",JSON.stringify([d]));
   var n=parseInt((d.no||"").replace(/\D/g,""),10);var cur=parseInt(ls("civ_next")||"48",10);
   if(n&&n>=cur)ls("civ_next",String(n+1));
   ls("civ_draft","");showHist();
 }
 function showHist(){
   var h=hist();
-  $("hist").innerHTML=h.length?h.map(function(x,i){return '<div class="hi"><div class="t"><b>'+esc(x.no)+'</b> · '+esc(x.name)+'<div>'+esc(x.date)+' · '+esc(x.desc)+' · ₹'+esc(x.price)+'</div></div><button class="b2" onclick="again('+i+')">PDF</button><button class="b2" onclick="edit('+i+')">Edit</button></div>'}).join(""):'<div style="color:#5b6475;font-size:13px">Your bills will appear here.</div>';
+  $("hist").innerHTML=h.length?h.map(function(x,i){return '<div class="hi"><div class="t"><b>'+esc(x.no)+'</b> · '+esc(x.name)+'<div>'+esc(x.date)+' · '+esc(x.desc)+' · ₹'+esc(x.price)+'</div></div><button class="b2" onclick="again('+i+')">PDF</button><button class="b2" onclick="edit('+i+')">Edit</button></div>'}).join(""):'<div style="color:#5b6475;font-size:13px">Your last bill will appear here.</div>';
 }
 function again(i){makePdf(false,hist()[i])}
 function edit(i){var x=hist()[i];FIELDS.forEach(function(k){$(k).value=x[k]||""});render();window.scrollTo(0,0);msg("Editing "+x.no+". Download again to replace it.","ok")}
@@ -292,6 +292,7 @@ window.addEventListener("resize",render);
   if(dr&&dr.name){FIELDS.forEach(function(k){$(k).value=dr[k]||""})}
   if(!$("no").value||hist().some(function(x){return x.no===$("no").value}))$("no").value=nextNo();
   if(!$("date").value)$("date").value=today();
+  try{ls("civ_hist",JSON.stringify(hist()))}catch(e){}
   render();showHist();
 })();
 </script>
