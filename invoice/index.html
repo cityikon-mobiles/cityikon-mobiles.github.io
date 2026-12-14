@@ -200,7 +200,10 @@ function prettyModel(brand,m){
   var b=brand==="IPHONE"?"APPLE":brand;
   return ((b?b+" ":"")+m+(code?" ("+code+")":"")).trim();
 }
-function fill(o){
+function freshNo(){var cur=$("no").value.trim(),used=hist().some(function(x){return x.no===cur});
+  var n=parseInt(cur.replace(/\D/g,""),10),nx=parseInt(ls("civ_next")||"48",10);
+  if(!cur||used||(n&&n<nx)){$("no").value=nextNo();$("date").value=today()}}
+function fill(o){freshNo();
   var got=[];["name","mob","addr","desc","imei","price"].forEach(function(k){if(o[k]){$(k).value=o[k];got.push(k)}});
   var miss=["name","mob","addr","desc","imei","price"].filter(function(k){return got.indexOf(k)<0});
   if(!got.length)msg("Couldn't read this. Check it's the delivery order text.","warn");
