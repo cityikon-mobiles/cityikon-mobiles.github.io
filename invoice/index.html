@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E0193A">
+<title>Cityikon Invoice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Cityikon Invoice">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f2f3f6;color:#1d2433;padding-bottom:40px}
+.top{background:#E0193A;color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:5}
+.top h1{font-size:19px;font-weight:600}
+.top .sub{font-size:12.5px;opacity:.9;margin-top:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:15px;font-weight:600;margin-bottom:10px;color:#E0193A}
+textarea{width:100%;min-height:96px;border:1px solid #d7dbe3;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.b1{background:#E0193A;color:#fff;flex:1}
+.b2{background:#eef0f4;color:#1d2433;flex:1}
+.b3{background:#16a34a;color:#fff;flex:1}
+button:active{transform:scale(.98)}
+.f{margin-bottom:9px}
+.f label{display:block;font-size:12px;color:#5b6475;margin-bottom:3px}
+.f input{width:100%;border:1px solid #d7dbe3;border-radius:9px;padding:10px;font-size:15px;font-family:inherit}
+.two{display:flex;gap:8px}.two .f{flex:1;min-width:0}
+.calc{font-size:13px;color:#5b6475;background:#f7f8fa;border-radius:9px;padding:9px 10px;line-height:1.6}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
+.ok{color:#16a34a}.warn{color:#b45309}
+.hist{font-size:14px}
+.hi{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #eef0f4}
+.hi:first-child{border-top:0}
+.hi .t{flex:1;min-width:0}
+.hi .t b{font-weight:600}.hi .t div{font-size:12px;color:#5b6475;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi button{padding:8px 12px;font-size:13px}
+#file{display:none}
+.prevbox{overflow:hidden;border-radius:10px;border:1px solid #e3e6ec;background:#fff}
+/* ---------- invoice (A4 at 96dpi) ---------- */
+#inv{width:794px;height:1123px;background:#fff;position:relative;font-family:Arial,Helvetica,sans-serif;color:#222;transform-origin:0 0}
+#inv .box{position:absolute;left:70px;right:70px;top:69px;border:1px solid #d5d5d5;border-radius:6px;padding:26px 27px 26px}
+#inv .shop{text-align:center;padding-bottom:20px;border-bottom:3px solid #E0193A}
+#inv .shop .n{font-size:31px;font-weight:700;color:#E0193A;letter-spacing:.3px}
+#inv .shop .a{font-size:14px;color:#555;margin-top:10px}
+#inv .shop .p{font-size:14px;font-weight:700;margin-top:6px;color:#333}
+#inv .shop .g{font-size:14px;color:#555;margin-top:6px}
+#inv .grid{display:flex;gap:26px;margin-top:24px}
+#inv .pane{flex:1;background:#f7f7f7;border:1px solid #e6e6e6;padding:14px 15px 12px}
+#inv .pane h3{font-size:16px;color:#E0193A;font-weight:700;padding-bottom:10px;border-bottom:2px solid #e0e0e0;margin-bottom:8px}
+#inv .kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0}
+#inv .kv span:first-child{font-weight:700;color:#555;white-space:nowrap}
+#inv .kv span:last-child{text-align:right}
+#inv table{border-collapse:collapse;width:100%}
+#inv .items{margin-top:24px}
+#inv .items th{background:#f4f4f4;font-size:14px;font-weight:700;padding:14px 8px;border:1px solid #dcdcdc;color:#333}
+#inv .items td{font-size:14px;padding:16px 8px;border:1px solid #dcdcdc;text-align:center}
+#inv .items td.d{text-align:left;font-weight:700}
+#inv .items td.r{text-align:right}
+#inv .tot{width:332px;margin:24px 0 0 auto}
+#inv .tot td{border:1px solid #dcdcdc;font-size:14px;padding:12px 10px;height:42px}
+#inv .tot td:first-child{background:#f4f4f4;font-weight:700;color:#555}
+#inv .tot td:last-child{text-align:right;font-weight:700}
+#inv .tot tr.gt td{font-size:19px;color:#E0193A;background:#fff;height:52px}
+#inv .bank{margin-top:30px;background:#eef6ff;border-left:4px solid #1565c0;padding:13px 15px;font-size:15px;font-weight:700;color:#333}
+#inv .terms{display:flex;justify-content:space-between;gap:20px;margin-top:18px;border-top:2px solid #eee;padding-top:6px}
+#inv .terms .l{font-size:13.5px;color:#444;line-height:1.6;max-width:390px}
+#inv .terms .l b{color:#E0193A;font-size:14px}
+#inv .terms .u{direction:rtl;white-space:nowrap;font-size:15px;line-height:2.1;color:#333;text-align:right;padding-top:2px}
+#inv .foot{position:absolute;left:70px;right:70px;bottom:44px;display:flex;justify-content:space-between;font-size:11.5px;color:#4b5a7a}
+</style>
+</head>
+<body>
+<div class="top"><h1>Cityikon Invoice</h1><div class="sub">Paste a delivery order → get the bill PDF</div></div>
+<div class="wrap">
+
+<div class="card">
+  <h2>1. Delivery order</h2>
+  <textarea id="src" placeholder="Open the delivery order → long-press → Select all → Copy → paste here"></textarea>
+  <div class="row">
+    <button class="b1" onclick="readText()">Read order</button>
+    <button class="b2" onclick="document.getElementById('file').click()">Screenshot</button>
+  </div>
+  <input type="file" id="file" accept="image/*" onchange="readImage(this)">
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card">
+  <h2>2. Check details</h2>
+  <div class="two">
+    <div class="f"><label>Invoice no.</label><input id="no"></div>
+    <div class="f"><label>Date</label><input id="date"></div>
+  </div>
+  <div class="f"><label>Customer name</label><input id="name"></div>
+  <div class="two">
+    <div class="f"><label>Contact no.</label><input id="mob" inputmode="numeric"></div>
+    <div class="f"><label>Condition</label><input id="cond" value="Fresh / New"></div>
+  </div>
+  <div class="f"><label>Address</label><input id="addr"></div>
+  <div class="f"><label>Phone (description)</label><input id="desc"></div>
+  <div class="two">
+    <div class="f"><label>IMEI</label><input id="imei" inputmode="numeric"></div>
+    <div class="f"><label>Price incl. GST (₹)</label><input id="price" inputmode="decimal"></div>
+  </div>
+  <div class="calc" id="calc"></div>
+  <div class="row">
+    <button class="b1" onclick="makePdf(false)">Download PDF</button>
+    <button class="b3" onclick="makePdf(true)">Share</button>
+  </div>
+  <div class="row"><button class="b2" onclick="clearForm()">New bill</button></div>
+</div>
+
+<div class="card">
+  <h2>Preview</h2>
+  <div class="prevbox" id="prevbox"><div id="inv"></div></div>
+</div>
+
+<div class="card">
+  <h2>Past bills</h2>
+  <div class="hist" id="hist"></div>
+</div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var SHOP={addr:"First Floor, New Bus Stand, Handwara",prop:"Prop.: Bhat Aashiq &nbsp;|&nbsp; Cell: 7006900983, 9596547195",gst:"GSTIN: 01CCSPB4815Q1ZC",bank:"0623010100000275"};
+var BRANDS=["SAMSUNG","APPLE","IPHONE","OPPO","VIVO","REALME","XIAOMI","REDMI","POCO","ONEPLUS","MOTOROLA","MOTO","NOKIA","IQOO","TECNO","INFINIX","ITEL","LAVA","NOTHING","HONOR","GOOGLE","ASUS","HUAWEI","MI"];
+var FIELDS=["no","date","name","mob","cond","addr","desc","imei","price"];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function today(){var d=new Date();return ("0"+d.getDate()).slice(-2)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear()}
+function nextNo(){return "MB"+(parseInt(ls("civ_next")||"48",10))}
+function money(n){return n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function msg(t,c){var m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
+
+/* ---------- reading the delivery order (fixed rules, no AI) ---------- */
+function parseOrder(raw){
+  var t=raw.replace(/\r/g,"").replace(/[ \t]/g,"  ");
+  var flat=t.replace(/\s+/g," ");
+  var o={};
+  // IMEI: 15 digits (prefer the one after the IMEI label)
+  var im=flat.match(/IMEI[^0-9]{0,40}(\d{15})/i)||flat.match(/\b(\d{15})\b/);
+  if(im)o.imei=im[1];
+  // Application / finance ID like CDJK000314B05474046
+  var app=flat.match(/\b([A-Z]{2,6}\d{3,}[A-Z0-9]{5,})\b/);
+  // Mobile: 10 digits starting 6-9
+  var mb=flat.match(/Mobile[^0-9]{0,60}\b([6-9]\d{9})\b/i)||flat.match(/\b([6-9]\d{9})\b/);
+  if(mb)o.mob=mb[1];
+  // Price: "A. Product Price 72999"
+  var pr=flat.match(/Product\s*Price[^0-9]{0,15}([\d,]+(?:\.\d+)?)/i)||flat.match(/Invoice\s*(?:Price|Value)[^0-9]{0,15}([\d,]+(?:\.\d+)?)/i);
+  if(pr)o.price=pr[1].replace(/,/g,"");
+  // Customer name: text after "Customer Name:" (same line) or the value row under the labels
+  var nm=null,m=flat.match(/Customer\s*Name\s*:?\s*(.*?)\s*(?:Mobile|Customer\s*Address|Address|$)/i);
+  if(m){
+    var s=m[1];
+    if(app)s=s.replace(app[1],"");if(o.mob)s=s.replace(o.mob,"");
+    s=s.replace(/Application\s*ID\s*:?/i,"").replace(/[^A-Za-z .']/g," ").replace(/\s+/g," ").trim();
+    if(s.length>=3)nm=s;
+  }
+  if(!nm){ // row layout: "Application ID: Customer Name: Mobile:" then "CDJK.. NAME 95.."
+    var r=flat.match(/Mobile\s*:?\s*(.*?)\s*Customer\s*Address/i);
+    if(r){var s2=r[1];if(app)s2=s2.replace(app[1],"");if(o.mob)s2=s2.replace(o.mob,"");s2=s2.replace(/[^A-Za-z .']/g," ").replace(/\s+/g," ").trim();if(s2.length>=3)nm=s2}
+  }
+  if(nm)o.name=titleCase(nm);
+  // Address: between "Customer Address" and "PRODUCT DETAILS"/"Manufacturer"
+  var ad=flat.match(/Customer\s*Address\s*:?\s*(.*?)\s*(?:PRODUCT\s*DETAILS|Manufacturer|$)/i);
+  if(ad)o.addr=cleanAddr(ad[1]);
+  // Product: brand + model
+  var pd=flat.match(/Manufacturer\s*:?(.*?)IMEI/i);
+  var seg=pd?pd[1]:"";
+  seg=seg.replace(/Category\s*:?/ig," ").replace(/Model\s*:?/ig," ");
+  var brand="";
+  var up=seg.toUpperCase();
+  for(var i=0;i<BRANDS.length;i++){var re=new RegExp("\\b"+BRANDS[i]+"\\b");if(re.test(up)){brand=BRANDS[i];break}}
+  var model=seg;
+  if(/SMART\s*PHONES?\s*-/i.test(model))model=model.split(/SMART\s*PHONES?\s*-/i).pop();
+  else{model=model.replace(/MOBILE\s*PHONES?/ig," ");if(brand)model=model.replace(new RegExp("\\b"+brand+"\\b","i")," ")}
+  model=model.replace(/\s+/g,"").trim();
+  if(brand||model)o.desc=prettyModel(brand,model);
+  return o;
+}
+function titleCase(s){return s.toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}
+function cleanAddr(s){
+  var drop=/^(jammu and kashmir|j&k|india|\d{6})$/i,seen={},out=[];
+  s.split(",").forEach(function(p){p=p.replace(/^[\s\-–]+|[\s\-–]+$/g,"").replace(/\s+/g," ");if(!p||drop.test(p))return;var k=p.toLowerCase();if(seen[k])return;seen[k]=1;out.push(titleCase(p))});
+  return out.join(", ");
+}
+function prettyModel(brand,m){
+  m=(m||"").toUpperCase();var code="";
+  var c=m.match(/^(.+?)((?:CPH|RMX|SM-?[A-Z]|V)\d{3,4}[A-Z]{0,2})$/);
+  if(c){m=c[1];code=c[2]}
+  m=m.replace(/(PRO|PLUS|MAX|ULTRA|LITE|NEO|MINI)/g," $1 ");
+  m=m.replace(/(\d+)$/,function(x,n){return [32,64,128,256,512,1024].indexOf(+n)>-1?" "+n+"GB":x});
+  m=m.replace(/\s+/g," ").trim();
+  var b=brand==="IPHONE"?"APPLE":brand;
+  return ((b?b+" ":"")+m+(code?" ("+code+")":"")).trim();
+}
+function fill(o){
+  var got=[];["name","mob","addr","desc","imei","price"].forEach(function(k){if(o[k]){$(k).value=o[k];got.push(k)}});
+  var miss=["name","mob","addr","desc","imei","price"].filter(function(k){return got.indexOf(k)<0});
+  if(!got.length)msg("Couldn't read this. Check it's the delivery order text.","warn");
+  else if(miss.length)msg("Read it. Please fill: "+miss.map(function(k){return {name:"name",mob:"contact",addr:"address",desc:"phone",imei:"IMEI",price:"price"}[k]}).join(", "),"warn");
+  else msg("All details read. Check once, then download.","ok");
+  render();
+}
+function readText(){var t=$("src").value;if(!t.trim()){msg("Paste the delivery order first.","warn");return}fill(parseOrder(t))}
+function readImage(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;inp.value="";
+  msg("Reading screenshot… (first time takes a bit longer)");
+  loadOcr(function(){
+    Tesseract.recognize(f,"eng").then(function(r){$("src").value=r.data.text;fill(parseOrder(r.data.text))})
+    .catch(function(){msg("Couldn't read the screenshot. Try copy-paste instead.","warn")});
+  });
+}
+function loadOcr(cb){if(window.Tesseract)return cb();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=cb;s.onerror=function(){msg("Screenshot reading needs internet the first time.","warn")};document.head.appendChild(s)}
+
+/* ---------- invoice ---------- */
+function data(){var d={};FIELDS.forEach(function(k){d[k]=$(k).value.trim()});return d}
+function amounts(total){var t=Math.round((parseFloat(total)||0)*100)/100;var sub=Math.round(t/1.18*100)/100;var tax=Math.round((t-sub)*100)/100;var c=Math.round(tax/2*100)/100;return{t:t,sub:sub,cgst:c,sgst:Math.round((tax-c)*100)/100}}
+function invHtml(d){
+  var a=amounts(d.price);
+  return '<div class="box">'+
+  '<div class="shop"><div class="n">CITYIKON MOBILES</div><div class="a">'+SHOP.addr+'</div><div class="p">'+SHOP.prop+'</div><div class="g">'+SHOP.gst+'</div></div>'+
+  '<div class="grid"><div class="pane"><h3>Invoice Details</h3>'+
+    '<div class="kv"><span>Invoice No:</span><span>'+esc(d.no)+'</span></div>'+
+    '<div class="kv"><span>Date:</span><span>'+esc(d.date)+'</span></div>'+
+    '<div class="kv"><span>Condition:</span><span>'+esc(d.cond)+'</span></div></div>'+
+  '<div class="pane"><h3>Billed To</h3>'+
+    '<div class="kv"><span>Customer Name:</span><span>'+esc(d.name)+'</span></div>'+
+    '<div class="kv"><span>Contact No:</span><span>'+esc(d.mob)+'</span></div>'+
+    '<div class="kv"><span>Address:</span><span>'+esc(d.addr)+'</span></div></div></div>'+
+  '<table class="items"><tr><th style="width:34%">Description of Goods</th><th>IMEI</th><th style="width:8%">Qty</th><th style="width:16%">Rate (₹)</th><th style="width:16%">Amount (₹)</th></tr>'+
+  '<tr><td class="d">'+esc(d.desc)+'</td><td>'+esc(d.imei)+'</td><td>1</td><td class="r">'+money(a.t)+'</td><td class="r">'+money(a.sub)+'</td></tr></table>'+
+  '<table class="tot"><tr><td>Subtotal</td><td>'+money(a.sub)+'</td></tr><tr><td>CGST (9%)</td><td>'+money(a.cgst)+'</td></tr><tr><td>SGST (9%)</td><td>'+money(a.sgst)+'</td></tr>'+
+  '<tr class="gt"><td>GRAND TOTAL</td><td>₹ '+money(a.t)+'</td></tr></table>'+
+  '<div class="bank">Bank A/c No.: '+SHOP.bank+'</div>'+
+  '<div class="terms"><div class="l"><b>NO EXCHANGE NO REFUND</b><br>Replacement &amp; repair warranty will be available only at company service centers throughout India.<br>Goods once sold will not be taken back. This is a computer-generated invoice subject to local jurisdiction.</div>'+
+  '<div class="u">نوٹ: موبائل کی سروس اور گارنٹی اپنے<br>سروس سنٹر پر دستیاب ہے۔</div></div>'+
+  '</div><div class="foot"><span>Cityikon Mobiles — Invoice '+esc(d.no)+'</span><span>Page 1 of 1</span></div>';
+}
+function render(){
+  var d=data();$("inv").innerHTML=invHtml(d);
+  var a=amounts(d.price);
+  $("calc").textContent=d.price?("Subtotal ₹"+money(a.sub)+" + CGST ₹"+money(a.cgst)+" + SGST ₹"+money(a.sgst)+" = ₹"+money(a.t)):"Enter the price including GST.";
+  var w=$("prevbox").clientWidth||330,s=w/794;$("inv").style.transform="scale("+s+")";$("prevbox").style.height=Math.ceil(1123*s)+"px";
+}
+function makePdf(share,dd){
+  var d=dd||data();
+  if(!dd){var need=[["name","customer name"],["desc","phone"],["imei","IMEI"],["price","price"]].filter(function(x){return !d[x[0]]});
+    if(need.length){alert("Please fill: "+need.map(function(x){return x[1]}).join(", "));return}}
+  if(!window.html2canvas||!window.jspdf){alert("Still loading, try again in a second.");return}
+  var holder=document.createElement("div");holder.style.cssText="position:fixed;left:-9999px;top:0";
+  var el=document.createElement("div");el.id="inv";el.style.transform="none";el.innerHTML=invHtml(d);
+  $("inv").id="invPrev";holder.appendChild(el);document.body.appendChild(holder);
+  html2canvas(el,{scale:2,backgroundColor:"#ffffff"}).then(function(cv){
+    document.body.removeChild(holder);$("invPrev").id="inv";
+    var doc=new window.jspdf.jsPDF({unit:"pt",format:"a4"});
+    doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,595.28,841.89);
+    var fn="Cityikon_Mobiles_Invoice_"+(d.no||"bill").replace(/[^A-Za-z0-9]/g,"")+".pdf";
+    if(!dd)saveBill(d);
+    if(share&&navigator.canShare){
+      var file=new File([doc.output("blob")],fn,{type:"application/pdf"});
+      if(navigator.canShare({files:[file]})){navigator.share({files:[file],title:fn}).catch(function(){});return}
+    }
+    doc.save(fn);
+  }).catch(function(e){try{document.body.removeChild(holder)}catch(x){}var p=$("invPrev");if(p)p.id="inv";alert("PDF error: "+e.message)});
+}
+function hist(){try{return JSON.parse(ls("civ_hist")||"[]")}catch(e){return[]}}
+function saveBill(d){
+  var h=hist().filter(function(x){return x.no!==d.no});h.unshift(d);ls("civ_hist",JSON.stringify(h.slice(0,200)));
+  var n=parseInt((d.no||"").replace(/\D/g,""),10);var cur=parseInt(ls("civ_next")||"48",10);
+  if(n&&n>=cur)ls("civ_next",String(n+1));
+  ls("civ_draft","");showHist();
+}
+function showHist(){
+  var h=hist();
+  $("hist").innerHTML=h.length?h.map(function(x,i){return '<div class="hi"><div class="t"><b>'+esc(x.no)+'</b> · '+esc(x.name)+'<div>'+esc(x.date)+' · '+esc(x.desc)+' · ₹'+esc(x.price)+'</div></div><button class="b2" onclick="again('+i+')">PDF</button><button class="b2" onclick="edit('+i+')">Edit</button></div>'}).join(""):'<div style="color:#5b6475;font-size:13px">Your bills will appear here.</div>';
+}
+function again(i){makePdf(false,hist()[i])}
+function edit(i){var x=hist()[i];FIELDS.forEach(function(k){$(k).value=x[k]||""});render();window.scrollTo(0,0);msg("Editing "+x.no+". Download again to replace it.","ok")}
+function clearForm(){FIELDS.forEach(function(k){$(k).value=""});$("cond").value="Fresh / New";$("no").value=nextNo();$("date").value=today();$("src").value="";msg("");ls("civ_draft","");render()}
+FIELDS.forEach(function(k){$(k).addEventListener("input",function(){render();ls("civ_draft",JSON.stringify(data()))})});
+window.addEventListener("resize",render);
+(function(){
+  var dr=null;try{dr=JSON.parse(ls("civ_draft")||"null")}catch(e){}
+  if(dr&&dr.name){FIELDS.forEach(function(k){$(k).value=dr[k]||""})}
+  if(!$("no").value||hist().some(function(x){return x.no===$("no").value}))$("no").value=nextNo();
+  if(!$("date").value)$("date").value=today();
+  render();showHist();
+})();
+</script>
+</body>
+</html>
