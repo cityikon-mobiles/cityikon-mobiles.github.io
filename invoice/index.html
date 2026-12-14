@@ -41,8 +41,8 @@ button:active{transform:scale(.98)}
 #file{display:none}
 .prevbox{overflow:hidden;border-radius:10px;border:1px solid #e3e6ec;background:#fff}
 /* ---------- invoice (A4 at 96dpi) ---------- */
-#inv{width:794px;height:1123px;background:#fff;position:relative;font-family:Arial,Helvetica,sans-serif;color:#222;transform-origin:0 0}
-#inv .box{position:absolute;left:70px;right:70px;top:69px;border:1px solid #d5d5d5;border-radius:6px;padding:26px 27px 26px}
+#inv{width:794px;min-height:1123px;padding-bottom:90px;background:#fff;position:relative;font-family:Arial,Helvetica,sans-serif;color:#222;transform-origin:0 0}
+#inv .box{position:relative;margin:69px 70px 0;border:1px solid #d5d5d5;border-radius:6px;padding:26px 27px 26px}
 #inv .shop{text-align:center;padding-bottom:20px;border-bottom:3px solid #E0193A}
 #inv .shop .n{font-size:31px;font-weight:700;color:#E0193A;letter-spacing:.3px}
 #inv .shop .a{font-size:14px;color:#555;margin-top:10px}
@@ -149,13 +149,13 @@ function parseOrder(raw){
   // Application / finance ID like CDJK000314B05474046
   var app=flat.match(/\b([A-Z]{2,6}\d{3,}[A-Z0-9]{5,})\b/);
   // Mobile: 10 digits starting 6-9
-  var mb=flat.match(/Mobile[^0-9]{0,60}\b([6-9]\d{9})\b/i)||flat.match(/\b([6-9]\d{9})\b/);
+  var mb=flat.match(/\bMobile\b\s*:[^0-9]{0,80}\b([6-9]\d{9})\b/i)||flat.match(/\b([6-9]\d{9})\b/);
   if(mb)o.mob=mb[1];
   // Price: "A. Product Price 72999"
   var pr=flat.match(/Product\s*Price[^0-9]{0,15}([\d,]+(?:\.\d+)?)/i)||flat.match(/Invoice\s*(?:Price|Value)[^0-9]{0,15}([\d,]+(?:\.\d+)?)/i);
   if(pr)o.price=pr[1].replace(/,/g,"");
   // Customer name: text after "Customer Name:" (same line) or the value row under the labels
-  var nm=null,m=flat.match(/Customer\s*Name\s*:?\s*(.*?)\s*(?:Mobile|Customer\s*Address|Address|$)/i);
+  var nm=null,m=flat.match(/Customer\s*Name\s*:\s*(.*?)\s*(?:\bMobile\b\s*:|Customer\s*Address|$)/i);
   if(m){
     var s=m[1];
     if(app)s=s.replace(app[1],"");if(o.mob)s=s.replace(o.mob,"");
@@ -163,10 +163,10 @@ function parseOrder(raw){
     if(s.length>=3)nm=s;
   }
   if(!nm){ // row layout: "Application ID: Customer Name: Mobile:" then "CDJK.. NAME 95.."
-    var r=flat.match(/Mobile\s*:?\s*(.*?)\s*Customer\s*Address/i);
+    var r=flat.match(/Customer\s*Name\s*:?\s*\bMobile\b\s*:?\s*(.*?)\s*Customer\s*Address/i);
     if(r){var s2=r[1];if(app)s2=s2.replace(app[1],"");if(o.mob)s2=s2.replace(o.mob,"");s2=s2.replace(/[^A-Za-z .']/g," ").replace(/\s+/g," ").trim();if(s2.length>=3)nm=s2}
   }
-  if(nm)o.name=titleCase(nm);
+  if(nm&&nm.split(" ").length<=6&&nm.length<=40)o.name=titleCase(nm);
   // Address: between "Customer Address" and "PRODUCT DETAILS"/"Manufacturer"
   var ad=flat.match(/Customer\s*Address\s*:?\s*(.*?)\s*(?:PRODUCT\s*DETAILS|Manufacturer|$)/i);
   if(ad)o.addr=cleanAddr(ad[1]);
@@ -178,7 +178,7 @@ function parseOrder(raw){
   var up=seg.toUpperCase();
   for(var i=0;i<BRANDS.length;i++){var re=new RegExp("\\b"+BRANDS[i]+"\\b");if(re.test(up)){brand=BRANDS[i];break}}
   var model=seg;
-  if(/SMART\s*PHONES?\s*-/i.test(model))model=model.split(/SMART\s*PHONES?\s*-/i).pop();
+  if(/SMART\s*PHONES?/i.test(model))model=model.split(/SMART\s*PHONES?\s*[-:]?/i).pop();
   else{model=model.replace(/MOBILE\s*PHONES?/ig," ");if(brand)model=model.replace(new RegExp("\\b"+brand+"\\b","i")," ")}
   model=model.replace(/\s+/g,"").trim();
   if(brand||model)o.desc=prettyModel(brand,model);
@@ -187,7 +187,7 @@ function parseOrder(raw){
 function titleCase(s){return s.toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}
 function cleanAddr(s){
   var drop=/^(jammu and kashmir|j&k|india|\d{6})$/i,seen={},out=[];
-  s.split(",").forEach(function(p){p=p.replace(/^[\s\-–]+|[\s\-–]+$/g,"").replace(/\s+/g," ");if(!p||drop.test(p))return;var k=p.toLowerCase();if(seen[k])return;seen[k]=1;out.push(titleCase(p))});
+  s.split(",").forEach(function(p){p=p.replace(/[^A-Za-z0-9 .\-–]/g," ").replace(/^[\s\-–.]+|[\s\-–.]+$/g,"").replace(/\s+/g," ");if(!p||drop.test(p))return;var k=p.toLowerCase();if(seen[k])return;seen[k]=1;out.push(titleCase(p))});
   return out.join(", ");
 }
 function prettyModel(brand,m){
@@ -247,7 +247,7 @@ function render(){
   var d=data();$("inv").innerHTML=invHtml(d);
   var a=amounts(d.price);
   $("calc").textContent=d.price?("Subtotal ₹"+money(a.sub)+" + CGST ₹"+money(a.cgst)+" + SGST ₹"+money(a.sgst)+" = ₹"+money(a.t)):"Enter the price including GST.";
-  var w=$("prevbox").clientWidth||330,s=w/794;$("inv").style.transform="scale("+s+")";$("prevbox").style.height=Math.ceil(1123*s)+"px";
+  var w=$("prevbox").clientWidth||330,s=w/794;$("inv").style.transform="scale("+s+")";$("prevbox").style.height=Math.ceil($("inv").offsetHeight*s)+"px";
 }
 function makePdf(share,dd){
   var d=dd||data();
@@ -260,7 +260,8 @@ function makePdf(share,dd){
   html2canvas(el,{scale:2,backgroundColor:"#ffffff"}).then(function(cv){
     document.body.removeChild(holder);$("invPrev").id="inv";
     var doc=new window.jspdf.jsPDF({unit:"pt",format:"a4"});
-    doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,595.28,841.89);
+    var W=595.28,H=841.89,h=W*cv.height/cv.width,w=W,x=0;if(h>H){w=W*H/h;x=(W-w)/2;h=H}
+    doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",x,0,w,h);
     var fn="Cityikon_Mobiles_Invoice_"+(d.no||"bill").replace(/[^A-Za-z0-9]/g,"")+".pdf";
     if(!dd)saveBill(d);
     if(share&&navigator.canShare){
