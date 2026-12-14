@@ -30,7 +30,7 @@ self.addEventListener("fetch",function(e){
   if(/firestore\.googleapis|firebaseio|identitytoolkit|securetoken|firebaseinstallations|firebasestorage|googleapis\.com/.test(h))return;
   /* Page loads: try network (to pick up updates), fall back to cached app. */
   if(req.mode==="navigate"){
-    /* Other pages (/imei/, /used/, /quran/, /sec/, /invoice/) are separate apps: always load them normally. */
+    /* Other pages (/imei/, /used/, /sec/, /invoice/) are separate apps: always load them normally. */
     var p=new URL(h).pathname;
     if(!(p==="/"||p==="/index.html"))return;
     /* Open instantly from cache; fetch the latest in the background for next time. */
