@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a63ff">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231a63ff'/%3E%3Ctext x='50' y='62' font-size='30' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3ESEC%3C/text%3E%3C/svg%3E">
+<title>SEC Daily Report</title>
+<style>
+html{-webkit-text-size-adjust:100%}
+img{max-width:100%}
+[hidden]{display:none!important}
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --fg:#141a2e; --muted:#5b6478; --line:#e3e7f0;
+  --accent:#1a63ff; --accent2:#0b3fb0; --good:#0a7d4b; --chip:#eef2fb; --danger:#c0362c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1017; --card:#161b26; --fg:#eef1f8; --muted:#9aa4ba; --line:#262d3b;
+  --accent:#5b8cff; --accent2:#3f6fe0; --good:#3ad389; --chip:#1d2432; --danger:#ff6f63;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1017; --card:#161b26; --fg:#eef1f8; --muted:#9aa4ba; --line:#262d3b;
+  --accent:#5b8cff; --accent2:#3f6fe0; --good:#3ad389; --chip:#1d2432; --danger:#ff6f63;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding-block:14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
+h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--muted);margin-top:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:7px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+input,textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+label.f{display:block;font-size:11px;color:var(--muted);margin:0 0 3px 2px;font-weight:600}
+.dev{display:grid;grid-template-columns:1fr 84px 54px 30px;gap:7px;align-items:center;margin-bottom:8px}
+.dev input{padding:9px 8px}
+.dev .x{background:transparent;border:none;color:var(--danger);font-size:20px;cursor:pointer;padding:0;line-height:1}
+.hd{display:grid;grid-template-columns:1fr 84px 54px 30px;gap:7px;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;padding:0 2px}
+.add{width:100%;border:1.5px dashed var(--line);background:transparent;color:var(--accent);font-weight:700;border-radius:9px;padding:10px;cursor:pointer;font-size:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+.tbox{background:var(--chip);border-radius:11px;padding:11px 12px}
+.tbox .n{font-size:22px;font-weight:800}
+.tbox .k{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.tbox.mtd .n{color:var(--good)}
+.hint{font-size:11.5px;color:var(--muted);margin:8px 2px 0}
+textarea{min-height:230px;resize:vertical;font-size:13px;line-height:1.5}
+.out{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:340px;overflow:auto}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+button.b{border:none;border-radius:11px;padding:13px;font-weight:800;font-size:14.5px;cursor:pointer}
+.b.primary{background:var(--accent);color:#fff}
+.b.wa{background:#25D366;color:#063}
+.b.ghost{background:var(--chip);color:var(--fg)}
+.b.full{grid-column:1/-1}
+.b.sent{background:var(--good);color:#fff}
+.b.reset{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.sec-t{font-size:13px;font-weight:800;margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#141a2e;color:#fff;padding:11px 18px;border-radius:30px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90%}
+.toast.on{opacity:1}
+details{margin-top:4px}summary{cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:700;padding:4px 0}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">SEC</div>
+    <div>
+      <h1>SEC Daily Report</h1>
+      <div class="sub">Add device rate &amp; pcs → full update ready</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row2" style="margin-bottom:9px">
+      <div><label class="f">Date</label><input id="date" placeholder="dd/mm/yyyy"></div>
+      <div><label class="f">Sec name</label><input id="sec" placeholder="Sec name"></div>
+    </div>
+    <div><label class="f">Outlet name</label><input id="outlet" placeholder="Outlet name"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">📱 Today's Sellout</div>
+    <div class="hd"><span>Model</span><span>Rate ₹</span><span>Pcs</span><span></span></div>
+    <div id="rows"></div>
+    <button class="add" id="addRow">+ Add device</button>
+    <div class="tot">
+      <div class="tbox"><div class="k">Today Value</div><div class="n" id="tVal">0</div></div>
+      <div class="tbox"><div class="k">Today Volume</div><div class="n" id="tVol">00</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">📈 Month to date (MTD)</div>
+    <div class="hint" style="margin-top:0">Yesterday's running total. Today adds on top automatically. Tap <b>Mark as sent</b> after sending to roll today into MTD.</div>
+    <div class="row2" style="margin-top:10px">
+      <div><label class="f">MTD Value (so far)</label><input id="mv" inputmode="numeric" placeholder="0"></div>
+      <div><label class="f">MTD Volume (so far)</label><input id="mvol" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="tot">
+      <div class="tbox mtd"><div class="k">New MTD Value</div><div class="n" id="nMv">0</div></div>
+      <div class="tbox mtd"><div class="k">New MTD Volume</div><div class="n" id="nMvol">00</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>✏️ Edit the fixed part (targets, competition, finance)</summary>
+      <div class="hint">This text is saved and reused every day. Update the numbers here when they change.</div>
+      <textarea id="rest"></textarea>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">✅ Full update</div>
+    <div class="out" id="out"></div>
+    <div class="btns">
+      <button class="b primary" id="copy">📋 Copy</button>
+      <button class="b wa" id="wa">WhatsApp</button>
+      <button class="b sent full" id="sent">✔ Mark as sent (roll into MTD)</button>
+      <button class="b reset full" id="month">↻ New month — reset MTD to 0</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var SK="ck_sec_cfg", TK="ck_sec_today";
+var DEFAULT_REST=[
+"My monthly Target is:-","",
+"*Care+ Ftd:-* 0","*Care+ Mtd* 00",
+"AWESOME DHAMAKA TGT:-* 00","AWESOME DHAMAKA ACHVMNT:- 00 MTD","AWESOME DHAMAKA BALANCE",
+"TO DO:-*","*SPL TARGET:= 00","SPL ACHVMENT= 00","SPL BALANCE.= 00",
+"Care+ Ftd:-0","Care+ Mtd 00",
+"⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️","*Competition update*👇","",
+"*Mi*","Today Volume:- 00","Today Value:- 00","Mtd value:- 00","1:-","2:-","3:-","",
+"*Realme*","Today volume:-0","Today Value:-0","Mtd value:-0","1:-","2:-","3:-","","",
+"*Affordability and Addons*","Samsung SF+ Tdy:-00","Mi Finance Today:-00","Opp Finance tdy:-0","Realme Finance tdy:-0"
+].join("\n");
+
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},1900)}
+function todayStr(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
+function pad2(n){n=Math.round(n||0);return(n<10?"0":"")+n}
+
+function loadCfg(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}}
+function saveCfg(){
+  var c={outlet:$("outlet").value,sec:$("sec").value,mv:$("mv").value,mvol:$("mvol").value,rest:$("rest").value};
+  try{localStorage.setItem(SK,JSON.stringify(c))}catch(e){}
+}
+function saveToday(){
+  var rows=[].map.call(document.querySelectorAll(".dev"),function(r){
+    return{m:r.querySelector(".m").value,r:r.querySelector(".r").value,p:r.querySelector(".p").value};
+  });
+  try{localStorage.setItem(TK,JSON.stringify({date:$("date").value,rows:rows}))}catch(e){}
+}
+
+function addRow(m,r,p){
+  var d=document.createElement("div");d.className="dev";
+  d.innerHTML='<input class="m" placeholder="e.g. A27 5g"><input class="r" inputmode="numeric" placeholder="0"><input class="p" inputmode="numeric" placeholder="1"><button class="x" title="remove">×</button>';
+  d.querySelector(".m").value=m||"";d.querySelector(".r").value=r||"";d.querySelector(".p").value=(p==null?"":p);
+  $("rows").appendChild(d);
+  d.querySelector(".x").onclick=function(){d.remove();recalc()};
+  [].forEach.call(d.querySelectorAll("input"),function(i){i.addEventListener("input",recalc)});
+  return d;
+}
+
+function recalc(){
+  var tv=0,tq=0;
+  [].forEach.call(document.querySelectorAll(".dev"),function(r){
+    var rate=parseFloat(r.querySelector(".r").value)||0;
+    var pcs=parseFloat(r.querySelector(".p").value)||0;
+    tv+=rate*pcs;tq+=pcs;
+  });
+  $("tVal").textContent=tv.toLocaleString("en-IN");
+  $("tVol").textContent=pad2(tq);
+  var mv=parseFloat($("mv").value)||0, mvol=parseFloat($("mvol").value)||0;
+  $("nMv").textContent=(mv+tv).toLocaleString("en-IN");
+  $("nMvol").textContent=pad2(mvol+tq);
+  build();saveCfg();saveToday();
+  return{tv:tv,tq:tq,mv:mv,mvol:mvol};
+}
+
+function sellLines(){
+  var out=[],i=1;
+  [].forEach.call(document.querySelectorAll(".dev"),function(r){
+    var m=r.querySelector(".m").value.trim();
+    var p=parseFloat(r.querySelector(".p").value)||0;
+    if(m){out.push(i+"."+m+"....@"+(p||1));i++}
+  });
+  while(out.length<7){out.push(out.length+1+".");}
+  return out.join("\n");
+}
+
+function build(){
+  var c=recalcVals();
+  var txt=
+"Date= "+$("date").value+"\n"+
+"Outlet name= "+$("outlet").value+"\n"+
+"Sec name= "+$("sec").value+"\n"+
+"TODAY VALUE ="+Math.round(c.tv)+"\n"+
+"TODAY VOLUME = "+pad2(c.tq)+"\n"+
+"Mtd Value ="+Math.round(c.mv+c.tv)+"\n"+
+"Mtd volume ="+pad2(c.mvol+c.tq)+"\n\n"+
+"Todays Sellout*\n"+sellLines()+"\n\n"+
+$("rest").value;
+  $("out").textContent=txt;
+  return txt;
+}
+// lightweight recompute without re-rendering totals (avoid recursion)
+function recalcVals(){
+  var tv=0,tq=0;
+  [].forEach.call(document.querySelectorAll(".dev"),function(r){
+    var rate=parseFloat(r.querySelector(".r").value)||0;
+    var pcs=parseFloat(r.querySelector(".p").value)||0;
+    tv+=rate*pcs;tq+=pcs;
+  });
+  return{tv:tv,tq:tq,mv:parseFloat($("mv").value)||0,mvol:parseFloat($("mvol").value)||0};
+}
+
+$("addRow").onclick=function(){var d=addRow();d.querySelector(".m").focus();recalc()};
+$("copy").onclick=function(){var t=build();(navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){toast("Copied — paste in the group")}).catch(sel)||sel());function sel(){var r=document.createRange();r.selectNodeContents($("out"));var s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selected — long-press Copy")}};
+$("wa").onclick=function(){var t=build();location.href="whatsapp://send?text="+encodeURIComponent(t);setTimeout(function(){location.href="https://wa.me/?text="+encodeURIComponent(t)},600)};
+$("sent").onclick=function(){
+  var c=recalcVals();
+  if(c.tv===0&&c.tq===0){toast("Add today's devices first");return}
+  $("mv").value=Math.round(c.mv+c.tv);
+  $("mvol").value=Math.round(c.mvol+c.tq);
+  $("rows").innerHTML="";addRow();
+  $("date").value=todayStr();
+  recalc();toast("Rolled into MTD — ready for next day");
+};
+$("month").onclick=function(){
+  if(!window._armMonth){window._armMonth=true;toast("Tap again to reset MTD to 0");setTimeout(function(){window._armMonth=false},2500);return}
+  window._armMonth=false;$("mv").value="0";$("mvol").value="0";recalc();toast("MTD reset for new month");
+};
+["outlet","sec","mv","mvol","date"].forEach(function(id){$(id).addEventListener("input",recalc)});
+$("rest").addEventListener("input",function(){build();saveCfg()});
+
+(function init(){
+  var c=loadCfg();
+  $("outlet").value=c.outlet||"City ikon handwara";
+  $("sec").value=c.sec||"imroz shabir";
+  $("mv").value=c.mv||"0";
+  $("mvol").value=c.mvol||"0";
+  $("rest").value=(c.rest!=null&&c.rest!=="")?c.rest:DEFAULT_REST;
+  var t={};try{t=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
+  $("date").value=(t.date&&t.date.indexOf(todayStr().slice(6))>-1)?t.date:todayStr();
+  if(t.rows&&t.rows.length&&t.date===$("date").value){t.rows.forEach(function(r){addRow(r.m,r.r,r.p)})}
+  else{addRow();addRow()}
+  recalc();
+})();
+</script>
+
+</body>
+</html>
