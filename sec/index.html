@@ -245,8 +245,9 @@ $("rest").addEventListener("input",function(){build();saveCfg()});
   $("mvol").value=c.mvol||"0";
   $("rest").value=(c.rest!=null&&c.rest!=="")?c.rest:DEFAULT_REST;
   var t={};try{t=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
-  $("date").value=(t.date&&t.date.indexOf(todayStr().slice(6))>-1)?t.date:todayStr();
-  if(t.rows&&t.rows.length&&t.date===$("date").value){t.rows.forEach(function(r){addRow(r.m,r.r,r.p)})}
+  var _today=todayStr();
+  $("date").value=_today;
+  if(t.rows&&t.rows.length&&t.date===_today){t.rows.forEach(function(r){addRow(r.m,r.r,r.p)})}
   else{addRow();addRow()}
   recalc();
 })();
