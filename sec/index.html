@@ -249,8 +249,8 @@ $("rest").addEventListener("input",function(){build();saveCfg()});
 
 (function init(){
   var c=loadCfg();
-  $("outlet").value=c.outlet||"City ikon handwara";
-  $("sec").value=c.sec||"imroz shabir";
+  $("outlet").value=c.outlet||"";
+  $("sec").value=c.sec||"";
   $("mv").value=c.mv||"0";
   $("mvol").value=c.mvol||"0";
   $("rest").value=(c.rest!=null&&c.rest!=="")?c.rest:DEFAULT_REST;
