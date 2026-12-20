@@ -133,7 +133,7 @@ function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function today(){var d=new Date();return ("0"+d.getDate()).slice(-2)+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear()}
-function nextNo(){return "MB"+(parseInt(ls("civ_next")||"48",10))}
+function nextNo(){return "X"+(parseInt(ls("civ_nx")||"1",10))}
 function money(n){return n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function msg(t,c){var m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
 
@@ -205,8 +205,8 @@ function prettyModel(brand,m){
   return ((b?b+" ":"")+m+(code?" ("+code+")":"")).trim();
 }
 function freshNo(){var cur=$("no").value.trim(),used=hist().some(function(x){return x.no===cur});
-  var n=parseInt(cur.replace(/\D/g,""),10),nx=parseInt(ls("civ_next")||"48",10);
-  if(!cur||used||(n&&n<nx)){$("no").value=nextNo();$("date").value=today()}}
+  var n=parseInt(cur.replace(/\D/g,""),10),nx=parseInt(ls("civ_nx")||"1",10);
+  if(!cur||used||!/^X\d+$/i.test(cur)||(n&&n<nx)){$("no").value=nextNo();$("date").value=today()}}
 function fill(o){freshNo();
   var got=[];["name","mob","addr","desc","imei","price"].forEach(function(k){if(o[k]){$(k).value=o[k];got.push(k)}});
   var miss=["name","mob","addr","desc","imei","price"].filter(function(k){return got.indexOf(k)<0});
@@ -340,8 +340,8 @@ function makePdf(share,dd){
 function hist(){try{return JSON.parse(ls("civ_hist")||"[]").slice(0,1)}catch(e){return[]}}
 function saveBill(d){
   ls("civ_hist",JSON.stringify([d]));
-  var n=parseInt((d.no||"").replace(/\D/g,""),10);var cur=parseInt(ls("civ_next")||"48",10);
-  if(n&&n>=cur)ls("civ_next",String(n+1));
+  var n=/^X\d+$/i.test(d.no||"")?parseInt(d.no.replace(/\D/g,""),10):0;var cur=parseInt(ls("civ_nx")||"1",10);
+  if(n&&n>=cur)ls("civ_nx",String(n+1));
   ls("civ_draft","");showHist();
 }
 function showHist(){
@@ -356,7 +356,7 @@ window.addEventListener("resize",render);
 (function(){
   var dr=null;try{dr=JSON.parse(ls("civ_draft")||"null")}catch(e){}
   if(dr&&dr.name){FIELDS.forEach(function(k){$(k).value=dr[k]||""})}
-  if(!$("no").value||hist().some(function(x){return x.no===$("no").value}))$("no").value=nextNo();
+  if(!$("no").value||!/^X\d+$/i.test($("no").value)||hist().some(function(x){return x.no===$("no").value}))$("no").value=nextNo();
   if(!$("date").value)$("date").value=today();
   try{ls("civ_hist",JSON.stringify(hist()))}catch(e){}
   render();showHist();
