@@ -79,12 +79,11 @@ button:active{transform:scale(.98)}
 
 <div class="card">
   <h2>1. Delivery order</h2>
-  <textarea id="src" placeholder="Open the delivery order → long-press → Select all → Copy → paste here"></textarea>
-  <div class="row">
-    <button class="b1" onclick="readText()">Read order</button>
-    <button class="b2" onclick="document.getElementById('file').click()">Screenshot</button>
-  </div>
-  <input type="file" id="file" accept="image/*" onchange="readImage(this)">
+  <div class="row" style="margin-top:0"><button class="b1" onclick="document.getElementById('file').click()">Upload order (PDF or screenshot)</button></div>
+  <div style="font-size:12px;color:#5b6475;margin:8px 0 6px">Or paste the text:</div>
+  <textarea id="src" placeholder="Paste the delivery order text here"></textarea>
+  <div class="row"><button class="b2" onclick="readText()">Read pasted text</button></div>
+  <input type="file" id="file" accept="application/pdf,image/*" onchange="readFile(this)">
   <div class="msg" id="msg"></div>
 </div>
 
@@ -197,6 +196,7 @@ function prettyModel(brand,m){
   if(c){m=c[1];code=c[2]}
   m=m.replace(/(PRO|PLUS|MAX|ULTRA|LITE|NEO|MINI)/g," $1 ");
   m=m.replace(/(\d+)$/,function(x,n){return [32,64,128,256,512,1024].indexOf(+n)>-1?" "+n+"GB":x});
+  m=m.replace(/\s*\((\d+)\s*\+\s*(\d+)\s*G?B?\)/,function(x,r,st){return " ("+r+"GB+"+st+"GB)"});
   m=m.replace(/\s+/g," ").trim();
   var b=brand==="IPHONE"?"APPLE":brand;
   return ((b?b+" ":"")+m+(code?" ("+code+")":"")).trim();
@@ -207,21 +207,69 @@ function freshNo(){var cur=$("no").value.trim(),used=hist().some(function(x){ret
 function fill(o){freshNo();
   var got=[];["name","mob","addr","desc","imei","price"].forEach(function(k){if(o[k]){$(k).value=o[k];got.push(k)}});
   var miss=["name","mob","addr","desc","imei","price"].filter(function(k){return got.indexOf(k)<0});
-  if(o.imeiBad){render();msg("IMEI read as "+o.imei.length+" digits — check it against the phone box (should be 15).","warn");return}
+  if(o.imei&&!(o.imei.length===15&&luhn(o.imei))){
+    var cs=imeiFix(o.imei);render();
+    if(cs.length===1){$("imei").value=cs[0];render();msg("IMEI was misread ("+o.imei+"); fixed to "+cs[0]+". Check it matches the box.","warn");return}
+    if(cs.length>1){var m=$("msg");m.className="msg warn";m.innerHTML="IMEI misread ("+o.imei+"). Tap the one on the box:<br>"+cs.slice(0,4).map(function(v){return '<button class="b2" style="margin:6px 6px 0 0;padding:8px 10px;font-size:14px" onclick="pickImei(\''+v+'\')">'+v+'</button>'}).join("");return}
+    msg("IMEI looks wrong ("+o.imei+"). Type it from the phone box.","warn");return}
   if(!got.length)msg("Couldn't read this. Check it's the delivery order text.","warn");
   else if(miss.length)msg("Read it. Please fill: "+miss.map(function(k){return {name:"name",mob:"contact",addr:"address",desc:"phone",imei:"IMEI",price:"price"}[k]}).join(", "),"warn");
   else msg("All details read. Check once, then download.","ok");
   render();
 }
 function readText(){var t=$("src").value;if(!t.trim()){msg("Paste the delivery order first.","warn");return}fill(parseOrder(t))}
-function readImage(inp){
+function readFile(inp){
   var f=inp.files&&inp.files[0];if(!f)return;inp.value="";
-  msg("Reading screenshot… (first time takes a bit longer)");
-  loadOcr(function(){
-    Tesseract.recognize(f,"eng").then(function(r){$("src").value=r.data.text;fill(parseOrder(r.data.text))})
-    .catch(function(){msg("Couldn't read the screenshot. Try copy-paste instead.","warn")});
+  if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))readPdf(f);else readImage(f);
+}
+/* PDF: the delivery order's own text, exact (no reading mistakes) */
+function readPdf(f){
+  msg("Reading PDF…");
+  loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",function(){
+    var lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    f.arrayBuffer().then(function(buf){return lib.getDocument({data:buf}).promise}).then(function(pdf){
+      var jobs=[];for(var i=1;i<=Math.min(pdf.numPages,4);i++)jobs.push(pdf.getPage(i).then(function(p){return p.getTextContent()}));
+      return Promise.all(jobs);
+    }).then(function(pages){
+      var text=pages.map(pdfLines).join("\n");
+      $("src").value=text;fill(parseOrder(text));
+    }).catch(function(){msg("Couldn't open this PDF. Try a screenshot instead.","warn")});
   });
 }
+function pdfLines(tc){
+  var rows=[];
+  tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var y=it.transform[5],x=it.transform[4];
+    var r=null;for(var i=0;i<rows.length;i++)if(Math.abs(rows[i].y-y)<3){r=rows[i];break}
+    if(!r){r={y:y,items:[]};rows.push(r)}r.items.push({x:x,s:it.str,w:it.width||0})});
+  rows.sort(function(a,b){return b.y-a.y});
+  return rows.map(function(r){r.items.sort(function(a,b){return a.x-b.x});var out="",end=null;
+    r.items.forEach(function(it){if(end!==null)out+=(it.x-end>8?"  ":(it.x-end>1?" ":""));out+=it.s;end=it.x+it.w});return out}).join("\n");
+}
+/* Screenshot: enlarge + sharpen first, then read */
+function readImage(f){
+  msg("Reading screenshot… (first time takes a bit longer)");
+  var img=new Image();img.onload=function(){
+    var sc=Math.max(1,Math.min(3,2400/img.width)),c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;
+    var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
+    var d=x.getImageData(0,0,c.width,c.height),p=d.data;
+    for(var i=0;i<p.length;i+=4){var g=.3*p[i]+.59*p[i+1]+.11*p[i+2];var dark=(p[i+2]>120&&p[i]<60);g=g<150?0:255;if(dark)g=255;p[i]=p[i+1]=p[i+2]=g}
+    x.putImageData(d,0,0);URL.revokeObjectURL(img.src);
+    loadOcr(function(){
+      Tesseract.recognize(c,"eng").then(function(r){$("src").value=r.data.text;fill(parseOrder(r.data.text))})
+      .catch(function(){msg("Couldn't read the screenshot. Try the PDF instead.","warn")});
+    });
+  };img.src=URL.createObjectURL(f);
+}
+function loadScript(src,cb){var s=document.createElement("script");s.src=src;s.onload=cb;s.onerror=function(){msg("Needs internet the first time.","warn")};document.head.appendChild(s)}
+/* IMEI check (Luhn) and repair of a dropped/extra digit */
+function luhn(s){var t=0;for(var i=0;i<s.length;i++){var d=+s[s.length-1-i];if(i%2){d*=2;if(d>9)d-=9}t+=d}return t%10===0}
+function imeiFix(s){
+  if(s.length===15&&luhn(s))return[s];var c={},i,d,v;
+  if(s.length===14)for(i=0;i<=14;i++)for(d=0;d<=9;d++){v=s.slice(0,i)+d+s.slice(i);if(luhn(v)&&(String(d)===s[i-1]||String(d)===s[i]))c[v]=1}
+  if(s.length===16)for(i=0;i<16;i++){v=s.slice(0,i)+s.slice(i+1);if(luhn(v))c[v]=1}
+  return Object.keys(c);
+}
+function pickImei(v){$("imei").value=v;render();msg("IMEI set to "+v+". Check it matches the box once.","ok")}
 function loadOcr(cb){if(window.Tesseract)return cb();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=cb;s.onerror=function(){msg("Screenshot reading needs internet the first time.","warn")};document.head.appendChild(s)}
 
 /* ---------- invoice ---------- */
