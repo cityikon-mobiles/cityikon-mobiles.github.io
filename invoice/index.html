@@ -140,12 +140,13 @@ function msg(t,c){var m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
 
 /* ---------- reading the delivery order (fixed rules, no AI) ---------- */
 function parseOrder(raw){
-  var t=raw.replace(/\r/g,"").replace(/[ \t]/g,"  ");
+  var t=raw.replace(/\r/g,"").replace(/\b([A-Z][a-z]*)\s+U[|I1]\s+/g,"$1 Ul ").replace(/[ \t]/g,"  ");
   var flat=t.replace(/\s+/g," ");
   var o={};
   // IMEI: 15 digits (prefer the one after the IMEI label)
   var im=flat.match(/IMEI[^0-9]{0,40}(\d{15})/i)||flat.match(/\b(\d{15})\b/);
   if(im)o.imei=im[1];
+  else{var im2=flat.match(/IMEI[^0-9]{0,40}(\d{13,17})/i);if(im2){o.imei=im2[1];o.imeiBad=1}}
   // Application / finance ID like CDJK000314B05474046
   var app=flat.match(/\b([A-Z]{2,6}\d{3,}[A-Z0-9]{5,})\b/);
   // Mobile: 10 digits starting 6-9
@@ -180,7 +181,7 @@ function parseOrder(raw){
   var model=seg;
   if(/SMART\s*PHONES?/i.test(model))model=model.split(/SMART\s*PHONES?\s*[-:]?/i).pop();
   else{model=model.replace(/MOBILE\s*PHONES?/ig," ");if(brand)model=model.replace(new RegExp("\\b"+brand+"\\b","i")," ")}
-  model=model.replace(/\s+/g,"").trim();
+  model=model.replace(/\s+/g," ").trim();
   if(brand||model)o.desc=prettyModel(brand,model);
   return o;
 }
@@ -206,6 +207,7 @@ function freshNo(){var cur=$("no").value.trim(),used=hist().some(function(x){ret
 function fill(o){freshNo();
   var got=[];["name","mob","addr","desc","imei","price"].forEach(function(k){if(o[k]){$(k).value=o[k];got.push(k)}});
   var miss=["name","mob","addr","desc","imei","price"].filter(function(k){return got.indexOf(k)<0});
+  if(o.imeiBad){render();msg("IMEI read as "+o.imei.length+" digits — check it against the phone box (should be 15).","warn");return}
   if(!got.length)msg("Couldn't read this. Check it's the delivery order text.","warn");
   else if(miss.length)msg("Read it. Please fill: "+miss.map(function(k){return {name:"name",mob:"contact",addr:"address",desc:"phone",imei:"IMEI",price:"price"}[k]}).join(", "),"warn");
   else msg("All details read. Check once, then download.","ok");
