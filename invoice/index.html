@@ -154,6 +154,8 @@ function parseOrder(raw){
   // Price: "A. Product Price 72999"
   var pr=flat.match(/Product\s*Price[^0-9]{0,15}([\d,]+(?:\.\d+)?)/i)||flat.match(/Invoice\s*(?:Price|Value)[^0-9]{0,15}([\d,]+(?:\.\d+)?)/i);
   if(pr)o.price=pr[1].replace(/,/g,"");
+  else{var la=flat.match(/Loan\s*Amount\s*\(?\s*A\s*-\s*B\s*\)?[^0-9]{0,6}(\d{3,7})/i),mm=flat.match(/Margin\s*Money[^0-9]{0,6}(\d{1,7})/i);
+    if(la&&mm)o.price=String(+la[1]+(+mm[1]));}
   // Customer name: text after "Customer Name:" (same line) or the value row under the labels
   var nm=null,m=flat.match(/Customer\s*Name\s*:\s*(.*?)\s*(?:\bMobile\b\s*:|Customer\s*Address|$)/i);
   if(m){
@@ -171,7 +173,7 @@ function parseOrder(raw){
   var ad=flat.match(/Customer\s*Address\s*:?\s*(.*?)\s*(?:PRODUCT\s*DETAILS|Manufacturer|$)/i);
   if(ad)o.addr=cleanAddr(ad[1]);
   // Product: brand + model
-  var pd=flat.match(/Manufacturer\s*:?(.*?)IMEI/i);
+  var pd=flat.match(/Manufacturer\s*:?(.*?)(?:IME.{0,2}\/?\s*Serial|Serial\s*Number|IMEI)/i);
   var seg=pd?pd[1]:"";
   seg=seg.replace(/Category\s*:?/ig," ").replace(/Model\s*:?/ig," ");
   var brand="";
@@ -194,6 +196,7 @@ function prettyModel(brand,m){
   m=(m||"").toUpperCase();var code="";
   var c=m.match(/^(.+?)((?:CPH|RMX|SM-?[A-Z]|V)\d{3,4}[A-Z]{0,2})$/);
   if(c){m=c[1];code=c[2]}
+  m=m.replace(/PR[0O]{1,2}/g,"PRO").replace(/([A-Z])0(?=[A-Z])/g,"$1O");
   m=m.replace(/(PRO|PLUS|MAX|ULTRA|LITE|NEO|MINI)/g," $1 ");
   m=m.replace(/(\d+)$/,function(x,n){return [32,64,128,256,512,1024].indexOf(+n)>-1?" "+n+"GB":x});
   m=m.replace(/\s*\((\d+)\s*\+\s*(\d+)\s*G?B?\)/,function(x,r,st){return " ("+r+"GB+"+st+"GB)"});
@@ -245,18 +248,28 @@ function pdfLines(tc){
   return rows.map(function(r){r.items.sort(function(a,b){return a.x-b.x});var out="",end=null;
     r.items.forEach(function(it){if(end!==null)out+=(it.x-end>8?"  ":(it.x-end>1?" ":""));out+=it.s;end=it.x+it.w});return out}).join("\n");
 }
-/* Screenshot: enlarge + sharpen first, then read */
+/* Screenshot: two reading passes (grey, then high-contrast) and merge */
+var OCR_OPT={workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int"};
+function prepImg(img,th){var sc=Math.max(1,Math.min(2.2,2400/img.width)),c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;
+  var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
+  var d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(var i=0;i<p.length;i+=4){var g=.3*p[i]+.59*p[i+1]+.11*p[i+2];if(th)g=g<th?0:255;p[i]=p[i+1]=p[i+2]=g}
+  x.putImageData(d,0,0);return c}
 function readImage(f){
   msg("Reading screenshot… (first time takes a bit longer)");
   var img=new Image();img.onload=function(){
-    var sc=Math.max(1,Math.min(3,2400/img.width)),c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;
-    var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
-    var d=x.getImageData(0,0,c.width,c.height),p=d.data;
-    for(var i=0;i<p.length;i+=4){var g=.3*p[i]+.59*p[i+1]+.11*p[i+2];var dark=(p[i+2]>120&&p[i]<60);g=g<150?0:255;if(dark)g=255;p[i]=p[i+1]=p[i+2]=g}
-    x.putImageData(d,0,0);URL.revokeObjectURL(img.src);
-    loadOcr(function(){
-      Tesseract.recognize(c,"eng").then(function(r){$("src").value=r.data.text;fill(parseOrder(r.data.text))})
-      .catch(function(){msg("Couldn't read the screenshot. Try the PDF instead.","warn")});
+    loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",function(){
+      var worker;
+      Tesseract.createWorker("eng",1,OCR_OPT).then(function(w){worker=w;return w.recognize(prepImg(img,0))}).then(function(r1){
+        var t1=r1.data.text,o=parseOrder(t1),need=["name","mob","addr","desc","imei","price"].filter(function(k){return !o[k]||(k==="imei"&&!(o.imei.length===15&&luhn(o.imei)))});
+        if(!need.length){worker.terminate();$("src").value=t1;fill(o);return}
+        msg("Reading again for missing details…");
+        return worker.recognize(prepImg(img,150)).then(function(r2){worker.terminate();
+          var o2=parseOrder(r2.data.text);need.forEach(function(k){if(o2[k]&&!(k==="imei"&&o[k]&&luhn(o[k])))o[k]=o2[k]});
+          if(o.imei&&o.imei.length===15&&luhn(o.imei))delete o.imeiBad;
+          $("src").value=t1+"\n\n"+r2.data.text;fill(o);
+        });
+      }).catch(function(){try{worker.terminate()}catch(e){}msg("Couldn't read the screenshot. Try the PDF instead.","warn")});
     });
   };img.src=URL.createObjectURL(f);
 }
