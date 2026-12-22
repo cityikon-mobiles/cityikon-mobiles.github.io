@@ -186,6 +186,24 @@
 #uform .u-wrap{background:#eef1f7}
 #uform .field input,#uform .field textarea,#uform .u-fcard .u-sel{background:#f4f6fb;border-color:#eceff5}
 #uform #uExchBox .field input,#uform #uExchBox .u-sel{background:#fff}
+/* Add Used Phone: flat sections, compact rows */
+#uform .menuBtn{margin-left:0;flex:none}
+#uform .u-wrap{background:#fff;padding:4px 18px 40px}
+#uform .u-fcard{border-radius:0;box-shadow:none;margin:0;padding:16px 0 18px;border-bottom:1px solid #e8ecf2}
+#uform .u-sec{font-size:16px;letter-spacing:0;text-transform:none;margin:0;color:#0f766e}
+#uform .field{margin-top:10px;min-width:0}
+#uform .field input,#uform .field textarea,#uform .u-sel{height:48px;padding:0 13px;font-size:16px;min-width:0}
+#uform .field textarea{min-height:48px;height:48px;padding:13px}
+#uform .field input:focus,#uform .field textarea:focus,#uform .u-sel:focus{outline:none;background:#fff;border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.16)}
+#uform .u-irow{display:flex;gap:8px}#uform .u-irow input{flex:1}
+#uform .u-irow button{flex:none;border:0;background:#e6fbf6;color:#0f766e;font-weight:700;font-size:13px;border-radius:13px;padding:0 14px}
+#uform .u-imei{margin:0}#uform .u-imei span:not(:empty){margin-top:6px}
+#uform .u-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+#uform .u-pgrid .u-photos{gap:8px;margin-top:0}
+#uform .u-pgrid .u-addp,#uform .u-pgrid .u-photo{width:calc(50% - 4px);height:62px}
+#uform #uExchBox{margin:12px 0 0!important;padding-bottom:14px!important}
+#uform .u-acts{display:flex;gap:10px;margin-top:18px}
+#uform .u-acts button{flex:1;width:auto;margin:0;min-height:52px;font-size:15px;padding:8px 10px}
 .u-imeibtn{width:100%;border:0;border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;color:#4f46e5;background:#eef2ff;margin-bottom:12px}
 .u-recbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;margin-bottom:12px}
 /* Used tab — its own teal identity */
@@ -480,9 +498,9 @@
   <div class="u-wrap">
     <div class="u-fcard"><div class="u-sec">📱 Phone details</div>
     <div class="u-row2"><div class="field"><label>Brand</label><input id="uBrand" placeholder="Samsung"></div><div class="field"><label>Model</label><input id="uModel" placeholder="Galaxy A14"></div></div>
-    <div class="field"><label>IMEI</label><input id="uImei" inputmode="numeric" placeholder="15-digit IMEI" oninput="uImeiLive()"></div>
-    <div class="u-imei"><span id="uImeiMsg"></span><button type="button" onclick="uKym()">KYM check (14422)</button></div>
-    <div class="field"><label>Condition / notes</label><textarea id="uCond" placeholder="Minor scratches, battery 90%, box + charger…"></textarea></div>
+    <div class="field"><label>IMEI</label><div class="u-irow"><input id="uImei" inputmode="numeric" placeholder="15-digit IMEI" oninput="uImeiLive()"><button type="button" onclick="uKym()">KYM check</button></div></div>
+    <div class="u-imei"><span id="uImeiMsg"></span></div>
+    <div class="field"><label>Condition / notes</label><textarea id="uCond" placeholder="Scratches, battery, box…"></textarea></div>
     <div class="u-row2"><div class="field"><label>Buy price ₹</label><input id="uBuy" inputmode="numeric" placeholder="8000"></div><div class="field"><label>Buy date</label><input id="uBuyDate" type="date"></div></div>
     </div>
     <div class="u-fcard"><div class="u-sec">👤 Seller details</div>
@@ -491,7 +509,7 @@
     <div class="field"><label>Address</label><input id="uSellerAddr" placeholder="Village / town"></div>
     </div>
     <div class="u-fcard"><div class="u-sec">💳 Payment</div>
-    <div class="field"><label>Payment</label><select id="uPayType" class="u-sel" onchange="uTogglePay()"><option>Cash</option><option>Exchange</option><option>Part-exchange + cash</option><option>UPI / Bank</option></select></div>
+    <div class="field"><select id="uPayType" class="u-sel" aria-label="Payment" onchange="uTogglePay()"><option>Cash</option><option>Exchange</option><option>Part-exchange + cash</option><option>UPI / Bank</option></select></div>
     <div id="uExchBox" style="display:none;background:#e6fbf6;border:2px solid #14b8a6;border-radius:14px;padding:0 12px 2px;margin-bottom:13px;box-shadow:0 3px 12px rgba(20,184,166,.22);overflow:hidden">
       <div style="background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:0 -12px 13px;padding:11px 14px">↩️ Exchange details</div>
       <div class="u-row2"><div class="field"><label>Exchange phone</label><select id="uExchType" class="u-sel"><option>Used</option><option>New</option></select></div><div class="field"><label>Its value ₹</label><input id="uExchValue" inputmode="numeric" placeholder="0"></div></div>
@@ -500,14 +518,13 @@
       <div class="field"><label>Bill photo</label><div class="u-photos" id="uPh_bill"></div></div>
     </div>
     </div>
-    <div class="u-fcard"><div class="u-sec">📷 Photos</div>
-    <div class="field"><label>Phone condition photos</label><div class="u-photos" id="uPh_cond"></div></div>
-    <div class="field"><label>Customer photo</label><div class="u-photos" id="uPh_cust"></div></div>
-    <div class="field"><label>Seller ID proof (Aadhaar/photo)</label><div class="u-photos" id="uPh_id"></div></div>
-    <div class="field"><label>Alternate ID proof (parent etc.)</label><div class="u-photos" id="uPh_altid"></div></div>
+    <div class="u-fcard"><div class="u-sec">📷 Photos</div><div class="u-pgrid">
+    <div class="field"><label>Phone condition</label><div class="u-photos" id="uPh_cond"></div></div>
+    <div class="field"><label>Customer</label><div class="u-photos" id="uPh_cust"></div></div>
+    <div class="field"><label>Seller ID (Aadhaar)</label><div class="u-photos" id="uPh_id"></div></div>
+    <div class="field"><label>Alternate ID (parent)</label><div class="u-photos" id="uPh_altid"></div></div></div>
     </div>
-    <button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button>
-    <button type="button" id="uSaveMoreBtn" onclick="uSave(true)" style="display:block;width:100%;text-align:center;background:none;border:0;color:#0d9488;font-weight:800;font-size:15px;padding:14px;margin-top:2px;cursor:pointer">＋ Save &amp; add another phone</button>
+    <div class="u-acts"><button type="button" id="uSaveMoreBtn" onclick="uSave(true)" style="background:#e6fbf6;border:0;border-radius:13px;color:#0f766e;font-weight:700;cursor:pointer">Save &amp; add another</button><button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button></div>
     <input type="file" id="uFileGal" accept="image/*" style="display:none" onchange="uOnFile(event)">
     <input type="file" id="uFileCam" accept="image/*" capture="environment" style="display:none" onchange="uOnFile(event)">
   </div>
