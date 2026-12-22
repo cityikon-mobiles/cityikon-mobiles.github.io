@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#E0193A">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:;style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self' data:;connect-src 'self' data: blob:;worker-src 'self' blob:;object-src 'none';base-uri 'none';form-action 'none'">
 <title>Cityikon Invoice</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../icon-192.png">
@@ -123,8 +124,8 @@ button:active{transform:scale(.98)}
 </div>
 
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../lib/html2canvas.min.js"></script>
+<script src="../lib/jspdf.umd.min.js"></script>
 <script>
 var SHOP={addr:"First Floor, New Bus Stand, Handwara",prop:"Prop.: Bhat Aashiq &nbsp;|&nbsp; Cell: 7006900983, 9596547195",gst:"GSTIN: 01CCSPB4815Q1ZC",bank:"0623010100000275"};
 var BRANDS=["SAMSUNG","APPLE","IPHONE","OPPO","VIVO","REALME","XIAOMI","REDMI","POCO","ONEPLUS","MOTOROLA","MOTO","NOKIA","IQOO","TECNO","INFINIX","ITEL","LAVA","NOTHING","HONOR","GOOGLE","ASUS","HUAWEI","MI"];
@@ -228,8 +229,8 @@ function readFile(inp){
 /* PDF: the delivery order's own text, exact (no reading mistakes) */
 function readPdf(f){
   msg("Reading PDF…");
-  loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",function(){
-    var lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  import("../lib/pdf.min.js").then(function(lib){
+    lib.GlobalWorkerOptions.workerSrc=new URL("../lib/pdf.worker.min.js",location.href).href;
     f.arrayBuffer().then(function(buf){return lib.getDocument({data:buf,isEvalSupported:false}).promise}).then(function(pdf){
       var jobs=[];for(var i=1;i<=Math.min(pdf.numPages,4);i++)jobs.push(pdf.getPage(i).then(function(p){return p.getTextContent()}));
       return Promise.all(jobs);
@@ -237,7 +238,7 @@ function readPdf(f){
       var text=pages.map(pdfLines).join("\n");
       $("src").value=text;fill(parseOrder(text));
     }).catch(function(){msg("Couldn't open this PDF. Try a screenshot instead.","warn")});
-  });
+  }).catch(function(){msg("Needs internet the first time.","warn")});
 }
 function pdfLines(tc){
   var rows=[];
@@ -249,7 +250,7 @@ function pdfLines(tc){
     r.items.forEach(function(it){if(end!==null)out+=(it.x-end>8?"  ":(it.x-end>1?" ":""));out+=it.s;end=it.x+it.w});return out}).join("\n");
 }
 /* Screenshot: two reading passes (grey, then high-contrast) and merge */
-var OCR_OPT={workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int"};
+var OCR_OPT={workerPath:new URL("../lib/ocr/worker.min.js",location.href).href,corePath:new URL("../lib/ocr",location.href).href,langPath:new URL("../lib/ocr",location.href).href};
 function prepImg(img,th){var sc=Math.max(1,Math.min(2.2,2400/img.width)),c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;
   var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
   var d=x.getImageData(0,0,c.width,c.height),p=d.data;
@@ -258,7 +259,7 @@ function prepImg(img,th){var sc=Math.max(1,Math.min(2.2,2400/img.width)),c=docum
 function readImage(f){
   msg("Reading screenshot… (first time takes a bit longer)");
   var img=new Image();img.onload=function(){
-    loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",function(){
+    loadScript("../lib/ocr/tesseract.min.js",function(){
       var worker;
       Tesseract.createWorker("eng",1,OCR_OPT).then(function(w){worker=w;return w.recognize(prepImg(img,0))}).then(function(r1){
         var t1=r1.data.text,o=parseOrder(t1),need=["name","mob","addr","desc","imei","price"].filter(function(k){return !o[k]||(k==="imei"&&!(o.imei.length===15&&luhn(o.imei)))});
@@ -283,7 +284,7 @@ function imeiFix(s){
   return Object.keys(c);
 }
 function pickImei(v){$("imei").value=v;render();msg("IMEI set to "+v+". Check it matches the box once.","ok")}
-function loadOcr(cb){if(window.Tesseract)return cb();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=cb;s.onerror=function(){msg("Screenshot reading needs internet the first time.","warn")};document.head.appendChild(s)}
+function loadOcr(cb){if(window.Tesseract)return cb();var s=document.createElement("script");s.src="../lib/ocr/tesseract.min.js";s.onload=cb;s.onerror=function(){msg("Screenshot reading needs internet the first time.","warn")};document.head.appendChild(s)}
 
 /* ---------- invoice ---------- */
 function data(){var d={};FIELDS.forEach(function(k){d[k]=$(k).value.trim()});return d}
