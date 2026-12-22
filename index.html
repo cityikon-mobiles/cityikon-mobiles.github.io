@@ -1253,7 +1253,7 @@ document.addEventListener("visibilitychange",function(){
 });
 function callCustomer(){var d=(current.customerPhone||"").replace(/\s/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
 function deleteCurrent(){
-  modal('<h3>Delete job #'+current.token+'?</h3><p>This permanently removes the record and its photos. This can\'t be undone.</p>'+
+  modal('<h3>Delete job #'+esc(current.token)+'?</h3><p>This permanently removes the record and its photos. This can\'t be undone.</p>'+
     '<button class="btn del" style="color:#fff;background:#dc2626" onclick="confirmDelete()">Delete permanently</button>'+
     '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
