@@ -615,7 +615,7 @@ var pall=[], pfilter="ALL", pcurrent=null, peditId=null, punsub=null, editUsedPa
 function $(id){return document.getElementById(id)}
 var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
 function _ckShow(s){if(typeof uPickHide==="function")uPickHide();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
-function go(s){_ckShow(s);
+function go(s){_tw={};_ckShow(s);
   if(!_ckBound){_ckBound=true;try{history.replaceState({ck:s},"");window.addEventListener("popstate",_ckBack)}catch(e){}return;}
   if(_ckPop)return;
   try{history.pushState({ck:s},"")}catch(e){}
@@ -932,12 +932,27 @@ function whyLogin(){
     el.style.display=el.textContent?"block":"none";
   }catch(e){}
 }
+/* A record is safe on this phone at once. With no internet the server's answer can take hours, so do not wait for it. */
+var _qs=false;
+function quickSaves(){
+  if(_qs)return;_qs=true;var F=firebase.firestore;
+  function wrap(o,k){var f=o[k];o[k]=function(){var r=f.apply(this,arguments),late=false;if(!r||!r.then)return r;
+    r.catch(function(){if(late)toast("A record could not be uploaded. Please check it.")});
+    return Promise.race([r,new Promise(function(ok){setTimeout(function(){late=true;ok()},navigator.onLine===false?600:6000)})])}}
+  ["set","update","delete"].forEach(function(k){wrap(F.DocumentReference.prototype,k)});wrap(F.WriteBatch.prototype,"commit");
+  F.CollectionReference.prototype.add=function(o){var d=this.doc();return d.set(o).then(function(){return d})};
+}
+/* If a different login takes over while the app is open, start clean. */
+var _uid="";
+function whoNow(u){if(!u&&!_uid)return true;if(_uid&&(!u||u.uid!==_uid)){document.documentElement.style.visibility="hidden";location.reload();return false}_uid=u.uid;return true}
+/* One save per form, even if the button is tapped many times. */
+var _tw={};function twice(k){var n=Date.now();if(_tw[k]&&n-_tw[k]<9000)return true;_tw[k]=n;return false}
 function initFirebase(cfg){
   try{
     firebase.initializeApp(cfg);
-    auth=firebase.auth(); db=firebase.firestore();
+    auth=firebase.auth(); db=firebase.firestore();quickSaves();
     db.enablePersistence({synchronizeTabs:true}).catch(function(){});
-    auth.onAuthStateChanged(function(u){ if(u){keepLogin(u);startApp()} else {whyLogin();go("login")} });
+    auth.onAuthStateChanged(function(u){ if(!whoNow(u))return; if(u){keepLogin(u);startApp()} else {whyLogin();go("login")} });
   }catch(e){ toast("Connection error: "+e.message); go("setup") }
 }
 function boot(){
@@ -1116,6 +1131,7 @@ function nextToken(){
 function saveJob(){
   var name=$("fName").value.trim(),brand=$("fBrand").value.trim();
   if(!name&&!brand){toast("Enter at least customer name or device");return}
+  if(twice("job"))return;
   var base=editId?all.filter(function(j){return j.id===editId})[0]:null;
   var j=base?Object.assign({},base):{status:"RECEIVED",dateIn:today(),createdAt:Date.now(),token:nextToken()};
   if(!base&&!j.seq)j.seq=parseInt(j.token,10);
@@ -1342,6 +1358,7 @@ function peditCurrent(){var p=pcurrent;if(!p)return;peditId=p.id;$("peditTitle")
 function psavePart(){
   var name=$("pName").value.trim();
   if(!name){toast("Enter a part name");return}
+  if(twice("part"))return;
   var base=peditId?pall.filter(function(p){return p.id===peditId})[0]:null;
   var p=base?Object.assign({},base):{createdAt:Date.now()};
   p._kind="part";
