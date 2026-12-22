@@ -184,7 +184,7 @@
 .u-fcard{display:block;background:#fff;border-radius:18px;padding:3px 15px 16px;box-shadow:0 2px 10px rgba(20,30,60,.05);margin-bottom:13px}
 .u-sec{font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#0d9488;margin:14px 0 0;display:flex;align-items:center;gap:7px}
 #uform .u-wrap{background:#eef1f7}
-#uform .field input,#uform .field textarea,#uform .u-fcard .u-sel{background:#f4f6fb;border-color:#eceff5}
+#uform .field input,#uform .field textarea,#uform .u-fcard .u-sel{background:#fff;border:1.5px solid #b5e3dc}
 #uform #uExchBox .field input,#uform #uExchBox .u-sel{background:#fff}
 /* Add Used Phone: flat sections, compact rows */
 #uform .menuBtn{margin-left:0;flex:none}
@@ -194,9 +194,10 @@
 #uform .field{margin-top:10px;min-width:0}
 #uform .field input,#uform .field textarea,#uform .u-sel{height:48px;padding:0 13px;font-size:16px;min-width:0}
 #uform .field textarea{min-height:48px;height:48px;padding:13px}
-#uform .field input:focus,#uform .field textarea:focus,#uform .u-sel:focus{outline:none;background:#fff;border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.16)}
+#uform .field input:focus,#uform .field textarea:focus,#uform .u-fcard .u-sel:focus{outline:none;background:#fff;border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.16)}
 #uform .u-irow{display:flex;gap:8px}#uform .u-irow input{flex:1}
-#uform .u-irow button{flex:none;border:0;background:#e6fbf6;color:#0f766e;font-weight:700;font-size:13px;border-radius:13px;padding:0 14px}
+#uform .u-addp{border:1.5px dashed #a9dcd4;color:#5b8f89;background:#f8fdfc}
+#uform .u-irow button{flex:none;border:1.5px solid #b5e3dc;background:#e6fbf6;color:#0f766e;font-weight:700;font-size:13px;border-radius:13px;padding:0 14px}
 #uform .u-imei{margin:0}#uform .u-imei span:not(:empty){margin-top:6px}
 #uform .u-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
 #uform .u-pgrid .u-photos{gap:8px;margin-top:0}
@@ -524,7 +525,7 @@
     <div class="field"><label>Seller ID (Aadhaar)</label><div class="u-photos" id="uPh_id"></div></div>
     <div class="field"><label>Alternate ID (parent)</label><div class="u-photos" id="uPh_altid"></div></div></div>
     </div>
-    <div class="u-acts"><button type="button" id="uSaveMoreBtn" onclick="uSave(true)" style="background:#e6fbf6;border:0;border-radius:13px;color:#0f766e;font-weight:700;cursor:pointer">Save &amp; add another</button><button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button></div>
+    <div class="u-acts"><button type="button" id="uSaveMoreBtn" onclick="uSave(true)" style="background:#e6fbf6;border:1.5px solid #b5e3dc;border-radius:13px;color:#0f766e;font-weight:700;cursor:pointer">Save &amp; add another</button><button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button></div>
     <input type="file" id="uFileGal" accept="image/*" style="display:none" onchange="uOnFile(event)">
     <input type="file" id="uFileCam" accept="image/*" capture="environment" style="display:none" onchange="uOnFile(event)">
   </div>
