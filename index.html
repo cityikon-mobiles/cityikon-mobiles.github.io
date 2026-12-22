@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#E53935">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -596,11 +597,11 @@
 <div class="toast" id="toast"></div>
 
 <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="doRestore(event)">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-<script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="lib/firebase-storage-compat.js"></script>
+<script async src="lib/jspdf.umd.min.js"></script>
 <script>
 /* ---------- constants ---------- */
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
@@ -645,7 +646,7 @@ function uPickMonth(){var i=$("uMonthPick");var n=new Date();i.max=n.getFullYear
 function uMonthChanged(v){var n=new Date(),c=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2);umonth=(v&&v!==c)?v:null;urender()}
 function uSetTab(t){utab=t;var map={all:"uTabAll",stock:"uTabStock",sold:"uTabSold",returned:"uTabRet"};["all","stock","sold","returned"].forEach(function(x){$(map[x]).classList.toggle("on",t===x)});urender()}
 function uFirstThumb(id){var p=uphotos[id]||[];var c=p.filter(function(x){return x.slot==="cond"});return c.length?c[0].data:null}
-function uPhotoSec(ph,slot,title){var arr=ph.filter(function(p){return p.slot===slot});if(!arr.length)return "";return '<div class="u-dsec"><h3>'+title+'</h3><div class="u-dgrid">'+arr.map(function(p){return '<img src="'+p.data+'" onclick="uViewImg(\''+p.id+'\')">'}).join("")+'</div></div>'}
+function uPhotoSec(ph,slot,title){var arr=ph.filter(function(p){return p.slot===slot});if(!arr.length)return "";return '<div class="u-dsec"><h3>'+title+'</h3><div class="u-dgrid">'+arr.map(function(p){return '<img src="'+esc(p.data)+'" onclick="uViewImg(\''+jsq(p.id)+'\')">'}).join("")+'</div></div>'}
 function urender(){
   if(!$("uList"))return;
   var q=($("uSearch").value||"").toLowerCase().trim();
@@ -668,9 +669,9 @@ function urender(){
   if(!arr.length){var emo=utab==="sold"?"✅":utab==="returned"?"↩️":"📦";var msg=q?"No matches.":utab==="sold"?"No phones sold yet.":utab==="returned"?"No returned phones.":"No phones yet.<br>Tap + to add one.";html='<div class="u-empty"><div class="big">'+emo+'</div>'+msg+'</div>';}
   else{arr.forEach(function(r){
     var th=uFirstThumb(r.id);
-    var sub=(r.imei?("IMEI "+r.imei.slice(-6)):"")+(r.seller?(" · "+esc(r.seller)):"");
+    var sub=(r.imei?("IMEI "+esc(String(r.imei).slice(-6))):"")+(r.seller?(" · "+esc(r.seller)):"");
     var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit">+'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':(r.status==="returned")?'<span class="u-pill ret">RETURNED</span><div class="u-pr">'+uMoney(r.buyP)+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
-    html+='<div class="u-card" onclick="uOpenDetail(\''+r.id+'\')"><div class="u-thumb">'+(th?'<img src="'+th+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div><div class="u-right">'+right+'</div></div>';
+    html+='<div class="u-card" onclick="uOpenDetail(\''+jsq(r.id)+'\')"><div class="u-thumb">'+(th?'<img src="'+esc(th)+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div><div class="u-right">'+right+'</div></div>';
   });}
   $("uList").innerHTML=html;
 }
@@ -681,7 +682,7 @@ function uToggleExch2(){["uExch2Box","uExch2Photos"].forEach(function(id){if($(i
 function uRemoveExch2(){["uExch2Model","uExch2Value","uExch2Imei"].forEach(function(id){if($(id))$(id).value=""});if($("uExch2Type"))$("uExch2Type").value="Used";["uExch2Box","uExch2Photos"].forEach(function(id){if($(id))$(id).style.display="none"});if($("uExch2Btn"))$("uExch2Btn").style.display="block"}
 var usxStaged=[],uSxSlot="sxcond";
 function uSxAddBtn(slot){return '<button type="button" class="u-addp" onclick="uSxSlot=\''+slot+'\';$(\'uSxFileGal\').click()"><span class="ic">🖼</span>Gallery</button><button type="button" class="u-addp" onclick="uSxSlot=\''+slot+'\';$(\'uSxFileCam\').click()"><span class="ic">📷</span>Camera</button>'}
-function uSxRender(){var b={sxcond:"",sxbill:"",sx2cond:"",sx2bill:""};usxStaged.forEach(function(p,i){if(b[p.slot]===undefined)return;b[p.slot]+='<div class="u-photo"><img src="'+p.data+'"><button class="x" onclick="uSxRm('+i+')">×</button></div>'});["sxcond","sxbill","sx2cond","sx2bill"].forEach(function(s){var el=$("uSxPh_"+s);if(el)el.innerHTML=b[s]+uSxAddBtn(s)})}
+function uSxRender(){var b={sxcond:"",sxbill:"",sx2cond:"",sx2bill:""};usxStaged.forEach(function(p,i){if(b[p.slot]===undefined)return;b[p.slot]+='<div class="u-photo"><img src="'+esc(p.data)+'"><button class="x" onclick="uSxRm('+i+')">×</button></div>'});["sxcond","sxbill","sx2cond","sx2bill"].forEach(function(s){var el=$("uSxPh_"+s);if(el)el.innerHTML=b[s]+uSxAddBtn(s)})}
 function uSxRm(i){usxStaged.splice(i,1);uSxRender();uSellDraft()}
 function uSxOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;uResize(f).then(function(d){if(d){usxStaged.push({slot:uSxSlot,data:d});uSxRender();uSellDraft()}})}
 function uSxToggle(){var b=$("uSxBox"),bt=$("uSxBtn");if(b)b.style.display="block";if(bt)bt.style.display="none"}
@@ -690,7 +691,7 @@ function uSx2Remove(keepStaged){["uSx2Model","uSx2Value","uSx2Imei"].forEach(fun
 function uSxReset(){usxStaged=[];uLinked.sell=null;uLinkShow("sell");["uSxValue","uSxModel","uSxImei"].forEach(function(id){if($(id))$(id).value=""});if($("uSxType"))$("uSxType").value="Used";var b=$("uSxBox"),bt=$("uSxBtn");if(b)b.style.display="none";if(bt)bt.style.display="block";uSx2Remove(true);uSxRender()}
 function uResize(file){return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.62))};img.onerror=function(){res(null)};img.src=url})}
 function uAddBtn(slot){return '<button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFileGal\').click()"><span class="ic">🖼</span>Gallery</button><button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFileCam\').click()"><span class="ic">📷</span>Camera</button>'}
-function uRenderStaged(){var b={cond:"",cust:"",id:"",altid:"",excond:"",bill:"",ex2cond:"",ex2bill:""};ustaged.forEach(function(p,i){if(b[p.slot]===undefined)return;b[p.slot]+='<div class="u-photo"><img src="'+p.data+'"><button class="x" onclick="uRmStaged('+i+')">×</button></div>'});["cond","cust","id","altid","excond","bill","ex2cond","ex2bill"].forEach(function(s){var el=$("uPh_"+s);if(el)el.innerHTML=b[s]+uAddBtn(s)})}
+function uRenderStaged(){var b={cond:"",cust:"",id:"",altid:"",excond:"",bill:"",ex2cond:"",ex2bill:""};ustaged.forEach(function(p,i){if(b[p.slot]===undefined)return;b[p.slot]+='<div class="u-photo"><img src="'+esc(p.data)+'"><button class="x" onclick="uRmStaged('+i+')">×</button></div>'});["cond","cust","id","altid","excond","bill","ex2cond","ex2bill"].forEach(function(s){var el=$("uPh_"+s);if(el)el.innerHTML=b[s]+uAddBtn(s)})}
 function uRmStaged(i){ustaged.splice(i,1);uRenderStaged()}
 function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;uResize(f).then(function(d){if(d){ustaged.push({slot:uphotoSlot,data:d});uRenderStaged()}})}
 function uOpenAdd(){uLinked.buy=null;uLinkShow("buy");ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"].forEach(function(id){$(id).value=""});$("uPayType").value="Cash";$("uExchType").value="Used";$("uExchModel").value="";$("uExchValue").value="";$("uExchImei").value="";uRemoveExch2();uTogglePay();$("uBuyDate").value=uToday();$("uImeiMsg").innerHTML="";uRenderStaged();go("uform")}
@@ -709,7 +710,7 @@ function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x
 function uViewImg(pid){var p=(uphotos[ucur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px";o.onclick=function(){o.remove()};var im=document.createElement("img");im.src=p.data;im.style.cssText="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px";o.appendChild(im);document.body.appendChild(o)}
 var _uDelArm=0;
 function uDelRec(){var n=Date.now();if(n-_uDelArm>=4000){_uDelArm=n;toast("Tap Delete again to confirm");return}var batch=[col().doc(ucur.id).delete()];(uphotos[ucur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});Promise.all(batch).then(function(){toast("Deleted");go("uhome")}).catch(function(x){toast("Delete failed: "+x.message)})}
-function uSellOpen(){var r=ucur;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+r.imei.slice(-6)):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uWarranty").value="3 days replacement guarantee";$("uProfitLine").textContent="";uSxReset();uSellRestore();go("usell")}
+function uSellOpen(){var r=ucur;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+esc(String(r.imei).slice(-6))):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uWarranty").value="3 days replacement guarantee";$("uProfitLine").textContent="";uSxReset();uSellRestore();go("usell")}
 function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uProfitLine").textContent=s?("Profit: "+uMoney(p)):"";$("uProfitLine").style.color=p<0?"#e53935":"#10b981"}
 /* Mark as Sold: keep an unfinished sale on this phone until it is confirmed */
 /* Choose an exchange phone that is already in stock. sell: buyer's phone already listed. buy: my phone given to the seller. */
@@ -897,7 +898,9 @@ function uPdfReceipt(r){if(!window.jspdf){toast("Still loading — try again in 
   else{uSharePdf(blob,fname,uReceiptText(r,kind,true));}}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 function today(){var d=new Date();function p(n){return(n<10?"0":"")+n}return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+String(d.getFullYear()).slice(2)}
-function esc(s){return(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/[&<>"'`]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+/* Safe id for use inside onclick text */
+function jsq(s){return String(s).replace(/[^\w-]/g,function(c){return"\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4)})}
 
 /* ---------- IndexedDB photos ---------- */
 function idb(){return new Promise(function(res,rej){var r=indexedDB.open("cityikonRepair",1);r.onupgradeneeded=function(){r.result.createObjectStore("photos")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
@@ -908,8 +911,8 @@ function resize(file){return new Promise(function(res){var img=new Image();var u
 
 /* ---------- config / firebase init ---------- */
 function parseConfig(text){
-  try{var m=text.match(/\{[\s\S]*\}/);if(!m)return null;return (new Function("return ("+m[0]+")"))()}catch(e){return null}
-}
+  /* Reads only the known settings. Never runs the pasted text. */
+  var o={},m,re=/(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"'<>]+)["']/g;while((m=re.exec(text)))o[m[1]]=m[2];return o.apiKey?o:null}
 function saveConfig(){
   var cfg=parseConfig($("cfgText").value);
   if(!cfg||!cfg.apiKey||!cfg.projectId){toast("That doesn't look right — paste the full firebaseConfig");return}
@@ -966,7 +969,7 @@ function startApp(){
     pall=docs.filter(function(o){return o._kind==="part"});
     ilog=docs.filter(function(o){return o._kind==="imei"});
     uall=docs.filter(function(o){return o._kind==="used"});
-    uphotos={};docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){(uphotos[o.pid]=uphotos[o.pid]||[]).push(o)});
+    uphotos=Object.create(null);docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){(uphotos[o.pid]=uphotos[o.pid]||[]).push(o)});
     render();prender();irender();urender();uHub();
     if(ucur&&$("udetail")&&$("udetail").classList.contains("active"))uOpenDetail(ucur.id);
   },function(){toast("Offline — showing saved data")});
@@ -997,9 +1000,9 @@ function render(){
   if(!l.length){$("list").innerHTML='<div class="empty">No jobs here yet.<br>Tap + to add a repair job.</div>';return}
   $("list").innerHTML=l.map(function(j){
     var c=COLORS[j.status]||"#3b82f6";
-    return '<div class="card" onclick="openDetail(\''+j.id+'\')">'+
+    return '<div class="card" onclick="openDetail(\''+jsq(j.id)+'\')">'+
       '<div class="bar" style="background:'+c+'"></div>'+
-      '<div class="thumb" id="th_'+j.id+'" style="background:linear-gradient(135deg,'+c+'cc,'+c+')">📱</div>'+
+      '<div class="thumb" id="th_'+esc(j.id)+'" style="background:linear-gradient(135deg,'+c+'cc,'+c+')">📱</div>'+
       '<div class="meta"><div class="top"><span class="tok">#'+esc(j.token)+'</span><span class="nm">'+esc(j.customerName||"(no name)")+'</span></div>'+
       '<div class="dv">'+esc(j.brand||"(no device)")+'</div>'+
       '<div class="ft">'+esc(j.fault||"—")+'</div></div>'+
@@ -1035,11 +1038,11 @@ function usedStep(i,d){editUsedParts[i].qty=Math.max(1,(editUsedParts[i].qty||1)
 function usedTotal(){return editUsedParts.reduce(function(s,p){return s+(+p.qty||0)*(+p.cost||0)},0);}
 function openPartPicker(){
   if(!pall.length){toast("No parts in stock yet — add them in the Parts tab");return}
-  var list=pall.slice().sort(function(a,b){return (a.name||"").localeCompare(b.name||"")}).map(function(p){
+  var list=pall.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))}).map(function(p){
     var q=+p.qty||0;
-    return '<button class="statusopt" style="justify-content:space-between" onclick="pickStockPart(\''+p.id+'\')">'+
+    return '<button class="statusopt" style="justify-content:space-between" onclick="pickStockPart(\''+jsq(p.id)+'\')">'+
       '<span>'+esc(p.name||"Part")+(p.model?' <span style="opacity:.55;font-size:12px">'+esc(p.model)+'</span>':'')+'</span>'+
-      '<span style="font-size:12px;font-weight:800;color:'+(q<=(+p.low||0)?"#dc2626":"#10b981")+'">'+q+' · ₹'+(p.cost||0)+'</span></button>';
+      '<span style="font-size:12px;font-weight:800;color:'+(q<=(+p.low||0)?"#dc2626":"#10b981")+'">'+q+' · ₹'+esc(p.cost||0)+'</span></button>';
   }).join("");
   modal('<h3>Use part from stock</h3><div style="max-height:52vh;overflow:auto;margin:-4px -4px 8px">'+list+'</div><button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
@@ -1173,9 +1176,9 @@ function pickStatus(s){closeModal();saveCurrent({status:s});whatsapp(Object.assi
 function openDeliver(){
   var adv=+current.advance||0;
   modal('<h3>Mark delivered</h3><p>Record the final charge for today\'s earnings.</p>'+
-    '<div class="field"><label>Parts used (optional)</label><input id="mParts" placeholder="e.g. Display" value="'+((current.usedParts||[]).map(function(p){return p.name+(p.qty>1?(" ×"+p.qty):"")}).join(", "))+'"></div>'+
-    '<div class="field"><label>Parts cost (optional)</label><input id="mPcost" inputmode="numeric" placeholder="0" value="'+(current.partsCost||"")+'"></div>'+
-    '<div class="field"><label>Final charge to customer (₹)</label><input id="mCharge" inputmode="numeric" value="'+(current.estimate||"")+'" oninput="calcDelBal()"></div>'+
+    '<div class="field"><label>Parts used (optional)</label><input id="mParts" placeholder="e.g. Display" value="'+esc((current.usedParts||[]).map(function(p){return p.name+(p.qty>1?(" ×"+p.qty):"")}).join(", "))+'"></div>'+
+    '<div class="field"><label>Parts cost (optional)</label><input id="mPcost" inputmode="numeric" placeholder="0" value="'+esc(current.partsCost||"")+'"></div>'+
+    '<div class="field"><label>Final charge to customer (₹)</label><input id="mCharge" inputmode="numeric" value="'+esc(current.estimate||"")+'" oninput="calcDelBal()"></div>'+
     (adv?'<div class="field"><label>Advance already paid</label><input readonly style="background:#f1f5f9" value="₹'+adv+'"></div>':'')+
     '<div class="field"><label>Balance to collect now</label><input id="mBal" readonly style="background:#f1f5f9;font-weight:700" value="₹'+Math.max(0,(+current.estimate||0)-adv)+'"></div>'+
     '<button class="btn brand" onclick="confirmDeliver()">Confirm delivered</button>'+
@@ -1298,7 +1301,7 @@ function pbuildChips(){
   var cats={};pall.forEach(function(p){if(p.category)cats[p.category]=1});
   var list=Object.keys(cats).sort();
   var defs=[["ALL","All"],["LOW","Low stock"]].concat(list.map(function(c){return [c,c]}));
-  $("pchips").innerHTML=defs.map(function(d){return '<button class="chip'+(pfilter===d[0]?" on":"")+'" onclick="psetFilter(\''+d[0].replace(/'/g,"\\'")+'\')">'+esc(d[1])+'</button>'}).join("");
+  $("pchips").innerHTML=defs.map(function(d){return '<button class="chip'+(pfilter===d[0]?" on":"")+'" data-f="'+esc(d[0])+'" onclick="psetFilter(this.dataset.f)">'+esc(d[1])+'</button>'}).join("");
 }
 function psetFilter(f){pfilter=f;pbuildChips();prender()}
 function prender(){
@@ -1315,16 +1318,16 @@ function prender(){
   $("psub").textContent="Stock value ₹"+val.toLocaleString("en-IN");
   pbuildChips();
   if(!l.length){$("plist").innerHTML='<div class="empty">No parts here yet.<br>Tap + to add a spare part.</div>';return}
-  l.sort(function(a,b){return (a.name||"").localeCompare(b.name||"")});
+  l.sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
   $("plist").innerHTML=l.map(function(p){
     var qty=+p.qty||0, isLow=qty<=(+p.low||0);
     var c=isLow?"#dc2626":"#10b981";
-    return '<div class="card" onclick="popenDetail(\''+p.id+'\')">'+
+    return '<div class="card" onclick="popenDetail(\''+jsq(p.id)+'\')">'+
       '<div class="bar" style="background:'+c+'"></div>'+
       '<div class="thumb" style="background:linear-gradient(135deg,'+c+'cc,'+c+')">📦</div>'+
       '<div class="meta"><div class="top"><span class="nm">'+esc(p.name||"Part")+'</span>'+(isLow?'<span class="lowbadge">LOW</span>':'')+'</div>'+
       '<div class="dv">'+esc(p.model||p.category||"—")+'</div>'+
-      '<div class="ft">'+(p.price?("Sells ₹"+p.price):"")+(p.supplier?("  ·  "+esc(p.supplier)):"")+'</div></div>'+
+      '<div class="ft">'+(p.price?("Sells ₹"+esc(p.price)):"")+(p.supplier?("  ·  "+esc(p.supplier)):"")+'</div></div>'+
       '<div class="pill" style="background:'+c+'">'+qty+'</div></div>';
   }).join("");
 }
@@ -1400,7 +1403,7 @@ function irender(){
     var d=e.createdAt?new Date(e.createdAt).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"";
     return '<div class="row" style="align-items:center"><div style="flex:1"><div style="font-weight:700">'+esc(e.imei||"")+'</div><div style="font-size:12px;color:var(--muted)">'+(e.model?esc(e.model)+" · ":"")+d+'</div></div>'+
       '<span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;background:'+iBadge(e.result)+'">'+esc(e.result||"")+'</span>'+
-      '<button class="del" style="background:none;border:0;color:#dc2626;font-size:16px;margin-left:10px" onclick="iDelete(\''+e.id+'\')">✕</button></div>';
+      '<button class="del" style="background:none;border:0;color:#dc2626;font-size:16px;margin-left:10px" onclick="iDelete(\''+jsq(e.id)+'\')">✕</button></div>';
   }).join("");
 }
 function iDelete(id){col().doc(id).delete().then(function(){toast("Removed")}).catch(function(){toast("Couldn't remove")})}

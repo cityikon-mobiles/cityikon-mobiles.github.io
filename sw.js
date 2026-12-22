@@ -1,20 +1,20 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v14";
+var CACHE="cityikon-v15";
 var SHELL=[
   "./",
   "./index.html",
   "./icon-192.png",
   "./icon-512.png",
   "./manifest.webmanifest",
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js",
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+  "./lib/firebase-app-compat.js",
+  "./lib/firebase-auth-compat.js",
+  "./lib/firebase-firestore-compat.js",
+  "./lib/firebase-storage-compat.js",
+  "./lib/jspdf.umd.min.js"
 ];
 self.addEventListener("install",function(e){
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL).catch(function(){})}));
+  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL.map(function(u){return new Request(u,{cache:"reload"})})).catch(function(){})}));
 });
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(keys){

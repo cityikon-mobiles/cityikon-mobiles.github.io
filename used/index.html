@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FB8C00">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Used Phone Register</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -208,9 +209,9 @@ body{font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background
 
 <div class="toast" id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../lib/firebase-app-compat.js"></script>
+<script src="../lib/firebase-auth-compat.js"></script>
+<script src="../lib/firebase-firestore-compat.js"></script>
 <script>
 var EMBEDDED_CONFIG={apiKey:"AIzaSyDyIbZLoHjVbJJLa4YwfpwhkYru7-zdlCs",authDomain:"cityikon-60140.firebaseapp.com",projectId:"cityikon-60140",storageBucket:"cityikon-60140.firebasestorage.app",messagingSenderId:"1075540809127",appId:"1:1075540809127:web:5b791d8c5467e1dbae5282"};
 var auth,db,unsub,recs=[],photos={},tab="stock",cur=null,staged=[],editId=null;
@@ -252,6 +253,9 @@ function startApp(){
 
 /* ---- list ---- */
 function setTab(t){tab=t;$("tabStock").classList.toggle("on",t==="stock");$("tabSold").classList.toggle("on",t==="sold");render()}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/[&<>"'`]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+/* Safe id for use inside onclick text */
+function jsq(s){return String(s).replace(/[^\w-]/g,function(c){return"\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4)})}
 function firstThumb(id){var p=photos[id]||[];var c=p.filter(function(x){return x.slot==="cond"});var u=c.length?c:p;return u.length?u[0].data:null}
 function render(){
   var q=($("search").value||"").toLowerCase().trim();
@@ -272,13 +276,13 @@ function render(){
   }else{
     arr.forEach(function(r){
       var th=firstThumb(r.id);
-      var sub=(r.imei?("IMEI "+r.imei.slice(-6)):"")+(r.seller?(" · "+r.seller):"");
+      var sub=(r.imei?("IMEI "+esc(String(r.imei).slice(-6))):"")+(r.seller?(" · "+esc(r.seller)):"");
       var right=(r.status==="sold")
         ?'<span class="pill sold">SOLD</span><div class="pr profit">+'+money((+r.sellP||0)-(+r.buyP||0)).replace("₹","₹")+'</div>'
         :'<span class="pill stock">STOCK</span><div class="pr">'+money(r.buyP)+'</div>';
-      html+='<div class="card" onclick="openDetail(\''+r.id+'\')">'+
-        '<div class="thumb">'+(th?'<img src="'+th+'">':"📱")+'</div>'+
-        '<div class="mid"><div class="t">'+((r.brand||"")+" "+(r.model||"")).trim()+'</div><div class="s">'+sub+'</div></div>'+
+      html+='<div class="card" onclick="openDetail(\''+jsq(r.id)+'\')">'+
+        '<div class="thumb">'+(th?'<img src="'+esc(th)+'">':"📱")+'</div>'+
+        '<div class="mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div>'+
         '<div class="right">'+right+'</div></div>';
     });
   }
@@ -300,7 +304,7 @@ function addPhotoBtn(slot){return '<button type="button" class="addphoto" onclic
 function renderStaged(){
   var idH="",condH="";
   staged.forEach(function(p,i){
-    var cell='<div class="photo"><img src="'+p.data+'"><button class="x" onclick="rmStaged('+i+')">×</button></div>';
+    var cell='<div class="photo"><img src="'+esc(p.data)+'"><button class="x" onclick="rmStaged('+i+')">×</button></div>';
     if(p.slot==="id")idH+=cell;else condH+=cell;
   });
   $("idPhotos").innerHTML=idH+addPhotoBtn("id");
@@ -357,7 +361,7 @@ function openDetail(id){var r=recs.filter(function(x){return x.id===id})[0];if(!
   var ph=photos[id]||[];
   var idP=ph.filter(function(p){return p.slot==="id"}),condP=ph.filter(function(p){return p.slot!=="id"});
   var h="";
-  h+='<div class="dsec"><div class="lead">'+((r.brand||"")+" "+(r.model||"")).trim()+'</div>'+
+  h+='<div class="dsec"><div class="lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div>'+
      '<span class="pill '+(r.status==="sold"?"sold":"stock")+'">'+(r.status==="sold"?"SOLD":"IN STOCK")+'</span></div>';
   h+='<div class="dsec"><h3>Phone</h3>'+
      dl("IMEI",r.imei||"—")+dl("Condition",r.cond||"—")+
@@ -368,18 +372,18 @@ function openDetail(id){var r=recs.filter(function(x){return x.id===id})[0];if(!
        dl("Buyer",r.buyer||"—")+dl("Buyer phone",r.buyerPh||"—")+
        '<div class="dl"><span class="k">Profit</span><span class="v profit">'+money((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>';
   }
-  if(condP.length)h+='<div class="dsec"><h3>Condition photos</h3><div class="dgrid">'+condP.map(function(p){return '<img src="'+p.data+'" onclick="viewImg(\''+p.id+'\')">'}).join("")+'</div></div>';
-  if(idP.length)h+='<div class="dsec"><h3>Seller ID proof</h3><div class="dgrid">'+idP.map(function(p){return '<img src="'+p.data+'" onclick="viewImg(\''+p.id+'\')">'}).join("")+'</div></div>';
+  if(condP.length)h+='<div class="dsec"><h3>Condition photos</h3><div class="dgrid">'+condP.map(function(p){return '<img src="'+esc(p.data)+'" onclick="viewImg(\''+jsq(p.id)+'\')">'}).join("")+'</div></div>';
+  if(idP.length)h+='<div class="dsec"><h3>Seller ID proof</h3><div class="dgrid">'+idP.map(function(p){return '<img src="'+esc(p.data)+'" onclick="viewImg(\''+jsq(p.id)+'\')">'}).join("")+'</div></div>';
   h+='<div style="margin-top:4px">';
   if(r.status!=="sold")h+='<button class="btn sold" onclick="openSell()">💰 Mark as Sold</button>';
   h+='<button class="btn ghost" style="margin-top:10px" onclick="openEdit(cur)">✏️ Edit</button>'+
      '<button class="btn dangr" style="margin-top:10px" onclick="delRec()">🗑 Delete</button></div>';
   $("detailBody").innerHTML=h;go("detail");
 }
-function dl(k,v){return '<div class="dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
+function dl(k,v){return '<div class="dl"><span class="k">'+k+'</span><span class="v">'+esc(v)+'</span></div>'}
 function fmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
 function viewImg(pid){var p=(photos[cur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;
-  var w=window.open();if(w){w.document.write('<img src="'+p.data+'" style="width:100%">')}}
+  var w=window.open();if(w){var im=w.document.createElement("img");im.src=p.data;im.style.width="100%";w.document.body.appendChild(im)}}
 function delRec(){if(!confirm2())return;
   var batch=[col().doc(cur.id).delete()];
   (photos[cur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});
@@ -390,7 +394,7 @@ function confirm2(){var n=Date.now();if(n-_delArm<4000){return true}_delArm=n;to
 
 /* ---- sell ---- */
 function openSell(){var r=cur;
-  $("sellHead").innerHTML='<div style="font-weight:700">'+((r.brand||"")+" "+(r.model||"")).trim()+'</div><div class="muted">Buy price '+money(r.buyP)+(r.imei?(" · IMEI "+r.imei.slice(-6)):"")+'</div>';
+  $("sellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="muted">Buy price '+money(r.buyP)+(r.imei?(" · IMEI "+esc(String(r.imei).slice(-6))):"")+'</div>';
   $("fSell").value="";$("fSellDate").value=new Date().toISOString().slice(0,10);
   $("fBuyer").value="";$("fBuyerPh").value="";$("profitLine").textContent="";go("sell")}
 function sellProfit(){var s=+$("fSell").value||0;var p=s-(+cur.buyP||0);

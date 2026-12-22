@@ -127,12 +127,13 @@ function save(result){
   $("model").value="";
 }
 function badgeClass(r){if(r==="Clean")return"clean";if(r==="Blacklisted")return"bl";return"other"}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/[&<>"'`]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function renderLog(){
   var a=getLog(),c=$("log");
   if(!a.length){c.innerHTML='<div class="empty">No phones checked yet.</div>';return}
   c.innerHTML=a.map(function(e,i){
-    return '<div class="logitem"><div><div class="im">'+e.imei+'</div><div class="mt">'+(e.model?e.model+" · ":"")+e.date+'</div></div>'+
-      '<span class="badge '+badgeClass(e.result)+'">'+e.result+'</span>'+
+    return '<div class="logitem"><div><div class="im">'+esc(e.imei)+'</div><div class="mt">'+(e.model?esc(e.model)+" · ":"")+esc(e.date)+'</div></div>'+
+      '<span class="badge '+badgeClass(e.result)+'">'+esc(e.result)+'</span>'+
       '<button class="del" onclick="delLog('+i+')">✕</button></div>';
   }).join("");
 }

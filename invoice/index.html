@@ -230,7 +230,7 @@ function readPdf(f){
   msg("Reading PDF…");
   loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",function(){
     var lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    f.arrayBuffer().then(function(buf){return lib.getDocument({data:buf}).promise}).then(function(pdf){
+    f.arrayBuffer().then(function(buf){return lib.getDocument({data:buf,isEvalSupported:false}).promise}).then(function(pdf){
       var jobs=[];for(var i=1;i<=Math.min(pdf.numPages,4);i++)jobs.push(pdf.getPage(i).then(function(p){return p.getTextContent()}));
       return Promise.all(jobs);
     }).then(function(pages){
@@ -283,7 +283,7 @@ function imeiFix(s){
   return Object.keys(c);
 }
 function pickImei(v){$("imei").value=v;render();msg("IMEI set to "+v+". Check it matches the box once.","ok")}
-function loadOcr(cb){if(window.Tesseract)return cb();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=cb;s.onerror=function(){msg("Screenshot reading needs internet the first time.","warn")};document.head.appendChild(s)}
+function loadOcr(cb){if(window.Tesseract)return cb();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=cb;s.onerror=function(){msg("Screenshot reading needs internet the first time.","warn")};document.head.appendChild(s)}
 
 /* ---------- invoice ---------- */
 function data(){var d={};FIELDS.forEach(function(k){d[k]=$(k).value.trim()});return d}
