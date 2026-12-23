@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#E53935">
+<meta name="ver" content="v28">
+<meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -264,6 +265,9 @@
 .u-tabs button.on{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 .u-fab{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 18px rgba(13,148,136,.4)}
 .u-btn{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+#udetail .menuBtn,#urecover .menuBtn{margin-left:0;flex:none}
+#phome .fab{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 10px 22px rgba(91,33,182,.35)}
+.tabbar button.on[onclick*="uhome"]{color:#0d9488}
 </style>
 </head>
 <body>
@@ -1696,7 +1700,21 @@ function irender(){
 function iDelete(id){_gone[id]=1;col().doc(id).delete().then(function(){toast("Removed")}).catch(function(){toast("Couldn't remove")})}
 
 boot();
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+/* The app updates itself. A new version is looked for when the app is opened or comes back to the screen. It is loaded only on a list page,
+   with no window open and nothing being typed or tapped, so nobody loses what they are writing. */
+var _newVer=false,_touchAt=0;
+function verSame(){var m=document.querySelector('meta[name="ver"]').content;
+  return caches.match("./index.html").then(function(a){return a||caches.match("./")}).then(function(a){return a?a.text():""}).then(function(t){var x=/name="ver" content="([^"]+)"/.exec(t);return !x||x[1]===m})}
+function verQuiet(){var a=document.activeElement,p=$("uPickOv");return ["hub","home","phome","uhome"].indexOf(_ckCur)>=0&&!$("modalHost").innerHTML&&!(p&&p.style.display==="flex")&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&Date.now()-_touchAt>2500}
+function verGo(){if(!_newVer||!verQuiet())return;_newVer=false;try{if(Date.now()-(+sessionStorage.getItem("ver_at")||0)<60000)return;sessionStorage.setItem("ver_at",String(Date.now()));sessionStorage.setItem("ver_new","1")}catch(e){return}location.reload()}
+["pointerdown","keydown","scroll"].forEach(function(e){document.addEventListener(e,function(){_touchAt=Date.now()},{capture:true,passive:true})});
+if("serviceWorker" in navigator&&window.caches){
+  /* The old copy is still being removed at this moment, so look a little later. */
+  navigator.serviceWorker.addEventListener("controllerchange",function(){[2500,8000].forEach(function(t){setTimeout(function(){verSame().then(function(y){_newVer=!y}).catch(function(){})},t)})});
+  setInterval(verGo,1500);
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(g){var at=Date.now();document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-at>30000){at=Date.now();g.update().catch(function(){})}})}).catch(function(){})});
+  try{if(sessionStorage.getItem("ver_new")){sessionStorage.removeItem("ver_new");setTimeout(function(){toast("The app was updated")},2500)}}catch(e){}
+}
 </script>
 </body>
 </html>
