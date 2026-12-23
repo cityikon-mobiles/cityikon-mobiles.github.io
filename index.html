@@ -561,12 +561,13 @@
     <button type="button" id="uSxBtn" onclick="uSxToggle()" style="width:100%;margin:0 0 13px;background:#fff;border:2px dashed #14b8a6;color:#0d9488;font-weight:800;font-size:14px;border-radius:11px;padding:12px;cursor:pointer">➕ Buyer gave an exchange phone</button>
     <div id="uSxBox" style="display:none;background:#e6fbf6;border:2px solid #14b8a6;border-radius:14px;padding:0 12px 10px;margin-bottom:14px;overflow:hidden">
       <div style="background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:0 -12px 13px;padding:6px 6px 6px 14px;display:flex;align-items:center;justify-content:space-between"><span>↩️ Exchange taken from buyer</span><button type="button" onclick="uSxClose()" aria-label="Remove exchange" style="border:0;background:rgba(255,255,255,.2);color:#fff;width:38px;height:38px;border-radius:10px;font-size:20px;line-height:1">×</button></div>
-      <button type="button" class="u-pickb" onclick="uPick('sell')">📋 Choose from my stock</button><div class="u-link" id="uLink_sell"></div>
+      <div id="uSxNote" style="font-size:13.5px;color:#0f766e;margin:0 2px 10px">This phone is added to your stock when you confirm the sale.</div><div class="u-link" id="uLink_sell"></div>
       <div class="u-row2"><div class="field"><label>Exchange phone</label><select id="uSxType" class="u-sel"><option>Used</option><option>New</option></select></div><div class="field"><label>Its value ₹</label><input id="uSxValue" inputmode="numeric" placeholder="0"></div></div>
       <div class="field"><label>Exchange model</label><input id="uSxModel" placeholder="e.g. Redmi Note 10, 4/64"></div>
       <div class="field"><label>Exchange phone IMEI</label><input id="uSxImei" inputmode="numeric" placeholder="15-digit IMEI"><span id="uSxImeiMsg"></span></div>
       <div class="field"><label>Condition photos</label><div class="u-photos" id="uSxPh_sxcond"></div></div>
       <div class="field"><label>Bill photo</label><div class="u-photos" id="uSxPh_sxbill"></div></div>
+      <button type="button" id="uSxPickB" onclick="uPick('sell')" style="display:block;width:100%;min-height:44px;border:0;background:none;color:#0f766e;font-size:13.5px;font-weight:600;text-decoration:underline">Already added this phone to stock? Choose it</button>
     </div>
     <input type="file" id="uSxFileGal" accept="image/*" style="display:none" onchange="uSxOnFile(event)">
     <input type="file" id="uSxFileCam" accept="image/*" capture="environment" style="display:none" onchange="uSxOnFile(event)">
@@ -785,8 +786,11 @@ function uSellRestore(){
   uSellCalc();
 }
 function uSxClose(){uSxReset();uSellCalc();uSellDraft()}
+/* A phone taken from the buyer is normally new to the shop. Choosing it from stock is only for one that was entered before the sale. */
+function uSxNote(v){var k=!!uLinked.sell,d=!k&&v.length===15&&uall.some(function(r){return r.id!==(ucur&&ucur.id)&&r.imei===v&&r.status!=="sold"&&r.status!=="returned"});
+  $("uSxNote").style.display=k?"none":"block";$("uSxPickB").style.display=k||d?"none":"block";$("uSxNote").textContent=d?"This IMEI is already in your stock, so it won't be added again.":"This phone is added to your stock when you confirm the sale."}
 function uSellCalc(){
-  uSellProfit();var v=$("uSxImei").value.replace(/\D/g,"").slice(0,15);$("uSxImei").value=v;
+  uSellProfit();var v=$("uSxImei").value.replace(/\D/g,"").slice(0,15);$("uSxImei").value=v;uSxNote(v);
   $("uSxImeiMsg").innerHTML=!v?"":v.length<15?'<span class="u-mut">'+v.length+'/15</span>':iLuhn(v)?'<span class="u-ok">✓ Valid IMEI</span>':'<span class="u-bad">✗ Check the IMEI digits</span>';
   var sp=+$("uSell").value||0,x=+$("uSxValue").value||0,c=$("uCashLine"),show=sp>0&&(!!uSwap||(uSxOn()&&x>0)),left=sp-(uSxOn()?x:0)-(uSwap?uSwap.credit:0);
   c.style.display=show?"block":"none";
