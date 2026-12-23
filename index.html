@@ -1120,8 +1120,9 @@ function boot(){
 }
 
 /* ---------- auth ---------- */
-function doLogin(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||!p){toast("Enter email and password");return}auth.signInWithEmailAndPassword(e,p).catch(function(x){toast("Login failed: "+x.message)})}
-function doCreate(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||p.length<6){toast("Enter email and a 6+ char password");return}auth.createUserWithEmailAndPassword(e,p).catch(function(x){toast("Couldn't create: "+x.message)})}
+function pwGone(){$("liPass").value=""}
+function doLogin(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||!p){toast("Enter email and password");return}auth.signInWithEmailAndPassword(e,p).then(pwGone).catch(function(x){toast("Login failed: "+x.message)})}
+function doCreate(){var e=$("liEmail").value.trim(),p=$("liPass").value;if(!e||p.length<6){toast("Enter email and a 6+ char password");return}auth.createUserWithEmailAndPassword(e,p).then(pwGone).catch(function(x){toast("Couldn't create: "+x.message)})}
 function doForgot(){var e=$("liEmail").value.trim();if(!e){toast("Type your email first");return}auth.sendPasswordResetEmail(e).then(function(){toast("Reset link sent to "+e)}).catch(function(x){toast(x.message)})}
 function logout(){if(unsub){unsub();unsub=null}if(punsub){punsub();punsub=null}try{localStorage.removeItem("ck_in")}catch(e){}auth.signOut()}
 
