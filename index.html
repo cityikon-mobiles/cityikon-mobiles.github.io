@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v28">
+<meta name="ver" content="v29">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -268,6 +268,36 @@
 #udetail .menuBtn,#urecover .menuBtn{margin-left:0;flex:none}
 #phome .fab{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 10px 22px rgba(91,33,182,.35)}
 .tabbar button.on[onclick*="uhome"]{color:#0d9488}
+/* slim top and bottom */
+.hdr{padding:calc(8px + env(safe-area-inset-top)) 14px 9px;border-radius:0 0 18px 18px;box-shadow:0 3px 10px rgba(20,30,50,.12)}
+.hdr h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .brand{gap:9px;min-height:38px}
+.hdr .logo{width:32px;height:32px;border-radius:9px;font-size:17px;flex:none}.hdr .logo img{border-radius:9px}
+.hdr .brand>div:not(.logo){min-width:0}
+.hdr .sub{font-size:11px;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menuBtn{height:36px;flex:none}
+.stats,.u-sum{gap:7px;margin-top:7px}
+.stat,.u-sc{border-radius:11px;padding:5px 8px 6px}
+.stat .n,.u-sc .n{font-size:16px;line-height:1.2}
+.stat .l,.u-sc .l{margin-top:0;font-size:10px;line-height:1.25}
+.u-tabs{margin:8px 12px 0;padding:3px}
+.u-tabs button{padding:8px 1px}
+#uhome .u-wrap{padding:8px 12px 74px}
+.u-search{padding:9px 13px;margin-bottom:8px}
+.u-card{padding:8px 11px;margin-bottom:7px;border-radius:13px;gap:11px}
+.u-thumb,.thumb{width:46px;height:46px;border-radius:10px}
+#home .body,#phome .body{padding-top:8px}
+.search{padding:10px 14px}
+.chips{margin:8px 0 0;padding-bottom:3px}
+.card{padding:9px 12px;margin-top:7px;border-radius:14px}
+.dhead{padding:calc(8px + env(safe-area-inset-top)) 16px 12px;border-radius:0 0 18px 18px}
+.dhead h1{font-size:20px;margin-top:4px}
+.dhead .sp{margin-top:6px;padding:4px 12px}
+.tabbar button{padding:5px 0 5px;gap:1px;font-size:10.5px}
+.tabbar button .ic{font-size:18px}
+.fab{bottom:calc(58px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:17px}
+.u-fab{bottom:calc(58px + env(safe-area-inset-bottom));right:14px;width:54px;height:54px}
+.repmenu{bottom:calc(50px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
