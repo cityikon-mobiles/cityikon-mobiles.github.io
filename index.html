@@ -742,10 +742,8 @@ function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x
 function uViewImg(pid){var p=(uphotos[ucur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;var o=document.createElement("div");o.id="uView";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px";o.onclick=function(){o.remove()};var im=document.createElement("img");im.src=p.data;im.style.cssText="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px";o.appendChild(im);document.body.appendChild(o)}
 var _uDelArm={};
 function uDelRec(){var n=Date.now(),r=ucur;if(!r)return;if(_uDelArm.id!==r.id||n-_uDelArm.t>=4000){_uDelArm={id:r.id,t:n};toast("Tap Delete again to delete "+uName(r));return}if(n-_uDelArm.t<450)return;
-  if(!photosReady(r.id)){toast("Photos are still loading. Try again in a moment");return}
-  if(!photosSure(r.id)){toast("Connect to the internet to delete this phone, so its photos are deleted too");return}
-  var bt=db.batch();_gone[r.id]=1;bt.delete(col().doc(r.id));(uphotos[r.id]||[]).forEach(function(p){bt.delete(p._old?col().doc(p.id):pics().doc(p.id))});_uDelArm={};
-  bt.commit().then(function(){toast("Deleted");if(uShown===r.id&&_ckCur==="udetail")go("uhome")}).catch(function(x){if(!x||x.message!=="Plan ended")toast("Not deleted. "+errText(x))})}
+  _gone[r.id]=1;_uDelArm={};
+  binDel(r).then(function(){toast(BINMSG);if(uShown===r.id&&_ckCur==="udetail")go("uhome")}).catch(function(x){toast("Not deleted. "+errText(x))})}
 function uSellOpen(){uSwap=null;var r=ucur;uSellId=r.id;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+esc(String(r.imei).slice(-6))):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uWarranty").value="3 days replacement guarantee";$("uProfitLine").textContent="";uSxReset();uSellRestore();go("usell")}
 function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uProfitLine").textContent=s?("Profit: "+uMoney(p)):"";$("uProfitLine").style.color=p<0?"#e53935":"#10b981"}
 /* Mark as Sold: keep an unfinished sale on this phone until it is confirmed */
@@ -1138,7 +1136,7 @@ function startApp(){
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
     var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
-    all=docs.filter(function(o){return !o._kind});
+    docs=binSplit(docs);all=docs.filter(function(o){return !o._kind});
     pall=docs.filter(function(o){return o._kind==="part"});
     ilog=docs.filter(function(o){return o._kind==="imei"});
     uall=docs.filter(function(o){return o._kind==="used"});
@@ -1277,7 +1275,7 @@ function onPhoto(ev){var f=ev.target.files&&ev.target.files[0];ev.target.value="
 var TOKEN_START=2018;
 function nextToken(){
   var n=TOKEN_START-1,used={};
-  all.forEach(function(j){var q=parseInt(j.seq,10);if(q>n)n=q;used[String(j.token)]=1});
+  all.concat(binJobs()).forEach(function(j){var q=parseInt(j.seq,10);if(q>n)n=q;used[String(j.token)]=1});
   var mine=0;try{mine=parseInt(localStorage.getItem("cityikon_tok"),10)||0}catch(e){}
   if(mine>n)n=mine;
   n++;
@@ -1424,18 +1422,65 @@ document.addEventListener("visibilitychange",function(){
 });
 function callCustomer(){var d=String(current.customerPhone||"").replace(/[^\d+]/g,"");if(!d){toast("No phone number");return}window.location.href="tel:"+d}
 function deleteCurrent(){
-  modal('<h3>Delete job #'+esc(current.token)+'?</h3><p>This permanently removes the record and its photos. This can\'t be undone.</p>'+
-    '<button class="btn del" style="color:#fff;background:#dc2626" onclick="confirmDelete()">Delete permanently</button>'+
+  modal('<h3>Delete job #'+esc(current.token)+'?</h3><p>It moves to Recently deleted. You can bring it back for 30 days.</p>'+
+    '<button class="btn del" style="color:#fff;background:#dc2626" onclick="confirmDelete()">Delete</button>'+
     '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
 function confirmDelete(){var j=current,ref=col().doc(j.id);closeModal();_gone[j.id]=1;
   if(navigator.onLine===false||!ref.get){delJob(j);return}
   Promise.race([ref.get({source:"server"}).catch(function(){return null}),new Promise(function(ok){setTimeout(ok,2500)})]).then(function(d){var x=d&&d.data?d.data():null;delJob(x?Object.assign({},j,{status:x.status,usedParts:Array.isArray(x.usedParts)?x.usedParts.filter(function(p){return p&&p.id}):[],photos:Array.isArray(x.photos)?x.photos:j.photos}):j)})}
-function delJob(j){var ref=col().doc(j.id),bt=db.batch(),live=typeof optLive!=="function"||optLive("rep");
+function delJob(j){var ref=col().doc(j.id),bt=db.batch();
   /* The first line makes the whole step fail if the other phone already deleted it, so parts never go back twice. */
-  if(live){bt.update(ref,{updatedAt:Date.now()});if(j.status!=="DELIVERED"&&j.usedParts&&j.usedParts.length)stockInto(bt,j.usedParts,[])}
-  bt.delete(ref);
-  bt.commit().then(function(){(j.photos||[]).forEach(function(p){delPhoto(p)});toast("Deleted");if(current&&current.id===j.id&&_ckCur==="detail")go("home")}).catch(function(x){if(!x||x.message!=="Plan ended")toast("Not deleted. "+errText(x))})}
+  bt.update(ref,{updatedAt:Date.now()});if(j.status!=="DELIVERED"&&j.usedParts&&j.usedParts.length)stockInto(bt,j.usedParts,[]);
+  binPut(bt,j);bt.delete(ref);
+  bt.commit().then(function(){toast(BINMSG);if(current&&current.id===j.id&&_ckCur==="detail")go("home")}).catch(function(x){if(!x||x.message!=="Plan ended")toast("Not deleted. "+errText(x))})}
+
+/* Recently deleted. A deleted repair, part or used phone is kept for 30 days as a copy whose id is "del_" + its own id; its updatedAt is the time of deletion.
+   Its own id comes back on restore, so parts, repairs and photos that point to it still match. The server rules need nothing special. The page /used/ skips these copies too. */
+var _skew=0;function nowT(){return Date.now()+_skew}
+/* True date from the website, so a wrong date on this phone never removes a record early. */
+function setClock(){var t=Date.now();return fetch("manifest.webmanifest?t="+t,{method:"HEAD",cache:"no-store"}).then(function(q){var d=Date.parse(q.headers.get("date")||""),mid=(t+Date.now())/2;if(!isNaN(d)){_skew=Math.abs(d-mid)>9e5?d-mid:0;_clockOk=true;setTimeout(binPurge,3000)}}).catch(function(){})}
+setClock();
+var bin=[],BIN="del_",BINDAYS=30,BINMSG="Deleted. Restore it from Menu within 30 days",_binDone=false;var _clockOk=false,_binSeen=false;
+function binSplit(docs){bin=docs.filter(function(o){return o.id.indexOf(BIN)===0&&o._kind!=="uphoto"});_binSeen=true;setTimeout(binPurge,4000);return docs.filter(function(o){return o.id.indexOf(BIN)!==0})}
+function binRow(id){return bin.filter(function(o){return o.id===id})[0]}
+function binJobs(){return bin.filter(function(o){return !o._kind})}
+function binCopy(o){var c={};Object.keys(o).forEach(function(k){if(k!=="id"&&k!=="_old"&&o[k]!==undefined)c[k]=o[k]});c.updatedAt=nowT();if(c.createdAt===undefined||c.createdAt===null)c.createdAt=nowT();return c}
+/* Adds the kept copy to the same step that deletes the record, so it is never both or neither. */
+function binPut(bt,o){_gone[BIN+o.id]=1;bt.set(col().doc(BIN+o.id),binCopy(o))}
+/* The first line makes the whole step fail if another phone already deleted it. */
+function binDel(o){var ref=col().doc(o.id),bt=db.batch();bt.update(ref,{updatedAt:nowT()});binPut(bt,o);bt.delete(ref);return bt.commit()}
+function binName(o){return o._kind==="used"?uName(o):o._kind==="part"?(o.name||"Part")+(o.model?", "+o.model:""):"Repair #"+(o.token||"")+(o.customerName?", "+o.customerName:"")}
+function binLeft(o){return Math.max(0,Math.ceil(((+o.updatedAt||0)+BINDAYS*864e5-nowT())/864e5))}
+function binOpen(){
+  modal('<h3>Recently deleted</h3><p>Records stay here for 30 days, then they are removed for good.</p><div id="binL" style="max-height:52vh;overflow:auto;margin:0 0 4px"></div><button class="btn ghost" onclick="closeModal()">Close</button>');
+  var L=$("binL"),l=bin.slice().sort(function(a,b){return (+b.updatedAt||0)-(+a.updatedAt||0)});
+  if(!l.length){var e=document.createElement("p");e.textContent="Nothing here.";L.append(e);return}
+  l.slice(0,200).forEach(function(o){var d=document.createElement("div"),n=document.createElement("b"),m=document.createElement("div"),w=document.createElement("div"),a=document.createElement("button"),b=document.createElement("button"),left=binLeft(o),t=0,bs="border-radius:11px;min-height:44px;padding:0 16px;font-weight:700;font-size:14px;";
+    d.style.cssText="padding:12px 0;border-bottom:1px solid #e2e8f0;text-align:left";n.style.cssText="overflow-wrap:anywhere";m.style.cssText="font-size:13.5px;color:#64748b;margin:2px 0 8px";w.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+    n.textContent=binName(o);m.textContent=(o._kind==="used"?"Used phone":o._kind==="part"?"Part":"Repair")+", deleted "+new Date(+o.updatedAt||0).toLocaleDateString("en-IN",{day:"numeric",month:"short"})+". "+(left>1?left+" days left":"Last day");
+    a.textContent="Restore";a.style.cssText=bs+"border:0;background:#0f766e;color:#fff";b.textContent="Delete now";b.style.cssText=bs+"border:1px solid #fecaca;background:#fff;color:#b91c1c";
+    a.onclick=function(){binBack(o.id,a)};
+    b.onclick=function(){var x=Date.now();if(x-t>5000){t=x;b.textContent="Tap again: gone for good";setTimeout(function(){if(Date.now()-t>=5000)b.textContent="Delete now"},5100);return}if(x-t<450)return;b.disabled=true;binWipe(o).then(function(){toast("Deleted for good");binOpen()}).catch(function(e){b.disabled=false;binErr(e)})};
+    w.append(a,b);d.append(n,m,w);L.append(d)})}
+function binErr(x){toast("Not changed. "+errText(x))}
+function binBack(id,btn){var o=binRow(id);if(!o){binOpen();return}var own=id.slice(BIN.length),ref=col().doc(id),lists=[all,pall,uall];
+  if(lists.some(function(l){return l.some(function(x){return x.id===own})})){toast("This record is already in your list");return}
+  if(o._kind==="used"&&o.imei&&o.status!=="sold"&&o.status!=="returned"&&uall.some(function(x){return x.imei===o.imei&&x.status!=="sold"&&x.status!=="returned"})){toast("A phone with this IMEI is already in your stock");return}
+  if(btn)btn.disabled=true;var bt=db.batch();bt.update(ref,{updatedAt:nowT()});bt.set(col().doc(own),binCopy(o));
+  /* Deleting a repair put its parts back in stock. Bringing it back takes them out again. */
+  if(!o._kind&&o.status!=="DELIVERED"&&o.usedParts&&o.usedParts.length)stockInto(bt,[],o.usedParts);
+  bt.delete(ref);_gone[id]=1;delete _gone[own];
+  bt.commit().then(function(){toast("Restored: "+binName(o));binOpen()}).catch(function(x){if(btn)btn.disabled=false;binErr(x)})}
+/* Gone for good: the copy, and the photos of a used phone. */
+function binWipe(o){var own=o.id.slice(BIN.length),back=uall.concat(all).some(function(x){return x.id===own});
+  if(back||o._kind==="part")return col().doc(o.id).delete();
+  if(o._kind!=="used")return col().doc(o.id).delete().then(function(){(o.photos||[]).forEach(function(p){delPhoto(p)})});
+  if(navigator.onLine===false)return Promise.reject(new Error("Connect to the internet, so its photos are deleted too."));
+  return col().where("pid","==",own).get().then(function(q){var bt=db.batch();q.docs.forEach(function(d){if(d.data()._kind==="uphoto")bt.delete(col().doc(d.id))});bt.delete(col().doc(o.id));return bt.commit()})}
+/* Once each time the app is opened, and only when the website has told us the true date: a wrong date on the phone must not remove anything early. */
+function binPurge(){if(_binDone||!_clockOk||!_binSeen||navigator.onLine===false||!auth||!auth.currentUser)return;_binDone=true;
+  bin.filter(function(o){return +o.updatedAt>0&&nowT()-o.updatedAt>BINDAYS*864e5}).slice(0,20).reduce(function(p,o){return p.then(function(){_gone[o.id]=1;return binWipe(o)}).catch(function(){})},Promise.resolve())}
 
 /* ---------- menu ---------- */
 function openMenu(){
@@ -1443,6 +1488,7 @@ function openMenu(){
     '<button class="btn ghost" onclick="closeModal()">Close</button>'+
     '<button class="btn ghost" onclick="reconfig()">Firebase settings</button>'+
     '<button class="btn ghost" onclick="closeModal();openBackup()">💾 Backup &amp; Restore</button>'+
+    '<button class="btn ghost" onclick="binOpen()">Recently deleted</button>'+
     '<button class="btn del" style="color:#fff;background:#dc2626" onclick="closeModal();logout()">Log out</button>');
 }
 function openBackup(){modal('<h3>Backup &amp; Restore</h3>'+
@@ -1602,11 +1648,11 @@ function padjust(delta){
 }
 function pdeleteCurrent(){
   if(!peditId)return;
-  modal('<h3>Delete this part?</h3><p>This removes it from your stock list. This can\'t be undone.</p>'+
+  modal('<h3>Delete this part?</h3><p>It moves to Recently deleted. You can bring it back for 30 days.</p>'+
     '<button class="btn" style="color:#fff;background:#dc2626" onclick="pconfirmDelete()">Delete</button>'+
     '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
-function pconfirmDelete(){var id=peditId;_gone[id]=1;closeModal();pcol().doc(id).delete().then(function(){toast("Deleted");switchTab("parts")}).catch(function(){toast("Couldn't delete")});}
+function pconfirmDelete(){var id=peditId,o=byId(pall,id);if(!o)return;_gone[id]=1;closeModal();binDel(o).then(function(){toast(BINMSG);switchTab("parts")}).catch(function(){toast("Couldn't delete")});}
 
 /* ================= IMEI CHECK ================= */
 function iDig(){return ($("iImei").value||"").replace(/\D/g,"")}

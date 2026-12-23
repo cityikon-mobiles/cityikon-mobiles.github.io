@@ -240,7 +240,7 @@ function startApp(){
   go("home");
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
-    var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+    var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o}).filter(function(o){return o.id.indexOf("del_")!==0}); /* copies in Recently deleted of the main app */
     recs=docs.filter(function(o){return o._kind==="used"});
     photos={};
     docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){
@@ -385,9 +385,10 @@ function fmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateSt
 function viewImg(pid){var p=(photos[cur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;
   var w=window.open();if(w){var im=w.document.createElement("img");im.src=p.data;im.style.width="100%";w.document.body.appendChild(im)}}
 function delRec(){if(!confirm2())return;
-  var batch=[col().doc(cur.id).delete()];
-  (photos[cur.id]||[]).forEach(function(p){batch.push(col().doc(p.id).delete())});
-  Promise.all(batch).then(function(){toast("Deleted");go("home")}).catch(function(x){toast("Delete failed: "+x.message)});
+  /* Kept for 30 days in the main app: Menu, Recently deleted. The photos stay until then. */
+  var o={},bt=db.batch();Object.keys(cur).forEach(function(k){if(k!=="id"&&cur[k]!==undefined)o[k]=cur[k]});o.updatedAt=Date.now();
+  bt.update(col().doc(cur.id),{updatedAt:o.updatedAt});bt.set(col().doc("del_"+cur.id),o);bt.delete(col().doc(cur.id));
+  bt.commit().then(function(){toast("Deleted. Restore it from the main app within 30 days");go("home")}).catch(function(x){toast("Delete failed: "+x.message)});
 }
 var _delArm=0;
 function confirm2(){var n=Date.now();if(n-_delArm<4000){return true}_delArm=n;toast("Tap Delete again to confirm");return false}
