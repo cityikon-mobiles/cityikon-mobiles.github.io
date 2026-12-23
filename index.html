@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v30">
+<meta name="ver" content="v31">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -298,6 +298,9 @@
 .fab{bottom:calc(58px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:17px}
 .u-fab{bottom:calc(58px + env(safe-area-inset-bottom));right:14px;width:54px;height:54px}
 .repmenu{bottom:calc(50px + env(safe-area-inset-bottom))}
+.alsoIn{font-size:13px;font-weight:700;color:#64748b;padding:14px 4px 8px}
+.dBar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff7e6;border:1px solid #f3d9a4;border-radius:12px;padding:6px 6px 6px 14px;margin:10px 0 4px;font-size:14px;font-weight:600;color:#7a4b00}
+.dBar button{min-height:44px;border:0;background:none;color:#7a4b00;font-size:14px;font-weight:700;text-decoration:underline;padding:0 10px}
 </style>
 </head>
 <body>
@@ -382,6 +385,7 @@
     <div class="field"><label>Problem / fault</label><textarea id="fFault" placeholder="What needs fixing"></textarea></div>
     <div class="field"><label>Estimate (₹)</label><input id="fEst" inputmode="numeric" placeholder="0" oninput="calcBal()"></div>
     <div class="field"><label>Advance paid (₹)</label><input id="fAdv" inputmode="numeric" placeholder="0" oninput="calcBal()"></div>
+    <div class="field" id="fFinBox" style="display:none"><label>Final charge (₹), if it was typed wrong</label><input id="fFin" inputmode="numeric" placeholder="0"></div>
     <div class="field"><label>Balance</label><input id="fBal" readonly style="background:#f1f5f9;font-weight:700" value="₹0"></div>
         <div class="field"><label>Parts replaced &amp; warranty (optional)</label>
           <div id="partsList"></div>
@@ -571,7 +575,7 @@
     </div>
     <div class="u-fcard"><div class="u-sec">📷 Photos</div><div class="u-pgrid">
     <div class="field"><label>Phone condition</label><div class="u-photos" id="uPh_cond"></div></div>
-    <div class="field"><label>Customer</label><div class="u-photos" id="uPh_cust"></div></div>
+    <div class="field"><label>Seller</label><div class="u-photos" id="uPh_cust"></div></div>
     <div class="field"><label>Seller ID (Aadhaar)</label><div class="u-photos" id="uPh_id"></div></div>
     <div class="field"><label>Alternate ID (parent)</label><div class="u-photos" id="uPh_altid"></div></div></div>
     </div>
@@ -589,7 +593,7 @@
   <div class="u-wrap">
     <div class="u-dsec" id="uSellHead" style="box-shadow:none;background:#f8fafc"></div>
     <div class="u-row2"><div class="field"><label>Sell price ₹</label><input id="uSell" inputmode="numeric" placeholder="10000" oninput="uSellProfit()"></div><div class="field"><label>Sell date</label><input id="uSellDate" type="date"></div></div>
-    <div id="uProfitLine" class="u-lead profit" style="margin:4px 0 14px"></div>
+    <button type="button" id="uProfitLine" onclick="uPeek()" style="display:block;width:100%;min-height:44px;border:0;background:none;text-align:left;font-size:14px;font-weight:700;padding:0 2px;margin:2px 0 6px"></button>
     <div class="u-row2"><div class="field"><label>Buyer name</label><input id="uBuyer" placeholder="Buyer name"></div><div class="field"><label>Buyer phone</label><input id="uBuyerPh" inputmode="tel" placeholder="98xxxxxxx"></div></div>
     <div class="field"><label>Guarantee / warranty (shown to customer)</label><input id="uWarranty" placeholder="3 days replacement guarantee"></div>
     <div class="field"><label for="uSellPay">How did the buyer pay?</label><select id="uSellPay" class="u-sel" onchange="uPayPick()"><option>Cash</option><option>UPI / Bank</option><option>EMI</option><option>Exchange</option><option>Exchange + cash</option><option>Exchange + UPI</option><option>Exchange + EMI</option></select></div>
@@ -653,8 +657,35 @@ var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
 var FORMHOME={edit:"home",pedit:"phome",uform:"uhome",usell:"uhome"},_fd={},_seq=0,uShown="",uSellId="";
 function formOpen(s){if(!FORMHOME[s])return;_seq++;_fd[s]=0;if(s==="uform"){var b=$("uSaveBtn"),c=$("uSaveMoreBtn");b.disabled=false;b.textContent="Save";if(c)c.disabled=false}}
 function formDone(s,q){if(q!==_seq)return false;_fd[s]=1;return _ckCur===s}
-function _ckShow(s){if(_fd[s])s=FORMHOME[s];if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
+function _ckShow(s){if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
 document.querySelectorAll("input:not([type]),input[type=text],input[type=tel],textarea").forEach(function(e){if(e.maxLength<0&&e.id!=="cfgText")e.maxLength=e.tagName==="TEXTAREA"?3000:300});
+/* Search: "#1006", "98765 43210" and names, wherever they are written. */
+function qText(id){return ($(id).value||"").trim().toLowerCase().replace(/#\s*/g,"")}
+function qHit(q,texts,nums){if(texts.map(function(t){return t===undefined||t===null?"":String(t)}).join(" ").toLowerCase().indexOf(q)>=0)return true;
+  var d=q.replace(/^\s*\+91/,"").replace(/[\s+-]/g,"");if(!/^\d{4,}$/.test(d))return false;if(d.length>10)d=d.slice(-10);
+  return nums.some(function(t){return String(t||"").replace(/\D/g,"").indexOf(d)>=0})}
+var OTHERS='<div class="alsoIn">Also found in the other lists</div>';
+/* A phone number that cannot be right: says how many digits it has. */
+function telBad(v){var d=String(v||"").replace(/\D/g,"").replace(/^0+/,"");if(d.length===12&&d.slice(0,2)==="91")d=d.slice(2);return !d||d.length===10||/^\s*(\+|00)(?!91)/.test(String(v))?0:d.length}
+/* A new form that was left half-written comes back with the next +. It is kept on this phone only, until it is saved or thrown away. */
+var DRAFT_F={uform:["uBrand","uModel","uImei","uCond","uBuy","uBuyDate","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr","uPayType","uExchType","uExchModel","uExchValue","uExchImei"],edit:["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fAdv","fNotes"]},_typed={},_sid=Math.random().toString(36).slice(2)+".",_uSaveWarn="",_jobWarn="";
+function draftKey(s){try{return "ck_draft_"+s+"_"+auth.currentUser.uid}catch(e){return ""}}
+function draftGet(s){try{return JSON.parse(localStorage.getItem(draftKey(s))||"null")}catch(e){return null}}
+function draftDrop(s){try{localStorage.removeItem(draftKey(s))}catch(e){}}
+function draftGone(s,q){var d=draftGet(s);if(d&&d.q===_sid+q)draftDrop(s);if(q===_seq)_typed[s]=0}
+function draftKeep(s){if(!DRAFT_F[s]||_fd[s]||(s==="uform"?ueditId:editId)||!draftKey(s))return;if(s==="edit")readParts();
+  var ph=s==="uform"?ustaged:editPhotos;if(!_typed[s]&&!ph.length&&!(s==="edit"&&(editUsedParts.length||editParts.length))){draftGone(s,_seq);return}
+  var d={q:_sid+_seq,f:{},ph:ph};DRAFT_F[s].forEach(function(k){d.f[k]=$(k).value});if(s==="edit"){d.parts=editParts;d.used=editUsedParts}else d.link=uLinked.buy;
+  try{localStorage.setItem(draftKey(s),JSON.stringify(d))}catch(e){if(s==="uform"){d.ph=[];d.lost=ph.length}try{localStorage.setItem(draftKey(s),JSON.stringify(d))}catch(x){}}}
+function draftBar(s,d){var o=$("dBar_"+s);if(o)o.remove();if(!d)return;o=document.createElement("div");o.id="dBar_"+s;o.className="dBar";var t=document.createElement("span"),b=document.createElement("button");
+  t.textContent="Not saved last time"+(d.lost?". Take the photos again":"");b.type="button";b.textContent="Start empty";b.onclick=function(){draftDrop(s);if(s==="usell")try{localStorage.removeItem("ck_sell_"+ucur.id)}catch(e){}_ckPop=true;try{s==="usell"?uSellOpen():s==="uform"?uOpenAdd():openAdd()}finally{_ckPop=false}};o.append(t,b);
+  var h=$(s).querySelector(s==="edit"?".body":".u-wrap");h.insertBefore(o,h.firstChild)}
+function draftBack(s){var d=draftGet(s);_typed[s]=0;draftBar(s,d&&d.f?d:null);if(!d||!d.f)return;DRAFT_F[s].forEach(function(k){if(d.f[k]!==undefined)$(k).value=d.f[k]});_typed[s]=1;
+  if(s==="uform"){ustaged=Array.isArray(d.ph)?d.ph:[];uLinked.buy=d.link||null;uTogglePay();uLinkShow("buy");uImeiLive();uRenderStaged()}
+  else{editPhotos=Array.isArray(d.ph)?d.ph:[];editParts=Array.isArray(d.parts)?d.parts:[];editUsedParts=(Array.isArray(d.used)?d.used:[]).filter(function(u){return u&&byId(pall,u.id)});calcBal();renderParts();renderUsedParts();drawPhotoRow()}
+  draftKeep(s)}
+document.addEventListener("input",function(e){var f=e.target.closest&&e.target.closest("#uform,#edit");if(f){_typed[f.id]=1;_uSaveWarn=_jobWarn=""}},true);
+document.addEventListener("visibilitychange",function(){if(document.hidden)draftKeep(_ckCur)});window.addEventListener("pagehide",function(){draftKeep(_ckCur)});
 var _goAt=0;
 document.addEventListener("click",function(e){if(e.isTrusted&&Date.now()-_goAt<350){e.stopPropagation();e.preventDefault()}},true);
 function go(s){if(_ckCur!==s)_goAt=Date.now();formOpen(s);_tw={};_ckShow(s);
@@ -667,6 +698,7 @@ function _ckBack(ev){
   var vw=$("uView");if(vw){vw.remove();try{history.pushState({ck:_ckCur},"")}catch(e){}return}
   var pk=$("uPickOv"),mh=$("modalHost");if((mh&&mh.innerHTML)||(pk&&pk.style.display==="flex")){closeModal();uPickHide();try{history.pushState({ck:_ckCur},"")}catch(e){}return}
   var st=ev&&ev.state;
+  if(st&&FORMHOME[st.ck]&&_ckCur===FORMHOME[st.ck]){history.back();return}
   if(st&&st.ck&&!st.base){_ckPop=true;_ckShow(st.ck);_ckPop=false;return;}
   var n=Date.now();
   if(n-_ckArm<2500){try{localStorage.setItem("ck_exited","1")}catch(e){}try{window.removeEventListener("popstate",_ckBack)}catch(e){}_ckBound=false;history.back();return;}
@@ -684,7 +716,7 @@ document.addEventListener("pointerdown",function(e){try{if(navigator.vibrate&&e.
 function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home"||s==="phome");$("tabUsed").classList.toggle("on",s==="uhome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
 /* ===== Used Phones logic ===== */
-function uMoney(n){n=Math.round(n||0);return "₹"+n.toLocaleString("en-IN")}
+function uMoney(n){n=Math.round(n||0);return (n<0?"−":"")+"₹"+Math.abs(n).toLocaleString("en-IN")}
 function uToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 var umonth=null;
 function uPickMonth(){var i=$("uMonthPick");var n=new Date();i.max=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2);if(!i.value)i.value=i.max;try{i.showPicker()}catch(e){i.click()}}
@@ -694,7 +726,7 @@ function uFirstThumb(id){var p=uphotos[id]||[];var c=p.filter(function(x){return
 function uPhotoSec(ph,slot,title){var arr=ph.filter(function(p){return p.slot===slot});if(!arr.length)return "";return '<div class="u-dsec"><h3>'+title+'</h3><div class="u-dgrid">'+arr.map(function(p){return '<img src="'+esc(p.data)+'" onclick="uViewImg(\''+jsq(p.id)+'\')">'}).join("")+'</div></div>'}
 function urender(){
   if(!$("uList"))return;
-  var q=($("uSearch").value||"").toLowerCase().trim();
+  var q=qText("uSearch"),rest=[];
   var stock=uall.filter(function(r){return r.status!=="sold"&&r.status!=="returned"});
   var sold=uall.filter(function(r){return r.status==="sold"});
   var returned=uall.filter(function(r){return r.status==="returned"});
@@ -709,18 +741,20 @@ function urender(){
   var mp=sold.reduce(function(a,r){if(r.sellDate){var d=new Date(r.sellDate);if(d.getMonth()===m&&d.getFullYear()===y)return a+((+r.sellP||0)-(+r.buyP||0))}return a},0);
   $("uProfit").textContent=uMoney(mp);
   var arr=utab==="sold"?sold:utab==="returned"?returned:utab==="stock"?stock:uall;
-  if(q)arr=arr.filter(function(r){return ((r.brand||"")+" "+(r.model||"")+" "+(r.imei||"")+" "+(r.seller||"")+" "+(r.buyer||"")+" "+(r.status==="sold"?r.sellPay||"":"")).toLowerCase().indexOf(q)>=0});
+  if(q){var hs=function(r){return Array.isArray(r.hist)?r.hist:[]},hit=function(r){return qHit(q,[r.brand,r.model,r.imei,r.seller,r.sellerFather,r.sellerAddr,r.buyer,r.sellExchModel,r.status==="sold"?r.sellPay:""].concat(hs(r).map(function(x){return x&&x.b})),[r.imei,r.sellerPh,r.sellerAlt,r.buyerPh].concat(hs(r).map(function(x){return x&&x.t})))},tab=arr;
+    rest=uall.filter(function(r){return tab.indexOf(r)<0&&hit(r)});arr=tab.filter(hit)}
   var html="";
-  if(!arr.length){var emo=utab==="sold"?"✅":utab==="returned"?"↩️":"📦";var msg=q?"No matches.":utab==="sold"?"No phones sold yet.":utab==="returned"?"No returned phones.":"No phones yet.<br>Tap + to add one.";html='<div class="u-empty"><div class="big">'+emo+'</div>'+msg+'</div>';}
-  else{arr.forEach(function(r){
+  if(!arr.length&&!rest.length){var emo=utab==="sold"?"✅":utab==="returned"?"↩️":"📦";var msg=q?"No matches.":utab==="sold"?"No phones sold yet.":utab==="returned"?"No returned phones.":"No phones yet.<br>Tap + to add one.";html='<div class="u-empty"><div class="big">'+emo+'</div>'+msg+'</div>';}
+  else{arr.concat(rest).forEach(function(r,i){if(rest.length&&i===arr.length)html+=OTHERS;
     var th=uFirstThumb(r.id);
     var sub=(r.imei?("IMEI "+esc(String(r.imei).slice(-6))):"")+(r.seller?(" · "+esc(r.seller)):"");
-    var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit">+'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':(r.status==="returned")?'<span class="u-pill ret">RETURNED</span><div class="u-pr">'+uMoney(r.buyP)+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
+    var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit"'+((+r.sellP||0)<(+r.buyP||0)?' style="color:#e53935">':'>+')+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':(r.status==="returned")?'<span class="u-pill ret">RETURNED</span><div class="u-pr">'+uMoney(r.buyP)+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
     html+='<div class="u-card" onclick="uOpenDetail(\''+jsq(r.id)+'\')"><div class="u-thumb">'+(th?'<img src="'+esc(th)+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div><div class="u-right">'+right+'</div></div>';
   });}
   $("uList").innerHTML=html;
 }
-function uImeiLive(){var v=$("uImei").value.replace(/\D/g,"").slice(0,15);$("uImei").value=v;var m=$("uImeiMsg");if(v.length===0){m.innerHTML="";return}if(v.length<15){m.innerHTML='<span class="u-mut">'+v.length+'/15</span>';return}m.innerHTML=iLuhn(v)?'<span class="u-ok">✓ Valid IMEI</span>':'<span class="u-bad">✗ Invalid checksum</span>'}
+function uImeiLive(){var v=$("uImei").value.replace(/\D/g,"").slice(0,15);$("uImei").value=v;var m=$("uImeiMsg");if(v.length===0){m.innerHTML="";return}if(v.length<15){m.innerHTML='<span class="u-mut">'+v.length+'/15</span>';return}var d=uall.filter(function(r){return r.imei===v&&r.id!==ueditId}),h=d.filter(uHave)[0],o=d[0];
+  m.innerHTML=!iLuhn(v)?'<span class="u-bad">✗ This IMEI is wrong. Check the digits.</span>':h?'<span class="u-bad">⚠ This IMEI is already in your stock: '+esc(uName(h)+(h.seller?", from "+h.seller:""))+'</span>':(o?'<span class="u-mut">You had this phone before: '+esc(uName(o)+(o.status==="sold"?(o.buyer?", sold to "+o.buyer:", sold"):", returned"))+'.</span> ':'')+'<span class="u-ok">✓ Digits are correct.</span> <span class="u-mut">Stolen or blocked? Tap KYM check and read the SMS reply.</span>'}
 function uKym(){var v=$("uImei").value.replace(/\D/g,"");if(v.length!==15){toast("Enter the full 15-digit IMEI");return}window.location.href="sms:14422?body=KYM "+v}
 function uTogglePay(){var b=$("uExchBox");if(b)b.style.display=/exchange/i.test($("uPayType").value)?"block":"none"}
 function uToggleExch2(){["uExch2Box","uExch2Photos"].forEach(function(id){if($(id))$(id).style.display="block"});if($("uExch2Btn"))$("uExch2Btn").style.display="none"}
@@ -743,8 +777,8 @@ function uCond1(){return ustaged.filter(function(x){return x.slot==="cond"})[0]}
 function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var L=ustaged,sl=uphotoSlot;uResize(f).then(function(d){if(!d){toast("This photo cannot be read. Take it with the camera, or choose a JPG");return}return miniPic(d).then(function(m){if(L!==ustaged)return;ustaged.push({slot:sl,data:d,mini:m});uRenderStaged()})})}
 /* Tiny copy of a photo for lists. */
 function miniPic(d){return new Promise(function(ok){var i=new Image();i.onload=function(){try{var c=document.createElement("canvas"),z=Math.min(1,112/Math.max(i.width,i.height));c.width=Math.max(1,Math.round(i.width*z));c.height=Math.max(1,Math.round(i.height*z));c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.6))}catch(e){ok("")}};i.onerror=function(){ok("")};i.src=d})}
-function uOpenAdd(){uBase=null;uOpenPh=[];uLinked.buy=null;uLinkShow("buy");ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"].forEach(function(id){$(id).value=""});$("uPayType").value="Cash";$("uExchType").value="Used";$("uExchModel").value="";$("uExchValue").value="";$("uExchImei").value="";uRemoveExch2();uTogglePay();$("uBuyDate").value=uToday();$("uImeiMsg").innerHTML="";uRenderStaged();go("uform")}
-function uOpenEdit(r){if(!photosReady(r.id)){toast("Photos are still loading. Try again in a moment");needPhotos(r.id);return}uBase=JSON.parse(JSON.stringify(r));uOpenPh=(uphotos[r.id]||[]).map(function(p){return p.id});uLinked.buy=null;uLinkShow("buy");ueditId=r.id;ucur=r;ustaged=[];$("uFormTitle").textContent="Edit Phone";$("uBrand").value=r.brand||"";$("uModel").value=r.model||"";$("uImei").value=r.imei||"";$("uCond").value=r.cond||"";$("uBuy").value=r.buyP||"";$("uBuyDate").value=r.buyDate||"";$("uSeller").value=r.seller||"";$("uSellerPh").value=r.sellerPh||"";$("uSellerFather").value=r.sellerFather||"";$("uSellerAlt").value=r.sellerAlt||"";$("uSellerAddr").value=r.sellerAddr||"";$("uPayType").value=r.payType||"Cash";$("uExchType").value=r.exchType||"Used";$("uExchModel").value=r.exchModel||"";$("uExchValue").value=r.exchValue||"";$("uExchImei").value=r.exchImei||"";uTogglePay();uImeiLive();(uphotos[r.id]||[]).forEach(function(p){ustaged.push({slot:p.slot,data:p.data,docId:p.id})});uRenderStaged();go("uform")}
+function uOpenAdd(){uBase=null;uOpenPh=[];uLinked.buy=null;uLinkShow("buy");ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"].forEach(function(id){$(id).value=""});$("uPayType").value="Cash";$("uExchType").value="Used";$("uExchModel").value="";$("uExchValue").value="";$("uExchImei").value="";uRemoveExch2();uTogglePay();$("uBuyDate").value=uToday();$("uImeiMsg").innerHTML="";uRenderStaged();_uSaveWarn="";go("uform");draftBack("uform")}
+function uOpenEdit(r){draftBar("uform");if(!photosReady(r.id)){toast("Photos are still loading. Try again in a moment");needPhotos(r.id);return}uBase=JSON.parse(JSON.stringify(r));uOpenPh=(uphotos[r.id]||[]).map(function(p){return p.id});uLinked.buy=null;uLinkShow("buy");ueditId=r.id;ucur=r;ustaged=[];$("uFormTitle").textContent="Edit Phone";$("uBrand").value=r.brand||"";$("uModel").value=r.model||"";$("uImei").value=r.imei||"";$("uCond").value=r.cond||"";$("uBuy").value=r.buyP||"";$("uBuyDate").value=r.buyDate||"";$("uSeller").value=r.seller||"";$("uSellerPh").value=r.sellerPh||"";$("uSellerFather").value=r.sellerFather||"";$("uSellerAlt").value=r.sellerAlt||"";$("uSellerAddr").value=r.sellerAddr||"";$("uPayType").value=r.payType||"Cash";$("uExchType").value=r.exchType||"Used";$("uExchModel").value=r.exchModel||"";$("uExchValue").value=r.exchValue||"";$("uExchImei").value=r.exchImei||"";uTogglePay();uImeiLive();(uphotos[r.id]||[]).forEach(function(p){ustaged.push({slot:p.slot,data:p.data,docId:p.id})});uRenderStaged();go("uform")}
 /* Save a bought phone, and in the same step mark the stock phone given for it as sold. */
 function uSaveWith(ref,rec,gv,shots,was){
   var bt=db.batch();bt.set(ref,rec,{merge:true});
@@ -753,6 +787,9 @@ function uSaveWith(ref,rec,gv,shots,was){
   return bt.commit().then(function(v){return rest.length?Promise.all(rest.map(function(o){return pics().doc().set(o)})).then(function(){return v}):v});
 }
 function uSave(more){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:$("uModel").value.trim(),imei:$("uImei").value.replace(/\D/g,""),cond:$("uCond").value.trim(),buyP:+$("uBuy").value||0,buyDate:$("uBuyDate").value,seller:$("uSeller").value.trim(),sellerPh:$("uSellerPh").value.trim(),sellerFather:$("uSellerFather").value.trim(),sellerAlt:$("uSellerAlt").value.trim(),sellerAddr:$("uSellerAddr").value.trim(),payType:$("uPayType").value,exchType:$("uExchType").value,exchModel:$("uExchModel").value.trim(),exchValue:+$("uExchValue").value||0,exchImei:$("uExchImei").value.replace(/\D/g,"")};if(!rec.brand&&!rec.model){toast("Add at least a brand or model");return}var gv=/exchange/i.test(rec.payType)&&uLinked.buy?uInStock(uLinked.buy):null;if(gv&&!rec.exchValue){toast("Enter the value of the phone you gave");$("uExchValue").focus();return}if(uLinked.buy&&/exchange/i.test(rec.payType)&&!gv){toast("That phone is no longer in stock. Choose again");uUnlink("buy",true);return}
+  var w=[],tb=ueditId?0:telBad(rec.sellerPh),dup=uall.filter(function(r){return rec.imei&&r.imei===rec.imei&&r.id!==ueditId&&uHave(r)})[0];
+  if(rec.imei&&!(ueditId&&uBase&&uBase.imei===rec.imei)){if(!iLuhn(rec.imei))w.push("this IMEI is wrong");else if(dup)w.push("this IMEI is already in your stock ("+uName(dup)+")")}if(tb)w.push("the seller's phone number has "+tb+" digits");
+  w=w.join(" and ");if(w&&_uSaveWarn!==w){_uSaveWarn=w;toast(w.charAt(0).toUpperCase()+w.slice(1)+". Tap Save again to save anyway");return}
   var b=$("uSaveBtn"),b2=$("uSaveMoreBtn"),q=_seq,edit=ueditId,shots=ustaged.slice(),was=uOpenPh.slice(),base=uBase;
   function free(){if(q!==_seq)return;b.disabled=false;if(b2)b2.disabled=false;b.textContent="Save"}
   if(edit&&base&&!byId(uall,edit)){toast("This phone was deleted on another phone");go("uhome");return}
@@ -761,9 +798,9 @@ function uSave(more){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:
   if(edit&&base&&!gv)Object.keys(rec).forEach(function(k){var w=base[k];if(k!=="_kind"&&String(rec[k])===String(w===undefined||w===null?(typeof rec[k]==="number"?0:""):w))delete rec[k]});
   rec[edit?"updatedAt":"createdAt"]=Date.now();
   uSaveWith(edit?col().doc(edit):col().doc(),rec,gv,shots,was).then(function(v){
-    var msg=v==="late"?"Saved on this phone. It uploads when the internet is good":gv?"Saved ✓ "+uName(gv)+" marked sold":"Saved ✓";free();if(q!==_seq){toast(msg);return}
+    var msg=v==="late"?"Saved on this phone. It uploads when the internet is good":gv?"Saved ✓ "+uName(gv)+" marked sold":"Saved ✓"+(edit?"":" "+uName(rec)+(rec.buyP?", bought for "+uMoney(rec.buyP):""));if(!edit){draftGone("uform",q);if($("uSearch").value)$("uSearch").value="";if(utab==="sold"||utab==="returned")uSetTab("stock")}free();if(q!==_seq){toast(msg);return}
     if(gv)uUnlink("buy",true);
-    if(more){_seq++;$("uFormTitle").textContent="Add Used Phone";if(/exchange/i.test($("uPayType").value)){$("uPayType").value="Cash";uUnlink("buy",true);uTogglePay()}ueditId=null;uBase=null;uOpenPh=[];ucur=null;ustaged=[];["uBrand","uModel","uImei","uCond","uBuy"].forEach(function(id){if($(id))$(id).value=""});if($("uImeiMsg"))$("uImeiMsg").innerHTML="";uRemoveExch2();uRenderStaged();try{window.scrollTo(0,0)}catch(e){}toast("Saved ✓ — add next phone (seller kept)");if($("uBrand"))$("uBrand").focus()}
+    if(more){_seq++;_typed.uform=0;_uSaveWarn="";draftBar("uform");$("uFormTitle").textContent="Add Used Phone";if(/exchange/i.test($("uPayType").value)){$("uPayType").value="Cash";uUnlink("buy",true);uTogglePay()}ueditId=null;uBase=null;uOpenPh=[];ucur=null;ustaged=[];["uBrand","uModel","uImei","uCond","uBuy"].forEach(function(id){if($(id))$(id).value=""});if($("uImeiMsg"))$("uImeiMsg").innerHTML="";uRemoveExch2();uRenderStaged();try{window.scrollTo(0,0)}catch(e){}toast("Saved ✓ — add next phone (seller kept)");if($("uBrand"))$("uBrand").focus()}
     else{toast(msg);if(formDone("uform",q))go("uhome")}
   }).catch(function(x){free();if(!x||x.message!=="Plan ended")toast("Not saved"+(q===_seq?"":": "+uName(rec))+". "+errText(x))})}
 /* Adds photo changes to the same save. Removes only photos taken out of this form; one added on another phone stays. */
@@ -773,9 +810,9 @@ function uPhotoOps(bt,pid,shots,was){
   shots.forEach(function(x){if(x.docId)return;var o={_kind:"uphoto",pid:pid,slot:x.slot,data:x.data,createdAt:Date.now()};size+=x.data.length;if(size<8e6)bt.set(pics().doc(),o);else rest.push(o)});return rest}
 function uFmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
 function uDl(k,v){return '<div class="u-dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
-function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}var stay=_ckCur==="udetail"&&uShown===r.id&&$("udetail").classList.contains("active");ucur=r;uShown=r.id;needPhotos(r.id);var ph=uphotos[id]||[];var h="";var pc=r.status==="sold"?"sold":r.status==="returned"?"ret":"stock";var pt=r.status==="sold"?"SOLD":r.status==="returned"?"RETURNED":"IN STOCK";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+pc+'">'+pt+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+(r.sellerFather?uDl("Father's name",esc(r.sellerFather)):"")+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAlt?uDl("Alt. phone",esc(r.sellerAlt)):"")+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+(r.payType?uDl("Payment",esc(r.payType)):"")+((/exchange/i.test(r.payType||"")&&r.exchModel)?uDl("Exchanged",esc((r.exchType||"")+" "+r.exchModel)+(r.exchValue?(" · "+uMoney(r.exchValue)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exchImei)?uDl("Exch. IMEI",esc(r.exchImei)):"")+((/exchange/i.test(r.payType||"")&&r.exch2Model)?uDl("Exchanged 2",esc((r.exch2Type||"")+" "+r.exch2Model)+(r.exch2Value?(" · "+uMoney(r.exch2Value)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exch2Imei)?uDl("Exch. 2 IMEI",esc(r.exch2Imei)):"")+'</div>';if(Array.isArray(r.hist)&&r.hist.length)h+='<div class="u-dsec"><h3>Earlier sales</h3>'+r.hist.slice().reverse().map(function(x){return uDl(esc(uFmtDate(x.d)),esc(uMoney(x.p))+" to "+esc(x.b||"—")+(x.t?", "+esc(x.t):"")+"<br>Returned "+esc(uFmtDate(x.r))+(x.h?". "+esc(x.h):""))}).join("")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+(r.sellPay?uDl("Payment",esc(r.sellPay)):"")+(r.warranty?uDl("Guarantee",esc(r.warranty)):"")+(r.swapFor?uDl("Given in place of",esc(r.swapFor)):"")+(r.sellExchModel?uDl("Buyer exchange",esc((r.sellExchType||"")+" "+r.sellExchModel)+(r.sellExchValue?(" · "+uMoney(r.sellExchValue)):"")):"")+(r.sellExchImei?uDl("Exch. IMEI",esc(r.sellExchImei)):"")+(r.sellExch2Model?uDl("Buyer exchange 2",esc((r.sellExch2Type||"")+" "+r.sellExch2Model)+(r.sellExch2Value?(" · "+uMoney(r.sellExch2Value)):"")):"")+(r.sellExch2Imei?uDl("Exch. 2 IMEI",esc(r.sellExch2Imei)):"")+'<div class="u-dl"><span class="k">Profit</span><span class="v profit">'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Phone condition photos")+uPhotoSec(ph,"cust","Customer photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof")+uPhotoSec(ph,"excond","Exchange phone 1 — condition")+uPhotoSec(ph,"bill","Exchange phone 1 — bill")+uPhotoSec(ph,"ex2cond","Exchange phone 2 — condition")+uPhotoSec(ph,"ex2bill","Exchange phone 2 — bill")+uPhotoSec(ph,"sxcond","Buyer exchange — condition")+uPhotoSec(ph,"sxbill","Buyer exchange — bill")+uPhotoSec(ph,"sx2cond","Buyer exchange 2 — condition")+uPhotoSec(ph,"sx2bill","Buyer exchange 2 — bill");h+='<div style="margin-top:4px">';if(r.status!=="sold"&&r.status!=="returned"){h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button><button class="u-btn ret" onclick="uMarkReturned()">↩️ Mark Returned</button>';}if(r.status==="returned")h+='<button class="u-btn" onclick="uBackToStock()">📦 Move back to stock</button>';if(r.status==="sold")h+='<button class="u-btn ret" onclick="uSoldReturn()">↩️ Buyer returned</button>';h+='<button class="u-btn ghost" onclick="uSmsReceipt(ucur)">💬 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — SMS</button>';h+='<button class="u-btn" style="background:#25D366" onclick="uPdfReceipt(ucur)">📄 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — WhatsApp (PDF)</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;if(!stay)go("udetail")}
+function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}var stay=_ckCur==="udetail"&&uShown===r.id&&$("udetail").classList.contains("active");ucur=r;uShown=r.id;needPhotos(r.id);var ph=uphotos[id]||[];var h="";var pc=r.status==="sold"?"sold":r.status==="returned"?"ret":"stock";var pt=r.status==="sold"?"SOLD":r.status==="returned"?"RETURNED":"IN STOCK";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+pc+'">'+pt+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+(r.sellerFather?uDl("Father's name",esc(r.sellerFather)):"")+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAlt?uDl("Alt. phone",esc(r.sellerAlt)):"")+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+(r.payType?uDl("Payment",esc(r.payType)):"")+((/exchange/i.test(r.payType||"")&&r.exchModel)?uDl("Exchanged",esc((r.exchType||"")+" "+r.exchModel)+(r.exchValue?(" · "+uMoney(r.exchValue)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exchImei)?uDl("Exch. IMEI",esc(r.exchImei)):"")+((/exchange/i.test(r.payType||"")&&r.exch2Model)?uDl("Exchanged 2",esc((r.exch2Type||"")+" "+r.exch2Model)+(r.exch2Value?(" · "+uMoney(r.exch2Value)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exch2Imei)?uDl("Exch. 2 IMEI",esc(r.exch2Imei)):"")+'</div>';if(Array.isArray(r.hist)&&r.hist.length)h+='<div class="u-dsec"><h3>Earlier sales</h3>'+r.hist.slice().reverse().map(function(x){return uDl(esc(uFmtDate(x.d)),esc(uMoney(x.p))+" to "+esc(x.b||"—")+(x.t?", "+esc(x.t):"")+"<br>Returned "+esc(uFmtDate(x.r))+(x.h?". "+esc(x.h):""))}).join("")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+(r.sellPay?uDl("Payment",esc(r.sellPay)):"")+(r.warranty?uDl("Guarantee",esc(r.warranty)):"")+(r.swapFor?uDl("Given in place of",esc(r.swapFor)):"")+(r.sellExchModel?uDl("Buyer exchange",esc((r.sellExchType||"")+" "+r.sellExchModel)+(r.sellExchValue?(" · "+uMoney(r.sellExchValue)):"")):"")+(r.sellExchImei?uDl("Exch. IMEI",esc(r.sellExchImei)):"")+(r.sellExch2Model?uDl("Buyer exchange 2",esc((r.sellExch2Type||"")+" "+r.sellExch2Model)+(r.sellExch2Value?(" · "+uMoney(r.sellExch2Value)):"")):"")+(r.sellExch2Imei?uDl("Exch. 2 IMEI",esc(r.sellExch2Imei)):"")+'<div class="u-dl"><span class="k">Profit</span><span class="v profit"'+((+r.sellP||0)<(+r.buyP||0)?' style="color:#e53935"':'')+'>'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Phone condition photos")+uPhotoSec(ph,"cust","Seller photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof")+uPhotoSec(ph,"excond","Exchange phone 1 — condition")+uPhotoSec(ph,"bill","Exchange phone 1 — bill")+uPhotoSec(ph,"ex2cond","Exchange phone 2 — condition")+uPhotoSec(ph,"ex2bill","Exchange phone 2 — bill")+uPhotoSec(ph,"sxcond","Buyer exchange — condition")+uPhotoSec(ph,"sxbill","Buyer exchange — bill")+uPhotoSec(ph,"sx2cond","Buyer exchange 2 — condition")+uPhotoSec(ph,"sx2bill","Buyer exchange 2 — bill");h+='<div style="margin-top:4px">';if(r.status!=="sold"&&r.status!=="returned"){h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button><button class="u-btn ret" onclick="uMarkReturned()">↩️ Give back to seller</button>';}if(r.status==="returned")h+='<button class="u-btn" onclick="uBackToStock()">📦 Move back to stock</button>';if(r.status==="sold")h+='<button class="u-btn ret" onclick="uSoldReturn()">↩️ Buyer returned</button><button class="u-btn ghost" onclick="uFixSale()">✏️ Correct this sale</button>';h+='<button class="u-btn ghost" onclick="uSmsReceipt(ucur)">💬 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — SMS</button>';h+='<button class="u-btn" style="background:#25D366" onclick="uPdfReceipt(ucur)">📄 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — WhatsApp (PDF)</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;if(!stay)go("udetail")}
 /* A photo that is still in the form: tap to see it big. On Edit it can also be moved, for example a customer's face saved as a phone photo. */
-var UPLACE={cond:"Phone condition",cust:"Customer photo",id:"Seller ID proof",altid:"Alternate ID proof"};
+var UPLACE={cond:"Phone condition",cust:"Seller photo",id:"Seller ID proof",altid:"Alternate ID proof"};
 function uStView(list,i){var p=list[i];if(!p||$("uView"))return;var o=document.createElement("div"),im=document.createElement("img");o.id="uView";
   o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9999;padding:14px";o.onclick=function(){o.remove()};
   im.src=p.data;im.style.cssText="max-width:100%;min-height:0;flex:0 1 auto;object-fit:contain;border-radius:8px";o.append(im);
@@ -787,11 +824,14 @@ function uStView(list,i){var p=list[i];if(!p||$("uView"))return;var o=document.c
 document.addEventListener("click",function(e){var m=e.target;if(m.tagName!=="IMG"||!m.closest(".u-photo"))return;var b=m.closest(".u-photo").querySelector("button.x"),x=/^(uRmStaged|uSxRm)\((\d+)\)/.exec(b?b.getAttribute("onclick"):"");if(x)uStView(x[1]==="uSxRm"?usxStaged:ustaged,+x[2])});
 function uViewImg(pid){var p=(uphotos[ucur.id]||[]).filter(function(x){return x.id===pid})[0];if(!p)return;var o=document.createElement("div");o.id="uView";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px";o.onclick=function(){o.remove()};var im=document.createElement("img");im.src=p.data;im.style.cssText="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px";o.appendChild(im);document.body.appendChild(o)}
 var _uDelArm={};
-function uDelRec(){var n=Date.now(),r=ucur;if(!r)return;if(_uDelArm.id!==r.id||n-_uDelArm.t>=4000){_uDelArm={id:r.id,t:n};toast("Tap Delete again to delete "+uName(r));return}if(n-_uDelArm.t<450)return;
+function uDelRec(){var n=Date.now(),r=ucur;if(!r)return;if(_uDelArm.id!==r.id||n-_uDelArm.t>=8000){_uDelArm={id:r.id,t:n};toast("Tap Delete again to delete "+uName(r));return}if(n-_uDelArm.t<450)return;
   _gone[r.id]=1;_uDelArm={};
   binDel(r).then(function(){toast(BINMSG);if(uShown===r.id&&_ckCur==="udetail")go("uhome")}).catch(function(x){toast("Not deleted. "+errText(x))})}
-function uSellOpen(){uSwap=null;var r=ucur;uSellId=r.id;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">Buy '+uMoney(r.buyP)+(r.imei?(" · IMEI "+esc(String(r.imei).slice(-6))):"")+'</div>';$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uWarranty").value="3 days replacement guarantee";$("uProfitLine").textContent="";$("uSellPay").value="Cash";uSxReset();uSellRestore();go("usell")}
-function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);$("uProfitLine").textContent=s?("Profit: "+uMoney(p)):"";$("uProfitLine").style.color=p<0?"#e53935":"#10b981"}
+function uSellOpen(){uSwap=null;var r=ucur;uSellId=r.id;$("uSellHead").innerHTML='<div style="font-weight:700">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="u-mut">'+(r.imei?"IMEI "+esc(String(r.imei).slice(-6)):"")+'</div>';_uPeek=false;$("uSell").value="";$("uSellDate").value=uToday();$("uBuyer").value="";$("uBuyerPh").value="";$("uWarranty").value="3 days replacement guarantee";$("uSellPay").value="Cash";uSxReset();uSellRestore();go("usell")}
+/* The buyer often looks at this screen too: buy price and profit show only after a tap. */
+var _uPeek=false;
+function uPeek(){_uPeek=!_uPeek;uSellProfit()}
+function uSellProfit(){var s=+$("uSell").value||0;var p=s-(+ucur.buyP||0);var L=$("uProfitLine");L.textContent=_uPeek?"Bought for "+uMoney(ucur.buyP)+(s?(p<0?" · Loss: ":" · Profit: ")+uMoney(Math.abs(p)):"")+". Tap to hide":"Show buy price and profit";L.style.color=!_uPeek?"#0f766e":s&&p<0?"#e53935":"#0b7a55"}
 /* Mark as Sold: keep an unfinished sale on this phone until it is confirmed */
 /* Choose an exchange phone that is already in stock. sell: buyer's phone already listed. buy: my phone given to the seller. */
 var uLinked={sell:null,buy:null},_uPickFor="";
@@ -830,7 +870,7 @@ function uSellDraft(){
 function uSellRestore(){
   _uSellWarn="";_uSellBusy=false;var b=$("uSellBtn");b.disabled=false;b.textContent="Confirm Sale";
   try{var d=JSON.parse(localStorage.getItem("ck_sell_"+ucur.id)||"null");
-    if(d&&(d.n||0)!==(ucur.hist||[]).length){localStorage.removeItem("ck_sell_"+ucur.id);d=null}if(d&&d.f){if(d.day!==uToday())delete d.f.uSellDate;USELL_F.forEach(function(k){if(d.f[k]!==undefined)$(k).value=d.f[k]});usxStaged=d.ph||[];if(d.on)uSxToggle();uLinked.sell=d.link||null;uLinkShow("sell");uSxRender()}}catch(e){}
+    if(d&&(d.n||0)!==(ucur.hist||[]).length||d&&d.day!==uToday()){localStorage.removeItem("ck_sell_"+ucur.id);d=null}if(d&&d.f){USELL_F.forEach(function(k){if(d.f[k]!==undefined)$(k).value=d.f[k]});usxStaged=d.ph||[];if(d.on)uSxToggle();uLinked.sell=d.link||null;uLinkShow("sell");uSxRender();draftBar("usell",d.f.uSell||d.f.uBuyer||d.f.uBuyerPh?{}:null)}else draftBar("usell")}catch(e){}
   uSellCalc();
 }
 function uSxClose(){uSxReset();uSellCalc();uSellDraft()}
@@ -839,7 +879,7 @@ function uSxNote(v){var k=!!uLinked.sell,d=!k&&v.length===15&&uall.some(function
   $("uSxNote").style.display=k?"none":"block";$("uSxPickB").style.display=k||d?"none":"block";$("uSxNote").textContent=d?"This IMEI is already in your stock, so it won't be added again.":"This phone is added to your stock when you confirm the sale."}
 function uSellCalc(){
   uSellProfit();var v=$("uSxImei").value.replace(/\D/g,"").slice(0,15);$("uSxImei").value=v;uSxNote(v);
-  $("uSxImeiMsg").innerHTML=!v?"":v.length<15?'<span class="u-mut">'+v.length+'/15</span>':iLuhn(v)?'<span class="u-ok">✓ Valid IMEI</span>':'<span class="u-bad">✗ Check the IMEI digits</span>';
+  $("uSxImeiMsg").innerHTML=!v?"":v.length<15?'<span class="u-mut">'+v.length+'/15</span>':iLuhn(v)?'<span class="u-ok">✓ Digits are correct</span>':'<span class="u-bad">✗ Check the IMEI digits</span>';
   var sp=+$("uSell").value||0,x=+$("uSxValue").value||0,c=$("uCashLine"),show=sp>0&&(!!uSwap||(uSxOn()&&x>0)),left=sp-(uSxOn()?x:0)-(uSwap?uSwap.credit:0);
   c.style.display=show?"block":"none";
   if(show)c.textContent=left>0?(/emi/i.test($("uSellPay").value)?"Left for EMI: ":"Collect from buyer: ")+uMoney(left):left<0?"Pay to buyer: "+uMoney(-left):"Even exchange, no cash";
@@ -856,7 +896,8 @@ function uConfirmSell(){
   if(exOn&&!xm)return need("uSxModel","Enter the exchange model, or tap × to remove it");
   if(exOn&&!xv)return need("uSxValue","Enter the exchange value");
   var buyer=$("uBuyer").value.trim(),bph=$("uBuyerPh").value.trim(),w=[];
-  if(!buyer)w.push("no buyer name");if(!bph)w.push("no buyer phone");
+  if(!buyer)w.push("no buyer name");else if(/^[\d\s,.₹]+$/.test(buyer))w.push("the buyer's name is only numbers");if(!bph)w.push("no buyer phone");else if(telBad(bph))w.push("the buyer's phone number has "+telBad(bph)+" digits");
+  if(+ucur.buyP>0&&(s<ucur.buyP*.4||s>ucur.buyP*4))w.push("sell price "+uMoney(s)+" looks wrong");
   if(exOn&&!xi)w.push("no exchange IMEI");else if(exOn&&!iLuhn(xi))w.push("exchange IMEI looks wrong");
   var pay=$("uSellPay").value;if(exOn&&pay==="Exchange"&&s-xv-(uSwap?uSwap.credit:0)>0)w.push(uMoney(s-xv-(uSwap?uSwap.credit:0))+" is still to pay: choose + cash, + UPI or + EMI");
   w=w.join(", ");if(w&&_uSellWarn!==w){_uSellWarn=w;toast(w.charAt(0).toUpperCase()+w.slice(1)+". Tap Confirm again to continue");return}
@@ -891,7 +932,19 @@ function uConfirmSell(){
 var _uMv={};
 function uMove(r,o,msg){var id=r.id;if(_uMv[id]){toast("Still saving the last change. Try again in a moment");return}if(navigator.onLine===false){toast("Connect to the internet to change this");return}_uMv[id]=1;toast("Saving…");
   uFresh(r,true).then(function(){return col().doc(r.id).set(o,{merge:true})}).then(function(){delete _uMv[id];toast(msg);if(uShown===r.id&&_ckCur==="udetail")go("uhome")}).catch(function(x){delete _uMv[id];if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
-function uMarkReturned(){uMove(ucur,{status:"returned",returnDate:uToday(),returnedAt:Date.now()},"Marked as returned ✓")}
+function uMarkReturned(){modal('<h3>Give this phone back to the seller?</h3><p>'+esc(uName(ucur)+(ucur.seller?" goes back to "+ucur.seller:""))+'. It leaves your stock. (If a buyer brought it back: open the sold phone and tap Buyer returned.)</p><button class="btn brand" onclick="uGiveBack()">Yes, given back</button><button class="btn ghost" onclick="closeModal()">Cancel</button>')}
+/* A typing mistake in a sale. Nothing is returned and no message goes to the buyer. */
+function uFixSale(){var r=ucur,x=!!r.sellExchModel,o=Array.prototype.map.call($("uSellPay").options,function(p){return p.value||p.textContent}).filter(function(p){return /exchange/i.test(p)===x});if(r.sellPay&&o.indexOf(r.sellPay)<0)o.unshift(r.sellPay);if(!r.sellPay)o.unshift("");
+  var V={};function f(l,id,v,t){V[id]=v===undefined||v===null?"":v;return '<div class="field"><label>'+l+'</label><input id="'+id+'" '+t+'></div>'}
+  modal('<h3>Correct this sale</h3><p>Only for a typing mistake. The buyer gets no message.</p>'+f("Sell price ₹","xSell",r.sellP,'inputmode="numeric"')+f("Sell date","xDate",r.sellDate,'type="date"')+f("Buyer name","xBuyer",r.buyer,'maxlength="300"')+f("Buyer phone","xPh",r.buyerPh,'inputmode="tel" maxlength="300"')+
+    '<div class="field"><label>How did the buyer pay?</label><select id="xPay">'+o.map(function(p){return '<option'+(p===(r.sellPay||"")?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></div>'+f("Guarantee","xWar",r.warranty,'maxlength="300"')+
+    '<button class="btn brand" id="xGo" onclick="uFixGo()">Save</button><button class="btn ghost" onclick="closeModal()">Cancel</button>');Object.keys(V).forEach(function(k){$(k).value=V[k]})}
+function uFixGo(){var r=byId(uall,ucur.id);if(!r||r.status!=="sold"){closeModal();toast("This phone was changed on another phone");return}
+  var s=+numClean($("xSell").value)||0,n={sellP:s,sellDate:$("xDate").value||r.sellDate||uToday(),buyer:$("xBuyer").value.trim(),buyerPh:$("xPh").value.trim(),sellPay:$("xPay").value,warranty:$("xWar").value.trim()},ch={};if(!s){toast("Enter the sell price");return}
+  Object.keys(n).forEach(function(k){if(String(n[k])!==String(r[k]===undefined||r[k]===null?"":r[k]))ch[k]=n[k]});if(!Object.keys(ch).length){closeModal();return}
+  ch.updatedAt=Date.now();$("xGo").disabled=true;toast("Saving…");
+  col().doc(r.id).set(ch,{merge:true}).then(function(v){closeModal();toast(v==="late"?"Saved on this phone. It uploads when the internet is good":"Corrected ✓")}).catch(function(x){var b=$("xGo");if(b)b.disabled=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
+function uGiveBack(){closeModal();uMove(ucur,{status:"returned",returnDate:uToday(),returnedAt:Date.now()},"Marked as returned ✓")}
 function uBackToStock(){uMove(ucur,{status:"stock",returnDate:"",returnedAt:null},"Moved back to stock")}
 /* Buyer returned a phone. The owner chooses: give the old phone back, refund in full, or give another phone. */
 var uSwap=null,_uRetBusy=false;
@@ -1039,14 +1092,14 @@ function uSharePdf(blob,fname,text){var file=new File([blob],fname,{type:"applic
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:text}).catch(function(){});return;}
   var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);toast("Receipt downloaded — attach it in WhatsApp");}
 function uPdfReceipt(r){if(!window.jspdf){toast("Still loading — try again in a second");return}var kind=r.status==="sold"?"sale":"purchase";
-  var fname=(kind==="sale"?"Sale":"Purchase")+"-"+((r.brand||"phone")+"").replace(/\s+/g,"")+".pdf";
+  var fname=[kind==="sale"?"Sale":"Purchase",uName(r),kind==="sale"?r.buyer:r.seller,String(r.imei||"").slice(-4)].map(function(x){return String(x||"").replace(/[^A-Za-z0-9]+/g,"").slice(0,24)}).filter(Boolean).join("-")+".pdf";
   var blob=uMakePdf(r,kind);var intl=uIntl(kind==="sale"?r.buyerPh:r.sellerPh);
   if(intl){var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},8000);
     toast("PDF saved ✓  Opening chat — tap 📎 › Document › "+fname);setTimeout(function(){window.location.href="whatsapp://send?phone="+intl},1400);}
   else{uSharePdf(blob,fname,uReceiptText(r,kind,true));}}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
 /* Money and counts: 1,500  Rs 1500  1500/-  and Hindi or Urdu digits all become 1500 while typing. */
-var NUMIN="#fEst,#fAdv,#pQty,#pLow,#pCost,#pPrice,#uBuy,#uExchValue,#uExch2Value,#uSell,#uSxValue,#uSx2Value,#mPcost,#mCharge";
+var NUMIN="#fFin,#xSell,#fEst,#fAdv,#pQty,#pLow,#pCost,#pPrice,#uBuy,#uExchValue,#uExch2Value,#uSell,#uSxValue,#uSx2Value,#mPcost,#mCharge";
 function numClean(v){
   v=String(v).replace(/[\u0966-\u096F]/g,function(c){return c.charCodeAt(0)-0x966}).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-0x6F0}).replace(/^\s*rs\.?/i,"");
   var kk=v.replace(/[, ]/g,"").match(/^([0-9.]+)k$/i);if(kk)return String(Math.round(parseFloat(kk[1])*1000)||0);v=v.replace(/[^0-9.]/g,"");
@@ -1055,7 +1108,7 @@ document.addEventListener("input",function(e){var t=e.target;if(t&&t.matches&&t.
 /* Two phones, one shop: only what was really changed is saved, so newer work from the other phone stays. */
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function normF(k,v){
-  if(k==="estimate"||k==="advance"||k==="partsCost"||k==="low"||k==="cost"||k==="price")return +v||0;
+  if(k==="estimate"||k==="advance"||k==="finalCharge"||k==="partsCost"||k==="low"||k==="cost"||k==="price")return +v||0;
   if(k==="parts")return (v||[]).map(function(p){return [p.name||"",p.warranty||""]});
   if(k==="usedParts")return (v||[]).map(function(p){return [p.id,+p.qty||0,+p.cost||0]});
   if(k==="photos")return v||[];return v===undefined||v===null?"":String(v)}
@@ -1209,20 +1262,20 @@ function setFilter(f){filter=f;buildChips();render()}
 /* ---------- render list ---------- */
 function render(){
   if(!auth||!auth.currentUser)return;
-  var q=($("search").value||"").trim().toLowerCase();
-  var l=all.slice();
-  if(filter==="ACTIVE")l=l.filter(function(j){return j.status!=="DELIVERED"});
-  else if(filter!=="ALL")l=l.filter(function(j){return j.status===filter});
-  if(q)l=l.filter(function(j){return[(j.customerName||""),(j.customerPhone||""),(j.brand||""),(j.imei||""),(j.token||"")].join(" ").toLowerCase().indexOf(q)>=0});
+  var q=qText("search"),rest=[];
+  function inTab(j){return filter==="ALL"||(filter==="ACTIVE"?j.status!=="DELIVERED":j.status===filter)}
+  function hit(j){return qHit(q,[j.customerName,j.customerPhone,j.brand,j.imei,j.token,j.fault,j.notes],[j.customerPhone,j.imei])}
+  var l=all.filter(inTab);
+  if(q){rest=all.filter(function(j){return !inTab(j)&&hit(j)});l=l.filter(hit)}
 
-  var pending=all.filter(function(j){return j.status!=="DELIVERED"}).length;
+  var pending=all.filter(function(j){return j.status!=="DELIVERED"&&j.status!=="READY"}).length;
   var ready=all.filter(function(j){return j.status==="READY"}).length;
-  var inc=all.filter(function(j){return j.status==="DELIVERED"&&j.dateOut===today()}).reduce(function(s,j){return s+(+j.finalCharge||0)},0);
+  var inc=all.filter(function(j){return j.status==="DELIVERED"&&j.dateOut===today()}).reduce(function(s,j){return s+(+j.finalCharge||0)-(+j.paidBefore||0)},0);
   $("stPending").textContent=pending;$("stReady").textContent=ready;$("stToday").textContent="₹"+inc.toLocaleString("en-IN");
   $("hsub").textContent="Handwara · "+all.length+" total jobs";
 
-  if(!l.length){$("list").innerHTML='<div class="empty">No jobs here yet.<br>Tap + to add a repair job.</div>';return}
-  $("list").innerHTML=l.map(function(j){
+  if(!l.length&&!rest.length){$("list").innerHTML=q?'<div class="empty">Nothing found.</div>':'<div class="empty">No jobs here yet.<br>Tap + to add a repair job.</div>';return}
+  function card(j){
     var c=COLORS[j.status]||"#3b82f6";
     return '<div class="card" onclick="openDetail(\''+jsq(j.id)+'\')">'+
       '<div class="bar" style="background:'+c+'"></div>'+
@@ -1231,15 +1284,16 @@ function render(){
       '<div class="dv">'+esc(j.brand||"(no device)")+'</div>'+
       '<div class="ft">'+esc(j.fault||"—")+'</div></div>'+
       '<div class="pill" style="background:'+c+'">'+esc(j.status)+'</div></div>';
-  }).join("");
+  }
+  $("list").innerHTML=l.map(card).join("")+(rest.length?OTHERS+rest.map(card).join(""):"");
   // load first photo as thumb if present locally
-  l.forEach(function(j){ if(j.photos&&j.photos[0]){ getPhoto(j.photos[0]).then(function(b){ if(b){var el=$("th_"+j.id);if(el){el.style.background="#000";el.innerHTML="";el.style.backgroundImage="url("+URL.createObjectURL(b)+")";el.style.backgroundSize="cover";el.style.backgroundPosition="center"}} }) } });
+  l.concat(rest).forEach(function(j){ if(j.photos&&j.photos[0]){ getPhoto(j.photos[0]).then(function(b){ if(b){var el=$("th_"+j.id);if(el){el.style.background="#000";el.innerHTML="";el.style.backgroundImage="url("+URL.createObjectURL(b)+")";el.style.backgroundSize="cover";el.style.backgroundPosition="center"}} }) } });
 }
 
 /* ---------- add / edit ---------- */
 function openAdd(){editId=null;editBase=null;editPhotos=[];editParts=[];editUsedParts=[];$("editTitle").textContent="New repair job";
   ["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fAdv","fNotes"].forEach(function(i){$(i).value=""});
-  calcBal();renderParts();renderUsedParts();drawPhotoRow();go("edit")}
+  calcBal();renderParts();renderUsedParts();drawPhotoRow();$("fFinBox").style.display="none";_jobWarn="";go("edit");draftBack("edit")}
 /* ----- parts used from stock (links Parts inventory to a repair) ----- */
 function renderUsedParts(){
   var c=$("usedList");if(!c)return;c.innerHTML="";
@@ -1302,7 +1356,7 @@ function renderParts(){
     row.appendChild(n);row.appendChild(w);row.appendChild(d);c.appendChild(row);
   });
 }
-function editCurrent(){var j=current;if(!j)return;editId=j.id;editBase=JSON.parse(JSON.stringify(j));editPhotos=(j.photos||[]).slice();$("editTitle").textContent="Edit job #"+j.token;
+function editCurrent(){var j=current;if(!j)return;editId=j.id;editBase=JSON.parse(JSON.stringify(j));editPhotos=(j.photos||[]).slice();$("editTitle").textContent="Edit job #"+j.token;draftBar("edit");_jobWarn="";$("fFinBox").style.display=j.status==="DELIVERED"?"":"none";$("fFin").value=j.finalCharge||"";
   $("fName").value=j.customerName||"";$("fPhone").value=j.customerPhone||"";$("fBrand").value=j.brand||"";
   $("fImei").value=j.imei||"";$("fPass").value=j.devicePass||"";$("fFault").value=j.fault||"";
   $("fEst").value=j.estimate||"";$("fAdv").value=j.advance||"";$("fNotes").value=j.notes||"";calcBal();
@@ -1339,6 +1393,7 @@ function nextToken(){
 function saveJob(){
   var name=$("fName").value.trim(),brand=$("fBrand").value.trim();
   if(!name&&!brand){toast("Enter at least customer name or device");return}
+  var tb=telBad($("fPhone").value);if(tb&&_jobWarn!==$("fPhone").value&&!(editBase&&editId&&editBase.customerPhone===$("fPhone").value.trim())){_jobWarn=$("fPhone").value;toast("The phone number has "+tb+" digits. Tap Save again to save anyway");return}
   if(twice("job"))return;
   if(editId&&!byId(all,editId)){toast("This repair was deleted on another phone");go("home");return}
   var base=editId?all.filter(function(j){return j.id===editId})[0]:null;
@@ -1346,6 +1401,7 @@ function saveJob(){
   if(!base&&!j.seq)j.seq=parseInt(j.token,10);
   j.customerName=name;j.customerPhone=$("fPhone").value.trim();j.brand=brand;j.imei=$("fImei").value.trim();
   j.devicePass=$("fPass").value.trim();j.fault=$("fFault").value.trim();j.estimate=+($("fEst").value.trim())||0;j.advance=+($("fAdv").value.trim())||0;
+  var fin=!!base&&base.status==="DELIVERED";if(fin)j.finalCharge=+($("fFin").value.trim())||0;
   readParts();j.parts=editParts.filter(function(p){return (p.name||"").trim()||(p.warranty||"").trim()}).map(function(p){return {name:(p.name||"").trim(),warranty:(p.warranty||"").trim()}});
   var oldUsed=base?(base.usedParts||[]):[],was=base?(editBase||base):{};
   j.usedParts=editUsedParts.map(function(p){return {id:p.id,name:p.name,qty:+p.qty||0,cost:+p.cost||0}});
@@ -1355,10 +1411,10 @@ function saveJob(){
   if(!stockChanged)j.usedParts=oldUsed;else j.partsCost=Math.max(0,(base?+base.partsCost||0:0)+usedTotal()-sum(oldUsed));
   j.notes=$("fNotes").value.trim();j.photos=editPhotos.slice();
   var q=_seq,bt=db.batch(),id;toast("Saving…");
-  function done(v){toast(v==="late"?"Saved on this phone. It uploads when the internet is good":"Saved");if(formDone("edit",q))go("home")}
+  function done(v){toast(v==="late"?"Saved on this phone. It uploads when the internet is good":base?"Saved":"Saved ✓ Token #"+j.token);if(!base){draftGone("edit",q);if(["ALL","ACTIVE","RECEIVED"].indexOf(filter)<0)setFilter("ALL");if($("search").value){$("search").value="";render()}}if(formDone("edit",q))go("home")}
   if(base){
     var had=was.photos||[],ph=(base.photos||[]).filter(function(p){return had.indexOf(p)<0||j.photos.indexOf(p)>=0});j.photos.forEach(function(p){if(ph.indexOf(p)<0&&had.indexOf(p)<0)ph.push(p)});
-    var ch=diffF(["customerName","customerPhone","brand","imei","devicePass","fault","estimate","advance","notes","parts"].concat(stockChanged?["usedParts","partsCost"]:[]),j,was);
+    var ch=diffF(["customerName","customerPhone","brand","imei","devicePass","fault","estimate","advance","notes","parts"].concat(fin?["finalCharge"]:[],stockChanged?["usedParts","partsCost"]:[]),j,was);
     if(!same(ph,base.photos||[]))ch.photos=ph;
     if(!Object.keys(ch).length){done();return}
     id=editId;bt.update(col().doc(id),ch);
@@ -1385,8 +1441,9 @@ function renderDetail(j){
   rep+=kv("Parts",partsTxt);
   if(j.usedParts&&j.usedParts.length)rep+=kv("Parts used (stock)",j.usedParts.map(function(p){return p.name+" ×"+p.qty}).join(", "));
   rep+=kv("Phone",j.customerPhone);
-  if(j.status==="DELIVERED"){rep+=kv("Parts cost",j.partsCost?("₹"+j.partsCost):"")+kv("Delivered",j.dateOut)+kv("Final charge",j.finalCharge?("₹"+j.finalCharge):"")+((+j.finalCharge||0)<(+j.advance||0)?kv("Given back to customer","₹"+((+j.advance||0)-(+j.finalCharge||0))):kv("Balance at delivery","₹"+((+j.finalCharge||0)-(+j.advance||0))));
+  if(j.status==="DELIVERED"){rep+=kv("Parts cost",j.partsCost?("₹"+j.partsCost):"")+kv("Delivered",j.dateOut)+kv("Final charge",j.finalCharge?("₹"+j.finalCharge):"")+((+j.finalCharge||0)<(+j.advance||0)?kv("Given back to customer","₹"+((+j.advance||0)-(+j.finalCharge||0))):kv("Paid at delivery","₹"+((+j.finalCharge||0)-(+j.advance||0))));
     if(j.finalCharge)rep+=kv("Profit","₹"+((+j.finalCharge||0)-(+j.partsCost||0)));}
+  if(j.status==="DELIVERED"&&j.notRepaired)rep+=kv("Result","Given back without repair");if(j.paidBefore)rep+=kv("Paid the first time","₹"+j.paidBefore);
   if(j.notes)rep+=kv("Notes",j.notes);
   $("dRepair").innerHTML=rep;
   $("dDeliver").style.display=j.status==="DELIVERED"?"none":"flex";
@@ -1407,10 +1464,15 @@ function closeModal(){$("modalHost").innerHTML=""}
 function openStatus(){
   var opts=["RECEIVED","IN PROGRESS","WAITING PART","READY"].map(function(s){
     return '<button class="statusopt" onclick="pickStatus(\''+s+'\')"><span class="dot" style="background:'+COLORS[s]+'"></span>'+s+'</button>'}).join("");
-  modal('<h3>Set status</h3>'+opts);
+  modal('<h3>Set status</h3>'+(current.status==="DELIVERED"?'<p>Did this phone come back? The ₹'+(+current.finalCharge||0)+' already paid stays counted.</p>':'')+opts);
 }
-function pickStatus(s){closeModal();if(saveCurrent({status:s}))whatsapp(Object.assign({},current))}
-function openDeliver(){
+function pickStatus(s){closeModal();var j=current,ch={status:s};
+  /* A delivered phone that comes back: the old payment is not asked for again, and the first delivery stays in the notes. */
+  if(j.status==="DELIVERED"){var p=+j.finalCharge||0;ch.advance=p;if(p)ch.estimate=p;ch.paidBefore=p;ch.finalCharge=0;ch.notRepaired="";ch.notes=(j.notes?j.notes+"\n":"")+"Came back "+today()+". First delivered "+(j.dateOut||"?")+", paid ₹"+p+"."}
+  if(saveCurrent(ch))whatsapp(Object.assign({},current))}
+var _noRep=false;
+function noRepair(){_noRep=true;$("mCharge").value="0";calcDelBal();$("mNoRep").style.display="none";$("mGo").textContent="Confirm: given back without repair"}
+function openDeliver(){_noRep=_feeAsk=false;
   var adv=+current.advance||0;
   modal('<h3>Mark delivered</h3><p>Record the final charge for today\'s earnings.</p>'+
     '<div class="field"><label>Parts used (optional)</label><input id="mParts" placeholder="e.g. Display" value="'+esc((current.usedParts||[]).map(function(p){return p.name+(p.qty>1?(" ×"+p.qty):"")}).join(", "))+'"></div>'+
@@ -1418,13 +1480,15 @@ function openDeliver(){
     '<div class="field"><label>Final charge to customer (₹)</label><input id="mCharge" inputmode="numeric" value="'+esc(current.estimate||"")+'" oninput="calcDelBal()"></div>'+
     (adv?'<div class="field"><label>Advance already paid</label><input readonly style="background:#f1f5f9" value="₹'+adv+'"></div>':'')+
     '<div class="field"><label>Balance to collect now</label><input id="mBal" readonly style="background:#f1f5f9;font-weight:700" value="'+balText((+current.estimate||0)-adv)+'"></div>'+
-    '<button class="btn brand" onclick="confirmDeliver()">Confirm delivered</button>'+
+    '<button class="btn brand" id="mGo" onclick="confirmDeliver()">Confirm delivered</button><button class="btn ghost" id="mNoRep" onclick="noRepair()">Not repaired, giving it back</button>'+
     '<button class="btn ghost" onclick="closeModal()">Cancel</button>');
 }
 function calcDelBal(){var f=+($("mCharge").value.trim())||0,a=+(current&&current.advance)||0;if($("mBal"))$("mBal").value=balText(f-a);}
 function balText(d){return d<0?"Give back ₹"+(-d)+" to customer":"₹"+d}
+var _feeAsk=false;
 function confirmDeliver(){
-  var ch={status:"DELIVERED",dateOut:today(),partsUsed:$("mParts").value.trim(),partsCost:+($("mPcost").value.trim())||0,finalCharge:+($("mCharge").value.trim())||0};
+  if(!_noRep&&!(+$("mCharge").value.trim())&&!_feeAsk){_feeAsk=true;toast("Final charge is empty. Type it, or tap Confirm again if it was free");$("mCharge").focus();return}
+  var ch={status:"DELIVERED",dateOut:today(),partsUsed:$("mParts").value.trim(),partsCost:+($("mPcost").value.trim())||0,finalCharge:+($("mCharge").value.trim())||0};if(_noRep||current.notRepaired)ch.notRepaired=_noRep?"yes":"";
   closeModal();if(saveCurrent(ch))whatsapp(Object.assign({},current));
 }
 function buildMsg(job){
@@ -1434,28 +1498,32 @@ function buildMsg(job){
   var dev=j.brand||"your device";var amt=+((j.status==="DELIVERED")?j.finalCharge:j.estimate)||0;
   var nm=j.customerName||"there";
   var adv=+j.advance||0;
-  var payIn=adv?("\n✅ Advance paid: ₹"+adv+"\n🧾 Balance: ₹"+Math.max(0,(+j.estimate||0)-adv)):"";
+  var payIn=adv?("\n✅ Advance paid: ₹"+adv+(+j.estimate?"\n🧾 Balance: ₹"+Math.max(0,+j.estimate-adv):"")):"";
   var payOut=adv?("\n💰 Total: ₹"+(+j.finalCharge||0)+"\n✅ Advance paid: ₹"+adv+((+j.finalCharge||0)<adv?"\n↩️ Given back: ₹"+(adv-(+j.finalCharge||0)):"\n🧾 Balance paid: ₹"+((+j.finalCharge||0)-adv))):("\n💰 Total paid: ₹"+(+j.finalCharge||0));
   var sig="\n\nCityikon Mobiles  📱 9596547195";
   var disc="\n\n⚠️ Please collect within 30 days. After 30 days, the device is kept at the owner's risk and Cityikon Mobiles cannot be held responsible for any loss or damage.";
   var war="";
   if(j.parts&&j.parts.length){var wl=j.parts.filter(function(p){return (p.warranty||"").trim()}).map(function(p){return "🛡️ "+(p.name||"Part")+": "+p.warranty+" warranty"});if(wl.length)war="\n"+wl.join("\n");}
   else if(j.partWarranty)war="\n🛡️ Part warranty: "+j.partWarranty;
-  var msg;
-  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" (Token #"+j.token+") is ready for pickup."+sig;
+  var msg,due=+j.estimate?Math.max(0,+j.estimate-adv):0,back=+j.paidBefore||0,fin0=+j.finalCharge||0;
+  if(j.status==="READY")msg="Hi "+nm+" 🎉\nYour "+dev+" (Token #"+j.token+") is ready for pickup."+(due?"\n🧾 To pay: ₹"+due:"")+sig;
+  else if(j.status==="DELIVERED"&&j.notRepaired)msg="Hi "+nm+" 👋\nYour "+dev+" (Token #"+j.token+") has been given back to you without repair."+(adv>fin0?"\n↩️ Given back: ₹"+(adv-fin0):"")+(fin0?"\n💰 Charge: ₹"+fin0:"")+sig;
+  else if(back&&j.status==="RECEIVED")msg="Hi "+nm+" 👋\nWe've received your "+dev+" again.\n🎫 Token: #"+j.token+"\n✅ Already paid: ₹"+back+(due?"\n🧾 Extra to pay: ₹"+due:"")+"\n\nWe'll check it and keep you updated."+sig;
   else if(j.status==="DELIVERED")msg="Hi "+nm+" 🙏\nThank you! Your "+dev+" (Token #"+j.token+") has been delivered."+payOut+war+"\n\nWe hope you're happy with the service. See you again!"+sig;
   else if(j.status==="WAITING PART")msg="Hi "+nm+" 👋\nQuick update on your "+dev+" (Token #"+j.token+"):\nWe're arranging the required part and will resume the repair shortly. Thanks for your patience!"+sig;
   else if(j.status==="IN PROGRESS")msg="Hi "+nm+" 👋\nGood news! Your "+dev+" is now being repaired.\n🎫 Token: #"+j.token+"\nWe'll let you know the moment it's ready."+sig;
-  else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+"\n💰 Estimate: ₹"+amt+payIn+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
+  else msg="Hi "+nm+" 👋\nWe've received your "+dev+" for repair.\n🎫 Token: #"+j.token+(amt?"\n💰 Estimate: ₹"+amt:"")+payIn+"\n\nWe'll keep you updated. Thank you for choosing Cityikon Mobiles!"+disc+sig;
   // --- Short plain-text SMS (no emoji / no ₹ so it stays 1 message, number visible) ---
   var est=+j.estimate||0, fin=+j.finalCharge||0, bal=Math.max(0,est-adv);
   var shop="Cityikon Mobiles", tel=" Call 9596547195.";
   var sms;
-  if(j.status==="READY")sms=shop+": Hi "+nm+", your "+dev+" (Token #"+j.token+") is ready for pickup."+tel;
+  if(j.status==="READY")sms=shop+": Hi "+nm+", your "+dev+" (Token #"+j.token+") is ready for pickup."+(due?" To pay: Rs."+due+".":"")+tel;
+  else if(j.status==="DELIVERED"&&j.notRepaired)sms=shop+": Hi "+nm+", your "+dev+" (Token #"+j.token+") has been given back without repair."+(adv>fin0?" Given back Rs."+(adv-fin0)+".":"")+(fin0?" Charge Rs."+fin0+".":"")+tel;
+  else if(back&&j.status==="RECEIVED")sms=shop+": Hi "+nm+", we received your "+dev+" again. Token #"+j.token+". Already paid Rs."+back+(due?", extra to pay Rs."+due:"")+"."+tel;
   else if(j.status==="DELIVERED")sms=shop+": Thank you "+nm+"! Your "+dev+" (Token #"+j.token+") has been delivered. Total Rs."+fin+"."+tel;
   else if(j.status==="WAITING PART")sms=shop+": Hi "+nm+", we are arranging the part for your "+dev+" (Token #"+j.token+") and will resume soon."+tel;
   else if(j.status==="IN PROGRESS")sms=shop+": Hi "+nm+", your "+dev+" (Token #"+j.token+") is now being repaired. We will update you."+tel;
-  else sms=shop+": Hi "+nm+", we received your "+dev+" for repair. Token #"+j.token+". Estimate Rs."+est+(adv?(", Advance Rs."+adv+", Balance Rs."+bal):"")+"."+tel;
+  else sms=shop+": Hi "+nm+", we received your "+dev+" for repair. Token #"+j.token+(est?". Estimate Rs."+est:"")+(adv?((est?", ":". ")+"Advance Rs."+adv+(est?", Balance Rs."+bal:"")):"")+"."+tel;
   _msgIntl=intl;_msgDigits=digits;_msgText=msg;_smsText=sms;return true;
 }
 /* SMS fires now (free, priority); WhatsApp opens when you return to the app from SMS */
