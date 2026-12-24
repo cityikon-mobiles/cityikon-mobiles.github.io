@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v34">
+<meta name="ver" content="v35">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -576,7 +576,7 @@
     <div id="uDlBox"><div id="uDlList"></div>
       <div id="uDlNew" hidden><div class="field"><label for="uDName">Dealer or shop name</label><input id="uDName" placeholder="e.g. Salman Traders"></div><div class="u-row2"><div class="field"><label for="uDPh">Phone</label><input id="uDPh" inputmode="tel" placeholder="98xxxxxxxx"></div><div class="field"><label for="uDAddr">Address</label><input id="uDAddr" placeholder="Town"></div></div>
       <button type="button" class="u-btn" onclick="uDlUse()">Use this dealer</button></div>
-      <div class="dl-old" id="uOldBox_f" hidden><div class="dl-h">Or make someone you bought from before a dealer:</div><input class="u-search" id="uOldQ_f" placeholder="Search name, phone or town" oninput="uOldDraw('f')"><div id="uOldL_f"></div></div></div>
+      <div class="dl-old" id="uOldBox_f" hidden><input class="u-search" id="uOldQ_f" placeholder="Search old sellers to add" aria-label="Search old sellers to add as dealer" oninput="uOldDraw('f')"><div id="uOldL_f"></div></div></div>
     </div>
     <div class="u-fcard" id="uSecPhone"><div class="u-sec">📱 Phone details</div>
     <button type="button" class="dl-add" id="uDlSame" onclick="uDlAgain()" hidden></button>
@@ -617,7 +617,7 @@
 </section>
 <section id="udealers" class="screen">
   <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1>Dealers</h1></div></div></div>
-  <div class="u-wrap"><div id="uDealersBody"></div><div class="dl-old" id="uOldBox_l" hidden><div class="dl-h">Make someone you bought from before a dealer:</div><input class="u-search" id="uOldQ_l" placeholder="Search name, phone or town" oninput="uOldDraw('l')"><div id="uOldL_l"></div></div></div>
+  <div class="u-wrap"><div id="uDealersBody"></div><div class="dl-old" id="uOldBox_l" hidden><input class="u-search" id="uOldQ_l" placeholder="Search old sellers to add" aria-label="Search old sellers to add as dealer" oninput="uOldDraw('l')"><div id="uOldL_l"></div></div></div>
 </section>
 <section id="udealer" class="screen">
   <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('udealers')">←</button><div><h1>Dealer</h1></div></div></div>
@@ -835,9 +835,9 @@ function uOld(D){var live={},by={},L=[];D.forEach(function(d){if(!d.gone)d.list.
     if(c>o.at){o.at=c;o.name=r.seller;o.ph=r.sellerPh||"";o.addr=r.sellerAddr||""}o.list.push(r)});
   return L.sort(function(a,b){return b.list.length-a.list.length||b.at-a.at})}
 var _old={f:[],l:[]};
-/* Five people, the most frequent first; the search looks through all. Returns how many there are. */
-function uOldDraw(w){var all=uOld(uDealers()),q=qText("uOldQ_"+w),L=q?all.filter(function(o){return qHit(q,[o.name,o.addr],[o.ph])}):all,n=L.length,k=q?20:5;_old[w]=L.slice(0,k);$("uOldBox_"+w).hidden=!all.length;$("uOldQ_"+w).hidden=all.length<=5;
-  $("uOldL_"+w).innerHTML=_old[w].map(function(o,i){return uDlRow(o,"uOldTap('"+w+"',"+i+")",uPhones(o.list.length))}).join("")+(n>k?'<div class="dl-h">'+(n-k)+' more. '+(q?"Type more of the name.":"Search above.")+'</div>':!n&&q?'<div class="dl-h">Nobody found.</div>':"");return all.length}
+/* Names show only while searching. Returns how many old sellers there are. */
+function uOldDraw(w){var all=uOld(uDealers()),q=qText("uOldQ_"+w),L=q?all.filter(function(o){return qHit(q,[o.name,o.addr],[o.ph])}):[],n=L.length,k=20;_old[w]=L.slice(0,k);$("uOldBox_"+w).hidden=!all.length;
+  $("uOldL_"+w).innerHTML=_old[w].map(function(o,i){return uDlRow(o,"uOldTap('"+w+"',"+i+")",uPhones(o.list.length))}).join("")+(n>k?'<div class="dl-h">'+(n-k)+' more. Type more of the name.</div>':!n&&q?'<div class="dl-h">Nobody found.</div>':"");return all.length}
 function uOldTap(w,i){var o=_old[w][i];if(!o)return;var d=uDlMake(o);if(w==="f")uDlSet(d);else $("uOldQ_l").value=""}
 /* Saved at once on all his phones; what was written on each purchase stays as it was. */
 function uDlMake(o){var had=o.list.filter(function(r){return r.dealer&&typeof r.dealer==="string"})[0],id=had?had.dealer:uDlId();uDlWrite(null,o.list,{dealer:id,dealerAt:Math.max(Date.now(),1+o.list.reduce(function(a,r){return Math.max(a,+r.dealerOff||0)},0))},o.name+" is a dealer now ✓");return {id:id,name:o.name,ph:o.ph,addr:o.addr}}
@@ -870,7 +870,7 @@ function uDlFresh(){var L=uDealers().filter(function(d){return !d.gone}),b=$("uD
 function uDlPage(id){_dlCur=String(id||"");_dlN=60;go("udealer")}
 function uDlDraw(s){
   if(s==="udealers"){_dlPg=uDealers().filter(function(d){return !d.gone});
-    $("uDealersBody").innerHTML=_dlPg.length?_dlPg.map(function(d,i){return uDlRow(d,"uDlPage(_dlPg["+i+"].id)",uPhones(d.list.length)+(d.day?"<br>"+esc(uFmtDate(d.day)):""))}).join(""):'<div class="u-empty"><div class="big">🤝</div>No dealers yet.<br>Choose one below, or add a used phone and tap Dealer.</div>';uOldDraw("l");return}
+    $("uDealersBody").innerHTML=_dlPg.length?_dlPg.map(function(d,i){return uDlRow(d,"uDlPage(_dlPg["+i+"].id)",uPhones(d.list.length)+(d.day?"<br>"+esc(uFmtDate(d.day)):""))}).join(""):'<div class="u-empty"><div class="big">🤝</div>No dealers yet.<br>Search an old seller below, or add a used phone and tap Dealer.</div>';uOldDraw("l");return}
   var d=uDlBy(_dlCur),h="";if(!d){$("uDealerBody").innerHTML='<div class="u-empty">This dealer has no phones on record.</div>';return}
   var L=d.list.slice().sort(function(a,b){return (b.buyDate||"")<(a.buyDate||"")?-1:(b.buyDate||"")>(a.buyDate||"")?1:(+b.createdAt||0)-(+a.createdAt||0)}),sold=L.filter(function(r){return r.status==="sold"}),ret=L.filter(function(r){return r.status==="returned"}),pr=sold.reduce(function(a,r){return a+(+r.sellP||0)-(+r.buyP||0)},0),mo=uToday().slice(0,7),M=L.filter(function(r){return String(r.buyDate||"").slice(0,7)===mo});
   h='<div class="u-dsec"><div class="u-lead">'+esc(d.name||"No name")+'</div>'+(d.ph?uDl("Phone",esc(d.ph)):"")+(d.addr?uDl("Address",esc(d.addr)):"")+uDl("This month",uPhones(M.length)+", "+uMoney(uSum(M)))+uDl("Bought in all",uPhones(L.length)+", "+uMoney(uSum(L)))+uDl("In stock",L.length-sold.length-ret.length)+uDl("Sold",sold.length+(sold.length?(pr<0?", loss ":", profit ")+uMoney(Math.abs(pr)):""))+(ret.length?uDl("Given back",ret.length):"")+'</div>'+
