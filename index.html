@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v32">
+<meta name="ver" content="v33">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -222,8 +222,27 @@
 #uform .u-acts button{flex:1;width:auto;margin:0;min-height:52px;font-size:15px;padding:8px 10px}
 .u-imeibtn{width:100%;border:0;border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;color:#4f46e5;background:#eef2ff;margin-bottom:12px}
 .u-recbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;margin-bottom:12px}
+/* Bought from: customer or dealer */
+#uform .u-seg{display:flex;gap:6px;background:#e6fbf6;border-radius:14px;padding:5px;margin-top:10px}
+#uform .u-seg button{flex:1;min-height:46px;border:0;border-radius:11px;background:none;color:#0f766e;font-size:15px;font-weight:700}
+#uform .u-seg button[aria-pressed=true]{background:#0d9488;color:#fff;box-shadow:0 2px 6px rgba(13,148,136,.3)}
+#uform.dl #uSecSeller,#uform.dl:not(.dlm) #uSecPay,#uform.dl:not(.dlm) #uSecPhotos,#uform.dl:not(.hid) .idp,#uform.dlp #uSecPhone,#uform.dlp #uSecPay,#uform.dlp #uSecPhotos,#uform.dlp #uActs,#uform.dlp #uDlMore,#uform.dlp #uDlDay,#uform:not(.dl) #uDlMore,#uform:not(.dl) #uDlDay,#uform:not(.dl) #uDlBox,#uform:not(.dl) #uDlSame,#uform.dlm #uDlMore{display:none}
+#uform.dl:not(.dlp) #uFromBox{border-bottom:0;padding-bottom:0}
+.dl-row{display:flex;width:100%;align-items:center;gap:12px;text-align:left;border:1.5px solid #b5e3dc;background:#fff;border-radius:14px;padding:11px 13px;margin-top:9px;color:#1f2937;font-size:16px;min-height:58px}
+.dl-row>span{flex:1;min-width:0}.dl-row b{display:block;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-row small{display:block;color:#64748b;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-row i{font-style:normal;flex:none;color:#0f766e;font-size:13px;font-weight:700}
+.dl-row.on{background:#e6fbf6}.dl-row.on button{flex:none;min-height:44px;border:1.5px solid #14b8a6;background:#fff;color:#0f766e;font-weight:700;font-size:14px;border-radius:11px;padding:0 14px}
+.dl-add{width:100%;min-height:50px;border:1.5px dashed #14b8a6;background:#fff;color:#0f766e;font-weight:700;font-size:15px;border-radius:14px;margin-top:9px}
+.dl-h{font-size:13.5px;color:#64748b;margin:16px 2px 0}
+.dl-day{margin-top:22px}.dl-day h3{font-size:15px;margin:0 0 4px;color:#0f766e}.dl-day div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e8ecf2;font-size:14.5px}
+.dl-day div span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-top{display:flex;gap:8px;margin-bottom:12px}.dl-top .u-search{margin-bottom:0;flex:1;min-width:0}
+.dl-top button{flex:none;border:1.5px solid #b5e3dc;background:#fff;color:#0f766e;font-weight:700;font-size:14px;border-radius:12px;padding:0 13px;min-height:44px}
+.dl-top button[hidden]{display:none}
+.dl-dt{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:#475569;margin:16px 4px 8px}
 /* Used tab — its own teal identity */
-#uhome .hdr,#uform .hdr,#udetail .hdr,#usell .hdr,#urecover .hdr{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+#uhome .hdr,#uform .hdr,#udetail .hdr,#udealers .hdr,#udealer .hdr,#usell .hdr,#urecover .hdr{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 #phome .hdr,#pedit .hdr,#pdetail .hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
 .repmenu{position:fixed;left:14px;bottom:calc(62px + env(safe-area-inset-bottom));width:210px;max-width:72%;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:60;overflow:hidden}
 .repmenu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:#fff;padding:15px 17px;font-size:15.5px;font-weight:600;color:#1f2937;text-align:left}
@@ -265,7 +284,7 @@
 .u-tabs button.on{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 .u-fab{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 18px rgba(13,148,136,.4)}
 .u-btn{background:linear-gradient(135deg,#14b8a6,#0d9488)}
-#udetail .menuBtn,#urecover .menuBtn{margin-left:0;flex:none}
+#udetail .menuBtn,#udealers .menuBtn,#udealer .menuBtn,#urecover .menuBtn{margin-left:0;flex:none}
 #phome .fab{background:linear-gradient(135deg,#7c3aed,#5b21b6);box-shadow:0 10px 22px rgba(91,33,182,.35)}
 .tabbar button.on[onclick*="uhome"]{color:#0d9488}
 /* slim top and bottom */
@@ -545,25 +564,33 @@
     <div class="u-sum"><div class="u-sc"><div class="n" id="uStock">0</div><div class="l">In stock</div></div><div class="u-sc"><div class="n" id="uValue">₹0</div><div class="l">Stock value</div></div><div class="u-sc" onclick="uPickMonth()" style="cursor:pointer;position:relative"><div class="n" id="uProfit">₹0</div><div class="l" id="uProfitLbl">Profit (mo) ▾</div><input type="month" id="uMonthPick" onchange="uMonthChanged(this.value)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:50%;bottom:0"></div></div>
   </div>
   <div class="u-tabs"><button id="uTabStock" class="on" onclick="uSetTab('stock')">In Stock<span class="u-n" id="uNStock">0</span></button><button id="uTabRet" onclick="uSetTab('returned')">Returned<span class="u-n" id="uNRet">0</span></button><button id="uTabAll" onclick="uSetTab('all')">All<span class="u-n" id="uNAll">0</span></button><button id="uTabSold" onclick="uSetTab('sold')">Sold<span class="u-n" id="uNSold">0</span></button></div>
-  <div class="u-wrap"><input class="u-search" id="uSearch" placeholder="Search IMEI, model, name…" oninput="urender()"><div id="uList"></div></div>
+  <div class="u-wrap"><div class="dl-top"><input class="u-search" id="uSearch" placeholder="Search IMEI, model, name…" oninput="urender()"><button type="button" id="uDlBtn" onclick="go('udealers')" hidden>🤝 Dealers</button></div><div id="uList"></div></div>
   <button class="u-fab" onclick="uOpenAdd()">+</button>
 </section>
 <section id="uform" class="screen">
   <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1 id="uFormTitle">Add Used Phone</h1></div></div></div>
   <div class="u-wrap">
-    <div class="u-fcard"><div class="u-sec">📱 Phone details</div>
+    <div class="u-fcard" id="uFromBox"><div class="u-sec">Bought from</div>
+    <div class="u-seg"><button type="button" id="uFromC" aria-pressed="true" onclick="uFrom('c',1)">👤 Customer</button><button type="button" id="uFromD" aria-pressed="false" onclick="uFrom('d',1)">🤝 Dealer</button></div>
+    <div id="uDlBox"><div id="uDlList"></div>
+      <div id="uDlNew" hidden><div class="field"><label for="uDName">Dealer or shop name</label><input id="uDName" placeholder="e.g. Salman Traders"></div><div class="u-row2"><div class="field"><label for="uDPh">Phone</label><input id="uDPh" inputmode="tel" placeholder="98xxxxxxxx"></div><div class="field"><label for="uDAddr">Address</label><input id="uDAddr" placeholder="Town"></div></div>
+      <button type="button" class="u-btn" onclick="uDlUse()">Use this dealer</button></div></div>
+    </div>
+    <div class="u-fcard" id="uSecPhone"><div class="u-sec">📱 Phone details</div>
+    <button type="button" class="dl-add" id="uDlSame" onclick="uDlAgain()" hidden></button>
     <div class="u-row2"><div class="field"><label>Brand</label><input id="uBrand" placeholder="Samsung"></div><div class="field"><label>Model</label><input id="uModel" placeholder="Galaxy A14"></div></div>
     <div class="field"><label>IMEI</label><div class="u-irow"><input id="uImei" inputmode="numeric" placeholder="15-digit IMEI" oninput="uImeiLive()"><button type="button" onclick="uKym()">KYM check</button></div></div>
     <div class="u-imei"><span id="uImeiMsg"></span></div>
     <div class="field"><label>Condition / notes</label><textarea id="uCond" placeholder="Scratches, battery, box…"></textarea></div>
     <div class="u-row2"><div class="field"><label>Buy price ₹</label><input id="uBuy" inputmode="numeric" placeholder="8000"></div><div class="field"><label>Buy date</label><input id="uBuyDate" type="date"></div></div>
     </div>
-    <div class="u-fcard"><div class="u-sec">👤 Seller details</div>
+    <div class="u-fcard" id="uSecSeller"><div class="u-sec">👤 Seller details</div>
     <div class="u-row2"><div class="field"><label>Seller name</label><input id="uSeller" placeholder="Seller name"></div><div class="field"><label>Father's name</label><input id="uSellerFather" placeholder="Father's name"></div></div>
     <div class="u-row2"><div class="field"><label>Seller phone</label><input id="uSellerPh" inputmode="tel" placeholder="98xxxxxxxx"></div><div class="field"><label>Alternative number</label><input id="uSellerAlt" inputmode="tel" placeholder="Alt. phone"></div></div>
     <div class="field"><label>Address</label><input id="uSellerAddr" placeholder="Village / town"></div>
     </div>
-    <div class="u-fcard"><div class="u-sec">💳 Payment</div>
+    <button type="button" class="dl-add" id="uDlMore" onclick="uDlOpen()"></button>
+    <div class="u-fcard" id="uSecPay"><div class="u-sec">💳 Payment</div>
     <div class="field"><select id="uPayType" class="u-sel" aria-label="Payment" onchange="uTogglePay()"><option>Cash</option><option>Exchange</option><option>Part-exchange + cash</option><option>UPI / Bank</option></select></div>
     <div id="uExchBox" style="display:none;background:#e6fbf6;border:2px solid #14b8a6;border-radius:14px;padding:0 12px 2px;margin-bottom:13px;box-shadow:0 3px 12px rgba(20,184,166,.22);overflow:hidden">
       <div style="background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:0 -12px 13px;padding:11px 14px">↩️ Phone you gave in exchange</div>
@@ -574,16 +601,25 @@
       <div class="field"><label>Bill photo</label><div class="u-photos" id="uPh_bill"></div></div>
     </div>
     </div>
-    <div class="u-fcard"><div class="u-sec">📷 Photos</div><div class="u-pgrid">
+    <div class="u-fcard" id="uSecPhotos"><div class="u-sec">📷 Photos</div><div class="u-pgrid">
     <div class="field"><label>Phone condition</label><div class="u-photos" id="uPh_cond"></div></div>
-    <div class="field"><label>Seller</label><div class="u-photos" id="uPh_cust"></div></div>
-    <div class="field"><label>Seller ID (Aadhaar)</label><div class="u-photos" id="uPh_id"></div></div>
-    <div class="field"><label>Alternate ID (parent)</label><div class="u-photos" id="uPh_altid"></div></div></div>
+    <div class="field idp"><label>Seller</label><div class="u-photos" id="uPh_cust"></div></div>
+    <div class="field idp"><label>Seller ID (Aadhaar)</label><div class="u-photos" id="uPh_id"></div></div>
+    <div class="field idp"><label>Alternate ID (parent)</label><div class="u-photos" id="uPh_altid"></div></div></div>
     </div>
-    <div class="u-acts"><button type="button" id="uSaveMoreBtn" onclick="uSave(true)" style="background:#e6fbf6;border:1.5px solid #b5e3dc;border-radius:13px;color:#0f766e;font-weight:700;cursor:pointer">Save &amp; add another</button><button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button></div>
+    <div class="u-acts" id="uActs"><button type="button" id="uSaveMoreBtn" onclick="uSave(true)" style="background:#e6fbf6;border:1.5px solid #b5e3dc;border-radius:13px;color:#0f766e;font-weight:700;cursor:pointer">Save &amp; add another</button><button class="u-btn" id="uSaveBtn" onclick="uSave()">Save</button></div>
+    <div class="dl-day" id="uDlDay"></div>
     <input type="file" id="uFileGal" accept="image/*" style="display:none" onchange="uOnFile(event)">
     <input type="file" id="uFileCam" accept="image/*" capture="environment" style="display:none" onchange="uOnFile(event)">
   </div>
+</section>
+<section id="udealers" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1>Dealers</h1></div></div></div>
+  <div class="u-wrap" id="uDealersBody"></div>
+</section>
+<section id="udealer" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('udealers')">←</button><div><h1>Dealer</h1></div></div></div>
+  <div class="u-wrap" id="uDealerBody"></div>
 </section>
 <section id="udetail" class="screen">
   <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1>Phone Details</h1></div></div></div>
@@ -656,9 +692,9 @@ function $(id){return document.getElementById(id)}
 var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
 /* Each opened form has a number. A late answer from the server never touches a newer form, and a saved form does not reopen with Back. */
 var FORMHOME={edit:"home",pedit:"phome",uform:"uhome",usell:"uhome"},_fd={},_seq=0,uShown="",uSellId="";
-function formOpen(s){if(!FORMHOME[s])return;_seq++;_fd[s]=0;if(s==="uform"){var b=$("uSaveBtn"),c=$("uSaveMoreBtn");b.disabled=false;b.textContent="Save";if(c)c.disabled=false}}
+function formOpen(s){if(!FORMHOME[s])return;_seq++;_fd[s]=0;if(s==="uform"){var b=$("uSaveBtn"),c=$("uSaveMoreBtn");b.disabled=false;b.textContent=uSaveLbl();if(c)c.disabled=false}}
 function formDone(s,q){if(q!==_seq)return false;_fd[s]=1;return _ckCur===s}
-function _ckShow(s){if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
+function _ckShow(s){if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(_ckCur==="uform"&&s!=="uform")_dlNext="";if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="udealers"||s==="udealer")uDlDraw(s);if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
 document.querySelectorAll("input:not([type]),input[type=text],input[type=tel],textarea").forEach(function(e){if(e.maxLength<0&&e.id!=="cfgText")e.maxLength=e.tagName==="TEXTAREA"?3000:300});
 /* Search: "#1006", "98765 43210" and names, wherever they are written. */
 function qText(id){return ($(id).value||"").trim().toLowerCase().replace(/#\s*/g,"")}
@@ -669,20 +705,20 @@ var OTHERS='<div class="alsoIn">Also found in the other lists</div>';
 /* A phone number that cannot be right: says how many digits it has. */
 function telBad(v){var d=String(v||"").replace(/\D/g,"").replace(/^0+/,"");if(d.length===12&&d.slice(0,2)==="91")d=d.slice(2);return !d||d.length===10||/^\s*(\+|00)(?!91)/.test(String(v))?0:d.length}
 /* A new form that was left half-written comes back with the next +. It is kept on this phone only, until it is saved or thrown away. */
-var DRAFT_F={uform:["uBrand","uModel","uImei","uCond","uBuy","uBuyDate","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr","uPayType","uExchType","uExchModel","uExchValue","uExchImei"],edit:["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fAdv","fNotes"]},_typed={},_sid=Math.random().toString(36).slice(2)+".",_uSaveWarn="",_jobWarn="";
+var DRAFT_F={uform:["uBrand","uModel","uImei","uCond","uBuy","uBuyDate","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr","uPayType","uExchType","uExchModel","uExchValue","uExchImei","uDName","uDPh","uDAddr"],edit:["fName","fPhone","fBrand","fImei","fPass","fFault","fEst","fAdv","fNotes"]},_typed={},_sid=Math.random().toString(36).slice(2)+".",_uSaveWarn="",_jobWarn="";
 function draftKey(s){try{return "ck_draft_"+s+"_"+auth.currentUser.uid}catch(e){return ""}}
 function draftGet(s){try{return JSON.parse(localStorage.getItem(draftKey(s))||"null")}catch(e){return null}}
 function draftDrop(s){try{localStorage.removeItem(draftKey(s))}catch(e){}}
 function draftGone(s,q){var d=draftGet(s);if(d&&d.q===_sid+q)draftDrop(s);if(q===_seq)_typed[s]=0}
 function draftKeep(s){if(!DRAFT_F[s]||_fd[s]||(s==="uform"?ueditId:editId)||!draftKey(s))return;if(s==="edit")readParts();
   var ph=s==="uform"?ustaged:editPhotos;if(!_typed[s]&&!ph.length&&!(s==="edit"&&(editUsedParts.length||editParts.length))){draftGone(s,_seq);return}
-  var d={q:_sid+_seq,f:{},ph:ph};DRAFT_F[s].forEach(function(k){d.f[k]=$(k).value});if(s==="edit"){d.parts=editParts;d.used=editUsedParts}else d.link=uLinked.buy;
+  var d={q:_sid+_seq,f:{},ph:ph};DRAFT_F[s].forEach(function(k){d.f[k]=$(k).value});if(s==="edit"){d.parts=editParts;d.used=editUsedParts}else{d.link=uLinked.buy;if(_dlOn){d.dl=1;d.deal=_deal;d.isNew=!$("uDlNew").hidden}}
   try{localStorage.setItem(draftKey(s),JSON.stringify(d))}catch(e){if(s==="uform"){d.ph=[];d.lost=ph.length}try{localStorage.setItem(draftKey(s),JSON.stringify(d))}catch(x){}}}
 function draftBar(s,d){var o=$("dBar_"+s);if(o)o.remove();if(!d)return;o=document.createElement("div");o.id="dBar_"+s;o.className="dBar";var t=document.createElement("span"),b=document.createElement("button");
   t.textContent="Not saved last time"+(d.lost?". Take the photos again":"");b.type="button";b.textContent="Start empty";b.onclick=function(){draftDrop(s);if(s==="usell")try{localStorage.removeItem("ck_sell_"+ucur.id)}catch(e){}_ckPop=true;try{s==="usell"?uSellOpen():s==="uform"?uOpenAdd():openAdd()}finally{_ckPop=false}};o.append(t,b);
   var h=$(s).querySelector(s==="edit"?".body":".u-wrap");h.insertBefore(o,h.firstChild)}
 function draftBack(s){var d=draftGet(s);_typed[s]=0;draftBar(s,d&&d.f?d:null);if(!d||!d.f)return;DRAFT_F[s].forEach(function(k){if(d.f[k]!==undefined)$(k).value=d.f[k]});_typed[s]=1;
-  if(s==="uform"){ustaged=Array.isArray(d.ph)?d.ph:[];uLinked.buy=d.link||null;uTogglePay();uLinkShow("buy");uImeiLive();uRenderStaged()}
+  if(s==="uform"){ustaged=Array.isArray(d.ph)?d.ph:[];uLinked.buy=d.link||null;uTogglePay();uLinkShow("buy");uImeiLive();uRenderStaged();_deal=d.deal&&d.deal.name?d.deal:null;uFrom(d.dl?"d":"c");if(d.dl&&!_deal&&d.isNew)uDlNewShow()}
   else{editPhotos=Array.isArray(d.ph)?d.ph:[];editParts=Array.isArray(d.parts)?d.parts:[];editUsedParts=(Array.isArray(d.used)?d.used:[]).filter(function(u){return u&&byId(pall,u.id)});calcBal();renderParts();renderUsedParts();drawPhotoRow()}
   draftKeep(s)}
 document.addEventListener("input",function(e){var f=e.target.closest&&e.target.closest("#uform,#edit");if(f){_typed[f.id]=1;_uSaveWarn=_jobWarn=""}},true);
@@ -756,12 +792,100 @@ function urender(){
     var right=(r.status==="sold")?'<span class="u-pill sold">SOLD</span><div class="u-pr profit"'+((+r.sellP||0)<(+r.buyP||0)?' style="color:#e53935">':'>+')+uMoney((+r.sellP||0)-(+r.buyP||0))+'</div>':(r.status==="returned")?'<span class="u-pill ret">RETURNED</span><div class="u-pr">'+uMoney(r.buyP)+'</div>':'<span class="u-pill stock">STOCK</span><div class="u-pr">'+uMoney(r.buyP)+'</div>';
     html+='<div class="u-card" onclick="uOpenDetail(\''+jsq(r.id)+'\')"><div class="u-thumb">'+(th?'<img src="'+esc(th)+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><div class="s">'+sub+'</div></div><div class="u-right">'+right+'</div></div>';
   });}
-  $("uList").innerHTML=html;
+  $("uList").innerHTML=html;uDlFresh();
 }
+/* Dealers. Each bought phone carries its dealer's id; name, phone and address are its ordinary seller fields, so bills, search and messages work as always.
+   The newest details win. Older phones bought from the same phone number are counted with the dealer too. */
+var _dlOn=false,_deal=null,_dlCust=null,_dlSame=null,_dlNext="",_dlCur="",_dlN=60,_dlRows=[],_dlSug=[],_dlPg=[];
+function uSaveLbl(){return _dlOn&&!ueditId?"Save and finish":"Save"}
+function uTel(v){var d=String(v||"").replace(/\D/g,"");return d.length>=10?d.slice(-10):""}
+function uDealers(){var by={},tel={},L=[];
+  uall.forEach(function(r){var k=r.dealer;if(!k||typeof k!=="string")return;k=" "+k;var t=+r.dealerAt||+r.createdAt||0,d=by[k];
+    if(!d){d=by[k]={id:r.dealer,ids:[r.dealer],t:-1,off:0,name:"",ph:"",addr:"",list:[]};L.push(d)}
+    if(t>d.t){d.t=t;d.name=r.seller||"";d.ph=r.sellerPh||"";d.addr=r.sellerAddr||""}d.off=Math.max(d.off,+r.dealerOff||0);d.last=Math.max(d.last||0,+r.createdAt||0)});
+  /* the same dealer typed on two phones at once */
+  L=L.sort(function(a,b){return b.t-a.t}).filter(function(d){var k=uTel(d.ph),o=k&&tel[k];if(!o){if(k)tel[k]=d;return true}o.ids=o.ids.concat(d.ids);o.off=Math.max(o.off,d.off);o.last=Math.max(o.last,d.last);d.ids.forEach(function(i){by[" "+i]=o});return false});
+  uall.forEach(function(r){var d=r.dealer?by[" "+r.dealer]:tel[uTel(r.sellerPh)];if(d)d.list.push(r)});
+  L.forEach(function(d){d.gone=d.off>d.last;d.day=d.list.reduce(function(a,r){return (r.buyDate||"")>a?r.buyDate:a},"")});
+  return L.sort(function(a,b){return b.last-a.last})}
+function uDlBy(id){return uDealers().filter(function(d){return d.ids.indexOf(id)>=0})[0]||null}
+function uPhones(n){return n+(n===1?" phone":" phones")}
+function uSum(l){return l.reduce(function(a,r){return a+(+r.buyP||0)},0)}
+function uDlRow(d,call,right){return '<button type="button" class="dl-row" onclick="'+call+'"><span><b>'+esc(d.name||"No name")+'</b><small>'+esc([d.ph,d.addr].filter(Boolean).join(" · ")||"No phone number")+'</small></span><i>'+right+'</i></button>'}
+function uFrom(m,tap){var on=m==="d",F=["uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"];
+  /* What was typed about a customer comes back if Dealer was tapped by mistake. */
+  if(tap&&on&&!_dlOn){_dlCust=F.map(function(k){return $(k).value});}
+  if(tap&&!on&&_dlOn){if(_dlCust)F.forEach(function(k,i){$(k).value=_dlCust[i]});_dlCust=null}
+  _dlOn=on;$("uFromC").setAttribute("aria-pressed",!on);$("uFromD").setAttribute("aria-pressed",on);$("uform").classList.remove("dlm");
+  if(on&&_deal)uDlFill();uDlForm()}
+function uDlFill(){$("uSeller").value=_deal.name;$("uSellerPh").value=_deal.ph||"";$("uSellerAddr").value=_deal.addr||"";$("uSellerFather").value=$("uSellerAlt").value=""}
+/* Draws the dealer part of the buying form. */
+function uDlForm(){var f=$("uform").classList;f.toggle("dl",_dlOn);f.toggle("dlp",_dlOn&&!_deal);$("uDlNew").hidden=true;var b=$("uSaveBtn");if(!b.disabled)b.textContent=uSaveLbl();
+  var s=$("uDlSame");s.hidden=!(_dlOn&&_deal&&_dlSame&&!ueditId);if(!s.hidden)s.textContent="🔁 Same again: "+uName(_dlSame)+(_dlSame.buyP?", "+uMoney(_dlSame.buyP):"");
+  if(!_dlOn)return;var h="";
+  if(_deal)h='<div class="dl-row on"><span><b>'+esc(_deal.name)+'</b><small>'+esc([_deal.ph,_deal.addr].filter(Boolean).join(" · ")||"No phone number")+'</small></span><button type="button" onclick="uDlChange()">Change</button></div>';
+  else{var D=uDealers();_dlRows=D.filter(function(d){return !d.gone});_dlSug=uDlGuess(D);
+    h=_dlRows.map(function(d,i){return uDlRow(d,"uDlPick("+i+")",uPhones(d.list.length))}).join("")+'<button type="button" class="dl-add" id="uDlAddB" onclick="uDlNewShow()">+ New dealer</button>'+
+      (_dlSug.length?'<div id="uDlSug"><div class="dl-h">You bought from them more than once. Tap one to make it a dealer:</div>'+_dlSug.map(function(d,i){return uDlRow(d,"uDlPick("+i+",1)",uPhones(d.n))}).join("")+'</div>':"")}
+  $("uDlList").innerHTML=h;if(!_deal&&!_dlRows.length&&!_dlSug.length)uDlNewShow();uDlLook();uDlDay()}
+/* Sellers with a phone number who already sold two or more phones to the shop. */
+function uDlGuess(D){var t={},n={},L=[];D.forEach(function(d){t[uTel(d.ph)]=1});
+  uall.forEach(function(r){var k=uTel(r.sellerPh);if(!k||r.dealer||t[k]||!r.seller)return;if(!n[k]){n[k]={name:r.seller,ph:r.sellerPh,addr:r.sellerAddr||"",n:0,at:+r.createdAt||0};L.push(n[k])}else if((+r.createdAt||0)>n[k].at){n[k].name=r.seller;n[k].ph=r.sellerPh;n[k].addr=r.sellerAddr||"";n[k].at=+r.createdAt||0}n[k].n++});
+  return L.filter(function(x){return x.n>1}).sort(function(a,b){return b.n-a.n}).slice(0,4)}
+function uDlId(){return "d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function uDlSet(d){_deal=d;uDlFill();uDlForm();window.scrollTo(0,0)}
+function uDlPick(i,g){var d=(g?_dlSug:_dlRows)[i];if(!d)return;uDlSet({id:g?uDlId():d.id,name:d.name,ph:d.ph,addr:d.addr})}
+function uDlChange(){_deal=null;uDlForm()}
+function uDlNewShow(){$("uDlNew").hidden=false;["uDlAddB","uDlSug"].forEach(function(k){if($(k))$(k).hidden=true});try{$("uDName").focus()}catch(e){}}
+function uDlUse(){var n=$("uDName").value.trim(),p=$("uDPh").value.trim(),a=$("uDAddr").value.trim(),k=uTel(p),t=telBad(p);
+  if(!n){toast("Write the dealer's name");$("uDName").focus();return}if(t){toast("The phone number has "+t+" digits");$("uDPh").focus();return}
+  var o=uDealers().filter(function(d){return k&&uTel(d.ph)?uTel(d.ph)===k:d.name.trim().toLowerCase()===n.toLowerCase()})[0];
+  uDlSet(o?{id:o.id,name:o.gone?n:o.name,ph:o.ph||p,addr:o.addr||a}:{id:uDlId(),name:n,ph:p,addr:a});["uDName","uDPh","uDAddr"].forEach(function(id){$(id).value=""});if(o&&!o.gone)toast("This dealer is already saved: "+o.name)}
+function uDlLook(){var f=$("uform"),b=$("uDlMore");if(!f||!b)return;f=f.classList;f.toggle("hid",ustaged.some(function(p){return p.slot==="cust"||p.slot==="id"||p.slot==="altid"}));
+  var p=$("uPayType").value;if(_dlOn&&(ustaged.length||/exchange/i.test(p)))f.add("dlm");b.textContent="＋ Photos and payment ("+p+")"}
+function uDlOpen(){$("uform").classList.add("dlm")}
+function uDlAgain(){if(!_dlSame)return;$("uBrand").value=_dlSame.brand;$("uModel").value=_dlSame.model;if(_dlSame.buyP)$("uBuy").value=_dlSame.buyP;_typed.uform=1;$("uDlSame").hidden=true;$("uImei").focus()}
+/* What was bought from this dealer on the chosen day. */
+function uDlDay(){var o=$("uDlDay");if(!o)return;if(!_dlOn||!_deal||ueditId){o.innerHTML="";return}var day=$("uBuyDate").value||uToday(),k=uTel(_deal.ph),
+  l=uall.filter(function(r){return r.buyDate===day&&(r.dealer?r.dealer===_deal.id||(k&&uTel(r.sellerPh)===k):k&&uTel(r.sellerPh)===k)});
+  o.innerHTML=l.length?'<h3>'+(day===uToday()?"Today":esc(uFmtDate(day)))+": "+uPhones(l.length)+", "+uMoney(uSum(l))+'</h3>'+l.map(function(r){return '<div><span>'+esc(uName(r)+(r.imei?" · "+String(r.imei).slice(-6):""))+'</span><span>'+uMoney(r.buyP)+'</span></div>'}).join(""):""}
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="uBuyDate")uDlDay()});
+/* A new form started from a dealer's page. A half-typed phone is finished first. */
+function uDlStart(){if(!_dlNext)return;if($("dBar_uform")){toast("Finish this phone first, or tap Start empty");return}var d=uDlBy(_dlNext);_dlNext="";if(!d)return;_deal={id:d.id,name:d.name,ph:d.ph,addr:d.addr};uFrom("d")}
+function uDlAddFrom(){var d=uDlBy(_dlCur);if(!d)return;_dlNext=d.id;uOpenAdd()}
+/* After every change of the records. */
+function uDlFresh(){var L=uDealers().filter(function(d){return !d.gone}),b=$("uDlBtn");if(b){b.hidden=!L.length;b.textContent="🤝 Dealers "+L.length}
+  if(_ckCur==="udealers"||_ckCur==="udealer")uDlDraw(_ckCur);else if(_ckCur==="uform"&&_dlOn)uDlDay()}
+function uDlPage(id){_dlCur=String(id||"");_dlN=60;go("udealer")}
+function uDlDraw(s){
+  if(s==="udealers"){_dlPg=uDealers().filter(function(d){return !d.gone});
+    $("uDealersBody").innerHTML=_dlPg.length?_dlPg.map(function(d,i){return uDlRow(d,"uDlPage(_dlPg["+i+"].id)",uPhones(d.list.length)+(d.day?"<br>"+esc(uFmtDate(d.day)):""))}).join(""):'<div class="u-empty"><div class="big">🤝</div>No dealers yet.<br>Add a used phone and tap Dealer.</div>';return}
+  var d=uDlBy(_dlCur),h="";if(!d){$("uDealerBody").innerHTML='<div class="u-empty">This dealer has no phones on record.</div>';return}
+  var L=d.list.slice().sort(function(a,b){return (b.buyDate||"")<(a.buyDate||"")?-1:(b.buyDate||"")>(a.buyDate||"")?1:(+b.createdAt||0)-(+a.createdAt||0)}),sold=L.filter(function(r){return r.status==="sold"}),ret=L.filter(function(r){return r.status==="returned"}),pr=sold.reduce(function(a,r){return a+(+r.sellP||0)-(+r.buyP||0)},0),mo=uToday().slice(0,7),M=L.filter(function(r){return String(r.buyDate||"").slice(0,7)===mo});
+  h='<div class="u-dsec"><div class="u-lead">'+esc(d.name||"No name")+'</div>'+(d.ph?uDl("Phone",esc(d.ph)):"")+(d.addr?uDl("Address",esc(d.addr)):"")+uDl("This month",uPhones(M.length)+", "+uMoney(uSum(M)))+uDl("Bought in all",uPhones(L.length)+", "+uMoney(uSum(L)))+uDl("In stock",L.length-sold.length-ret.length)+uDl("Sold",sold.length+(sold.length?(pr<0?", loss ":", profit ")+uMoney(Math.abs(pr)):""))+(ret.length?uDl("Given back",ret.length):"")+'</div>'+
+    '<button class="u-btn" onclick="uDlAddFrom()">+ Add phone from this dealer</button>'+(uTel(d.ph)?'<button class="u-btn ghost" onclick="location.href=\'tel:'+uTel(d.ph)+'\'">📞 Call</button>':"")+'<button class="u-btn ghost" onclick="uDlEdit()">✏️ Edit details</button>';
+  var day=null;L.slice(0,_dlN).forEach(function(r){if((r.buyDate||"")!==day){day=r.buyDate||"";var x=L.filter(function(o){return (o.buyDate||"")===day});h+='<div class="dl-dt"><span>'+(day?esc(uFmtDate(day)):"No date")+'</span><span>'+uPhones(x.length)+", "+uMoney(uSum(x))+'</span></div>'}
+    var t=/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:uFirstThumb(r.id),st=r.status==="sold"?["sold","SOLD"]:r.status==="returned"?["ret","RETURNED"]:["stock","STOCK"];
+    h+='<div class="u-card" onclick="uOpenDetail(\''+r.id+'\')"><div class="u-thumb">'+(t?'<img src="'+t+'">':"📱")+'</div><div class="u-mid"><div class="t">'+esc(uName(r))+'</div><div class="s">'+(r.imei?"IMEI "+esc(String(r.imei)):"No IMEI")+'</div></div><div class="u-right"><span class="u-pill '+st[0]+'">'+st[1]+'</span><div class="u-pr">'+uMoney(r.buyP)+'</div></div></div>'});
+  if(L.length>_dlN)h+='<button class="u-btn ghost" onclick="_dlN+=60;uDlDraw(\'udealer\')">Show older phones</button>';
+  h+=d.gone?'':'<button class="u-btn dangr" style="margin-top:18px" onclick="uDlOff()">Remove from the dealer list</button>';
+  $("uDealerBody").innerHTML=h}
+function uDlEdit(){var d=uDlBy(_dlCur);if(!d)return;function f(l,id,t){return '<div class="field"><label>'+l+'</label><input id="'+id+'" maxlength="300" '+t+'></div>'}
+  modal('<h3>Edit dealer</h3><p>The new details go on every phone you bought from this dealer.</p>'+f("Dealer or shop name","xdName","")+f("Phone","xdPh",'inputmode="tel"')+f("Address","xdAddr","")+'<button class="btn brand" id="xdGo" onclick="uDlEditGo()">Save</button><button class="btn ghost" onclick="closeModal()">Cancel</button>');
+  $("xdName").value=d.name;$("xdPh").value=d.ph;$("xdAddr").value=d.addr}
+function uDlEditGo(){var d=uDlBy(_dlCur),n=$("xdName").value.trim(),p=$("xdPh").value.trim(),a=$("xdAddr").value.trim(),t=telBad(p);if(!d){closeModal();return}
+  if(!n){toast("Write the dealer's name");return}if(t){toast("The phone number has "+t+" digits");return}if(n===d.name&&p===d.ph&&a===d.addr){closeModal();return}
+  uDlWrite(d,d.list,{dealer:d.id,seller:n,sellerPh:p,sellerAddr:a,dealerAt:Date.now()},"Saved ✓")}
+function uDlOff(){var d=uDlBy(_dlCur);if(!d)return;modal('<h3>Remove '+esc(d.name)+' from the dealer list?</h3><p>All phones and records stay. If you buy from this dealer again, add the same name and phone number.</p><button class="btn brand" id="xdGo" onclick="uDlOffGo()">Remove</button><button class="btn ghost" onclick="closeModal()">Cancel</button>')}
+function uDlOffGo(){var d=uDlBy(_dlCur);if(!d){closeModal();return}var r=d.list.filter(function(r){return r.dealer})[0];uDlWrite(d,[r],{dealerOff:Math.max(Date.now(),d.last+1)},"Removed from the list. All phones stay",function(){if(_ckCur==="udealer")go("udealers")})}
+/* Many phones are written in parts of 100; the newest details win if the line breaks in between. */
+function uDlWrite(d,l,ch,msg,then){var b=$("xdGo");if(b){if(b.disabled)return;b.disabled=true}toast("Saving…");var parts=[],late=false;for(var i=0;i<l.length;i+=100)parts.push(l.slice(i,i+100));ch.updatedAt=Date.now();
+  parts.reduce(function(p,g){return p.then(function(){var bt=db.batch();g.forEach(function(r){bt.set(col().doc(r.id),ch,{merge:true})});return bt.commit()}).then(function(v){if(v==="late")late=true})},Promise.resolve())
+  .then(function(){closeModal();toast(late?"Saved on this phone. It uploads when the internet is good":msg);if(then)then()}).catch(function(x){if($("xdGo"))$("xdGo").disabled=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
 function uImeiLive(){var v=$("uImei").value.replace(/\D/g,"").slice(0,15);$("uImei").value=v;var m=$("uImeiMsg");if(v.length===0){m.innerHTML="";return}if(v.length<15){m.innerHTML='<span class="u-mut">'+v.length+'/15</span>';return}var d=uall.filter(function(r){return r.imei===v&&r.id!==ueditId}),h=d.filter(uHave)[0],o=d[0];
   m.innerHTML=!iLuhn(v)?'<span class="u-bad">✗ This IMEI is wrong. Check the digits.</span>':h?'<span class="u-bad">⚠ This IMEI is already in your stock: '+esc(uName(h)+(h.seller?", from "+h.seller:""))+'</span>':(o?'<span class="u-mut">You had this phone before: '+esc(uName(o)+(o.status==="sold"?(o.buyer?", sold to "+o.buyer:", sold"):", returned"))+'.</span> ':'')+'<span class="u-ok">✓ Digits are correct.</span> <span class="u-mut">Stolen or blocked? Tap KYM check and read the SMS reply.</span>'}
 function uKym(){var v=$("uImei").value.replace(/\D/g,"");if(v.length!==15){toast("Enter the full 15-digit IMEI");return}window.location.href="sms:14422?body=KYM "+v}
-function uTogglePay(){var b=$("uExchBox");if(b)b.style.display=/exchange/i.test($("uPayType").value)?"block":"none"}
+function uTogglePay(){var b=$("uExchBox");if(b)b.style.display=/exchange/i.test($("uPayType").value)?"block":"none";uDlLook()}
 function uToggleExch2(){["uExch2Box","uExch2Photos"].forEach(function(id){if($(id))$(id).style.display="block"});if($("uExch2Btn"))$("uExch2Btn").style.display="none"}
 function uRemoveExch2(){["uExch2Model","uExch2Value","uExch2Imei"].forEach(function(id){if($(id))$(id).value=""});if($("uExch2Type"))$("uExch2Type").value="Used";["uExch2Box","uExch2Photos"].forEach(function(id){if($(id))$(id).style.display="none"});if($("uExch2Btn"))$("uExch2Btn").style.display="block"}
 var usxStaged=[],uSxSlot="sxcond";
@@ -782,8 +906,8 @@ function uCond1(){return ustaged.filter(function(x){return x.slot==="cond"})[0]}
 function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var L=ustaged,sl=uphotoSlot;uResize(f).then(function(d){if(!d){toast("This photo cannot be read. Take it with the camera, or choose a JPG");return}return miniPic(d).then(function(m){if(L!==ustaged)return;ustaged.push({slot:sl,data:d,mini:m});uRenderStaged()})})}
 /* Tiny copy of a photo for lists. */
 function miniPic(d){return new Promise(function(ok){var i=new Image();i.onload=function(){try{var c=document.createElement("canvas"),z=Math.min(1,112/Math.max(i.width,i.height));c.width=Math.max(1,Math.round(i.width*z));c.height=Math.max(1,Math.round(i.height*z));c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.6))}catch(e){ok("")}};i.onerror=function(){ok("")};i.src=d})}
-function uOpenAdd(){uBase=null;uOpenPh=[];uLinked.buy=null;uLinkShow("buy");ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"].forEach(function(id){$(id).value=""});$("uPayType").value="Cash";$("uExchType").value="Used";$("uExchModel").value="";$("uExchValue").value="";$("uExchImei").value="";uRemoveExch2();uTogglePay();$("uBuyDate").value=uToday();$("uImeiMsg").innerHTML="";uRenderStaged();_uSaveWarn="";go("uform");draftBack("uform")}
-function uOpenEdit(r){draftBar("uform");if(!photosReady(r.id)){toast("Photos are still loading. Try again in a moment");needPhotos(r.id);return}uBase=JSON.parse(JSON.stringify(r));uOpenPh=(uphotos[r.id]||[]).map(function(p){return p.id});uLinked.buy=null;uLinkShow("buy");ueditId=r.id;ucur=r;ustaged=[];$("uFormTitle").textContent="Edit Phone";$("uBrand").value=r.brand||"";$("uModel").value=r.model||"";$("uImei").value=r.imei||"";$("uCond").value=r.cond||"";$("uBuy").value=r.buyP||"";$("uBuyDate").value=r.buyDate||"";$("uSeller").value=r.seller||"";$("uSellerPh").value=r.sellerPh||"";$("uSellerFather").value=r.sellerFather||"";$("uSellerAlt").value=r.sellerAlt||"";$("uSellerAddr").value=r.sellerAddr||"";$("uPayType").value=r.payType||"Cash";$("uExchType").value=r.exchType||"Used";$("uExchModel").value=r.exchModel||"";$("uExchValue").value=r.exchValue||"";$("uExchImei").value=r.exchImei||"";uTogglePay();uImeiLive();(uphotos[r.id]||[]).forEach(function(p){ustaged.push({slot:p.slot,data:p.data,docId:p.id})});uRenderStaged();go("uform")}
+function uOpenAdd(){uBase=null;uOpenPh=[];uLinked.buy=null;uLinkShow("buy");ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"].forEach(function(id){$(id).value=""});$("uPayType").value="Cash";$("uExchType").value="Used";$("uExchModel").value="";$("uExchValue").value="";$("uExchImei").value="";uRemoveExch2();uTogglePay();$("uBuyDate").value=uToday();["uDName","uDPh","uDAddr"].forEach(function(id){$(id).value=""});_deal=_dlCust=_dlSame=null;uFrom("c");$("uImeiMsg").innerHTML="";uRenderStaged();_uSaveWarn="";go("uform");draftBack("uform");uDlStart()}
+function uOpenEdit(r){draftBar("uform");if(!photosReady(r.id)){toast("Photos are still loading. Try again in a moment");needPhotos(r.id);return}uBase=JSON.parse(JSON.stringify(r));uOpenPh=(uphotos[r.id]||[]).map(function(p){return p.id});uLinked.buy=null;uLinkShow("buy");ueditId=r.id;ucur=r;ustaged=[];$("uFormTitle").textContent="Edit Phone";$("uBrand").value=r.brand||"";$("uModel").value=r.model||"";$("uImei").value=r.imei||"";$("uCond").value=r.cond||"";$("uBuy").value=r.buyP||"";$("uBuyDate").value=r.buyDate||"";$("uSeller").value=r.seller||"";$("uSellerPh").value=r.sellerPh||"";$("uSellerFather").value=r.sellerFather||"";$("uSellerAlt").value=r.sellerAlt||"";$("uSellerAddr").value=r.sellerAddr||"";$("uPayType").value=r.payType||"Cash";$("uExchType").value=r.exchType||"Used";$("uExchModel").value=r.exchModel||"";$("uExchValue").value=r.exchValue||"";$("uExchImei").value=r.exchImei||"";uTogglePay();uImeiLive();(uphotos[r.id]||[]).forEach(function(p){ustaged.push({slot:p.slot,data:p.data,docId:p.id})});uRenderStaged();_dlCust=_dlSame=null;_deal=r.dealer?{id:String(r.dealer),name:r.seller||"",ph:r.sellerPh||"",addr:r.sellerAddr||""}:null;uFrom(_deal?"d":"c");go("uform")}
 /* Save a bought phone, and in the same step mark the stock phone given for it as sold. */
 function uSaveWith(ref,rec,gv,shots,was){
   var bt=db.batch();bt.set(ref,rec,{merge:true});
@@ -791,12 +915,12 @@ function uSaveWith(ref,rec,gv,shots,was){
   var rest=uPhotoOps(bt,ref.id,shots,was);
   return bt.commit().then(function(v){return rest.length?Promise.all(rest.map(function(o){return pics().doc().set(o)})).then(function(){return v}):v});
 }
-function uSave(more){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:$("uModel").value.trim(),imei:$("uImei").value.replace(/\D/g,""),cond:$("uCond").value.trim(),buyP:+$("uBuy").value||0,buyDate:$("uBuyDate").value,seller:$("uSeller").value.trim(),sellerPh:$("uSellerPh").value.trim(),sellerFather:$("uSellerFather").value.trim(),sellerAlt:$("uSellerAlt").value.trim(),sellerAddr:$("uSellerAddr").value.trim(),payType:$("uPayType").value,exchType:$("uExchType").value,exchModel:$("uExchModel").value.trim(),exchValue:+$("uExchValue").value||0,exchImei:$("uExchImei").value.replace(/\D/g,"")};if(!rec.brand&&!rec.model){toast("Add at least a brand or model");return}var gv=/exchange/i.test(rec.payType)&&uLinked.buy?uInStock(uLinked.buy):null;if(gv&&!rec.exchValue){toast("Enter the value of the phone you gave");$("uExchValue").focus();return}if(uLinked.buy&&/exchange/i.test(rec.payType)&&!gv){toast("That phone is no longer in stock. Choose again");uUnlink("buy",true);return}
-  var w=[],tb=ueditId?0:telBad(rec.sellerPh),dup=uall.filter(function(r){return rec.imei&&r.imei===rec.imei&&r.id!==ueditId&&uHave(r)})[0];
-  if(rec.imei&&!(ueditId&&uBase&&uBase.imei===rec.imei)){if(!iLuhn(rec.imei))w.push("this IMEI is wrong");else if(dup)w.push("this IMEI is already in your stock ("+uName(dup)+")")}if(tb)w.push("the seller's phone number has "+tb+" digits");
+function uSave(more){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:$("uModel").value.trim(),imei:$("uImei").value.replace(/\D/g,""),cond:$("uCond").value.trim(),buyP:+$("uBuy").value||0,buyDate:$("uBuyDate").value,seller:$("uSeller").value.trim(),sellerPh:$("uSellerPh").value.trim(),sellerFather:$("uSellerFather").value.trim(),sellerAlt:$("uSellerAlt").value.trim(),sellerAddr:$("uSellerAddr").value.trim(),payType:$("uPayType").value,exchType:$("uExchType").value,exchModel:$("uExchModel").value.trim(),exchValue:+$("uExchValue").value||0,exchImei:$("uExchImei").value.replace(/\D/g,"")};if(_dlOn&&!_deal){toast("Choose the dealer first");return}if(_dlOn)rec.dealer=_deal.id;else if(ueditId&&uBase&&uBase.dealer)rec.dealer="";if(!rec.brand&&!rec.model){toast("Add at least a brand or model");return}var gv=/exchange/i.test(rec.payType)&&uLinked.buy?uInStock(uLinked.buy):null;if(gv&&!rec.exchValue){toast("Enter the value of the phone you gave");$("uExchValue").focus();return}if(uLinked.buy&&/exchange/i.test(rec.payType)&&!gv){toast("That phone is no longer in stock. Choose again");uUnlink("buy",true);return}
+  var w=[],tb=ueditId||_dlOn?0:telBad(rec.sellerPh),dup=uall.filter(function(r){return rec.imei&&r.imei===rec.imei&&r.id!==ueditId&&uHave(r)})[0];
+  if(rec.imei&&!(ueditId&&uBase&&uBase.imei===rec.imei)){if(!iLuhn(rec.imei))w.push("this IMEI is wrong");else if(dup)w.push("this IMEI is already in your stock ("+uName(dup)+")")}if(tb)w.push("the seller's phone number has "+tb+" digits");if(_dlOn&&!ueditId&&!rec.imei)w.push("the IMEI is empty");
   w=w.join(" and ");if(w&&_uSaveWarn!==w){_uSaveWarn=w;toast(w.charAt(0).toUpperCase()+w.slice(1)+". Tap Save again to save anyway");return}
-  var b=$("uSaveBtn"),b2=$("uSaveMoreBtn"),q=_seq,edit=ueditId,shots=ustaged.slice(),was=uOpenPh.slice(),base=uBase;
-  function free(){if(q!==_seq)return;b.disabled=false;if(b2)b2.disabled=false;b.textContent="Save"}
+  var b=$("uSaveBtn"),b2=$("uSaveMoreBtn"),q=_seq,edit=ueditId,shots=ustaged.slice(),was=uOpenPh.slice(),base=uBase,same={brand:rec.brand,model:rec.model,buyP:rec.buyP};
+  function free(){if(q!==_seq)return;b.disabled=false;if(b2)b2.disabled=false;b.textContent=uSaveLbl()}
   if(edit&&base&&!byId(uall,edit)){toast("This phone was deleted on another phone");go("uhome");return}
   b.disabled=true;if(b2)b2.disabled=true;b.textContent="Saving…";
   var th=thumbOf(shots,base);if(th!==undefined)rec.thumb=th;
@@ -805,7 +929,7 @@ function uSave(more){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:
   uSaveWith(edit?col().doc(edit):col().doc(),rec,gv,shots,was).then(function(v){
     var msg=v==="late"?"Saved on this phone. It uploads when the internet is good":gv?"Saved ✓ "+uName(gv)+" marked sold":"Saved ✓"+(edit?"":" "+uName(rec)+(rec.buyP?", bought for "+uMoney(rec.buyP):""));if(!edit){draftGone("uform",q);if($("uSearch").value)$("uSearch").value="";if(utab==="sold"||utab==="returned")uSetTab("stock")}free();if(q!==_seq){toast(msg);return}
     if(gv)uUnlink("buy",true);
-    if(more){_seq++;_typed.uform=0;_uSaveWarn="";draftBar("uform");$("uFormTitle").textContent="Add Used Phone";if(/exchange/i.test($("uPayType").value)){$("uPayType").value="Cash";uUnlink("buy",true);uTogglePay()}ueditId=null;uBase=null;uOpenPh=[];ucur=null;ustaged=[];["uBrand","uModel","uImei","uCond","uBuy"].forEach(function(id){if($(id))$(id).value=""});if($("uImeiMsg"))$("uImeiMsg").innerHTML="";uRemoveExch2();uRenderStaged();try{window.scrollTo(0,0)}catch(e){}toast("Saved ✓ — add next phone (seller kept)");if($("uBrand"))$("uBrand").focus()}
+    if(more){_seq++;_typed.uform=0;_uSaveWarn="";draftBar("uform");$("uFormTitle").textContent="Add Used Phone";if(/exchange/i.test($("uPayType").value)){$("uPayType").value="Cash";uUnlink("buy",true);uTogglePay()}ueditId=null;uBase=null;uOpenPh=[];ucur=null;ustaged=[];["uBrand","uModel","uImei","uCond","uBuy"].forEach(function(id){if($(id))$(id).value=""});if($("uImeiMsg"))$("uImeiMsg").innerHTML="";uRemoveExch2();uRenderStaged();try{window.scrollTo(0,0)}catch(e){}if(_dlOn){_dlSame=same;uFrom("d");toast(v==="late"?"Saved on this phone. Add the next phone":"Saved ✓ "+uName(same)+". Add the next phone")}else{toast("Saved ✓ — add next phone (seller kept)");if($("uBrand"))$("uBrand").focus()}}
     else{toast(msg);if(formDone("uform",q))go("uhome")}
   }).catch(function(x){free();if(!x||x.message!=="Plan ended")toast("Not saved"+(q===_seq?"":": "+uName(rec))+". "+errText(x))})}
 /* Adds photo changes to the same save. Removes only photos taken out of this form; one added on another phone stays. */
@@ -815,7 +939,7 @@ function uPhotoOps(bt,pid,shots,was){
   shots.forEach(function(x){if(x.docId)return;var o={_kind:"uphoto",pid:pid,slot:x.slot,data:x.data,createdAt:Date.now()};size+=x.data.length;if(size<8e6)bt.set(pics().doc(),o);else rest.push(o)});return rest}
 function uFmtDate(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
 function uDl(k,v){return '<div class="u-dl"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
-function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}var stay=_ckCur==="udetail"&&uShown===r.id&&$("udetail").classList.contains("active");ucur=r;uShown=r.id;needPhotos(r.id);var ph=uphotos[id]||[];var h="";var pc=r.status==="sold"?"sold":r.status==="returned"?"ret":"stock";var pt=r.status==="sold"?"SOLD":r.status==="returned"?"RETURNED":"IN STOCK";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+pc+'">'+pt+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>Seller</h3>'+uDl("Name",esc(r.seller||"—"))+(r.sellerFather?uDl("Father's name",esc(r.sellerFather)):"")+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAlt?uDl("Alt. phone",esc(r.sellerAlt)):"")+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+(r.payType?uDl("Payment",esc(r.payType)):"")+((/exchange/i.test(r.payType||"")&&r.exchModel)?uDl("Exchanged",esc((r.exchType||"")+" "+r.exchModel)+(r.exchValue?(" · "+uMoney(r.exchValue)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exchImei)?uDl("Exch. IMEI",esc(r.exchImei)):"")+((/exchange/i.test(r.payType||"")&&r.exch2Model)?uDl("Exchanged 2",esc((r.exch2Type||"")+" "+r.exch2Model)+(r.exch2Value?(" · "+uMoney(r.exch2Value)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exch2Imei)?uDl("Exch. 2 IMEI",esc(r.exch2Imei)):"")+'</div>';if(Array.isArray(r.hist)&&r.hist.length)h+='<div class="u-dsec"><h3>Earlier sales</h3>'+r.hist.slice().reverse().map(function(x){return uDl(esc(uFmtDate(x.d)),esc(uMoney(x.p))+" to "+esc(x.b||"—")+(x.t?", "+esc(x.t):"")+"<br>Returned "+esc(uFmtDate(x.r))+(x.h?". "+esc(x.h):""))}).join("")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+(r.sellPay?uDl("Payment",esc(r.sellPay)):"")+(r.warranty?uDl("Guarantee",esc(r.warranty)):"")+(r.swapFor?uDl("Given in place of",esc(r.swapFor)):"")+(r.sellExchModel?uDl("Buyer exchange",esc((r.sellExchType||"")+" "+r.sellExchModel)+(r.sellExchValue?(" · "+uMoney(r.sellExchValue)):"")):"")+(r.sellExchImei?uDl("Exch. IMEI",esc(r.sellExchImei)):"")+(r.sellExch2Model?uDl("Buyer exchange 2",esc((r.sellExch2Type||"")+" "+r.sellExch2Model)+(r.sellExch2Value?(" · "+uMoney(r.sellExch2Value)):"")):"")+(r.sellExch2Imei?uDl("Exch. 2 IMEI",esc(r.sellExch2Imei)):"")+'<div class="u-dl"><span class="k">Profit</span><span class="v profit"'+((+r.sellP||0)<(+r.buyP||0)?' style="color:#e53935"':'')+'>'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Phone condition photos")+uPhotoSec(ph,"cust","Seller photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof")+uPhotoSec(ph,"excond","Exchange phone 1 — condition")+uPhotoSec(ph,"bill","Exchange phone 1 — bill")+uPhotoSec(ph,"ex2cond","Exchange phone 2 — condition")+uPhotoSec(ph,"ex2bill","Exchange phone 2 — bill")+uPhotoSec(ph,"sxcond","Buyer exchange — condition")+uPhotoSec(ph,"sxbill","Buyer exchange — bill")+uPhotoSec(ph,"sx2cond","Buyer exchange 2 — condition")+uPhotoSec(ph,"sx2bill","Buyer exchange 2 — bill");h+='<div style="margin-top:4px">';if(r.status!=="sold"&&r.status!=="returned"){h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button><button class="u-btn ret" onclick="uMarkReturned()">↩️ Give back to seller</button>';}if(r.status==="returned")h+='<button class="u-btn" onclick="uBackToStock()">📦 Move back to stock</button>';if(r.status==="sold")h+='<button class="u-btn ret" onclick="uSoldReturn()">↩️ Buyer returned</button><button class="u-btn ghost" onclick="uFixSale()">✏️ Correct this sale</button>';h+='<button class="u-btn ghost" onclick="uSmsReceipt(ucur)">💬 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — SMS</button>';h+='<button class="u-btn" style="background:#25D366" onclick="uPdfReceipt(ucur)">📄 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — WhatsApp (PDF)</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;if(!stay)go("udetail")}
+function uOpenDetail(id){if(!id){go("uhome");return}var r=uall.filter(function(x){return x.id===id})[0];if(!r){go("uhome");return}var stay=_ckCur==="udetail"&&uShown===r.id&&$("udetail").classList.contains("active");ucur=r;uShown=r.id;needPhotos(r.id);var ph=uphotos[id]||[];var h="";var pc=r.status==="sold"?"sold":r.status==="returned"?"ret":"stock";var pt=r.status==="sold"?"SOLD":r.status==="returned"?"RETURNED":"IN STOCK";h+='<div class="u-dsec"><div class="u-lead">'+esc(((r.brand||"")+" "+(r.model||"")).trim())+'</div><span class="u-pill '+pc+'">'+pt+'</span></div>';h+='<div class="u-dsec"><h3>Phone</h3>'+uDl("IMEI",esc(r.imei||"—"))+uDl("Condition",esc(r.cond||"—"))+uDl("Buy price",uMoney(r.buyP))+uDl("Buy date",uFmtDate(r.buyDate))+'</div>';h+='<div class="u-dsec"><h3>'+(r.dealer?"Dealer":"Seller")+'</h3>'+uDl("Name",esc(r.seller||"—"))+(r.sellerFather?uDl("Father's name",esc(r.sellerFather)):"")+uDl("Phone",esc(r.sellerPh||"—"))+(r.sellerAlt?uDl("Alt. phone",esc(r.sellerAlt)):"")+(r.sellerAddr?uDl("Address",esc(r.sellerAddr)):"")+(r.sellerIdNo?uDl("ID no.",esc(r.sellerIdNo)):"")+(r.payType?uDl("Payment",esc(r.payType)):"")+((/exchange/i.test(r.payType||"")&&r.exchModel)?uDl("Exchanged",esc((r.exchType||"")+" "+r.exchModel)+(r.exchValue?(" · "+uMoney(r.exchValue)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exchImei)?uDl("Exch. IMEI",esc(r.exchImei)):"")+((/exchange/i.test(r.payType||"")&&r.exch2Model)?uDl("Exchanged 2",esc((r.exch2Type||"")+" "+r.exch2Model)+(r.exch2Value?(" · "+uMoney(r.exch2Value)):"")):"")+((/exchange/i.test(r.payType||"")&&r.exch2Imei)?uDl("Exch. 2 IMEI",esc(r.exch2Imei)):"")+(r.dealer?'<button type="button" class="u-pickb" style="margin-top:12px" onclick="uDlPage(ucur.dealer)">🤝 All phones from this dealer</button>':"")+'</div>';if(Array.isArray(r.hist)&&r.hist.length)h+='<div class="u-dsec"><h3>Earlier sales</h3>'+r.hist.slice().reverse().map(function(x){return uDl(esc(uFmtDate(x.d)),esc(uMoney(x.p))+" to "+esc(x.b||"—")+(x.t?", "+esc(x.t):"")+"<br>Returned "+esc(uFmtDate(x.r))+(x.h?". "+esc(x.h):""))}).join("")+'</div>';if(r.status==="sold"){h+='<div class="u-dsec"><h3>Sale</h3>'+uDl("Sell price",uMoney(r.sellP))+uDl("Sell date",uFmtDate(r.sellDate))+uDl("Buyer",esc(r.buyer||"—"))+uDl("Buyer phone",esc(r.buyerPh||"—"))+(r.sellPay?uDl("Payment",esc(r.sellPay)):"")+(r.warranty?uDl("Guarantee",esc(r.warranty)):"")+(r.swapFor?uDl("Given in place of",esc(r.swapFor)):"")+(r.sellExchModel?uDl("Buyer exchange",esc((r.sellExchType||"")+" "+r.sellExchModel)+(r.sellExchValue?(" · "+uMoney(r.sellExchValue)):"")):"")+(r.sellExchImei?uDl("Exch. IMEI",esc(r.sellExchImei)):"")+(r.sellExch2Model?uDl("Buyer exchange 2",esc((r.sellExch2Type||"")+" "+r.sellExch2Model)+(r.sellExch2Value?(" · "+uMoney(r.sellExch2Value)):"")):"")+(r.sellExch2Imei?uDl("Exch. 2 IMEI",esc(r.sellExch2Imei)):"")+'<div class="u-dl"><span class="k">Profit</span><span class="v profit"'+((+r.sellP||0)<(+r.buyP||0)?' style="color:#e53935"':'')+'>'+uMoney((+r.sellP||0)-(+r.buyP||0))+'</span></div></div>'}h+=uPhotoSec(ph,"cond","Phone condition photos")+uPhotoSec(ph,"cust","Seller photo")+uPhotoSec(ph,"id","Seller ID proof")+uPhotoSec(ph,"altid","Alternate ID proof")+uPhotoSec(ph,"excond","Exchange phone 1 — condition")+uPhotoSec(ph,"bill","Exchange phone 1 — bill")+uPhotoSec(ph,"ex2cond","Exchange phone 2 — condition")+uPhotoSec(ph,"ex2bill","Exchange phone 2 — bill")+uPhotoSec(ph,"sxcond","Buyer exchange — condition")+uPhotoSec(ph,"sxbill","Buyer exchange — bill")+uPhotoSec(ph,"sx2cond","Buyer exchange 2 — condition")+uPhotoSec(ph,"sx2bill","Buyer exchange 2 — bill");h+='<div style="margin-top:4px">';if(r.status!=="sold"&&r.status!=="returned"){h+='<button class="u-btn sold" onclick="uSellOpen()">💰 Mark as Sold</button><button class="u-btn ret" onclick="uMarkReturned()">↩️ Give back to '+(r.dealer?"dealer":"seller")+'</button>';}if(r.status==="returned")h+='<button class="u-btn" onclick="uBackToStock()">📦 Move back to stock</button>';if(r.status==="sold")h+='<button class="u-btn ret" onclick="uSoldReturn()">↩️ Buyer returned</button><button class="u-btn ghost" onclick="uFixSale()">✏️ Correct this sale</button>';h+='<button class="u-btn ghost" onclick="uSmsReceipt(ucur)">💬 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — SMS</button>';h+='<button class="u-btn" style="background:#25D366" onclick="uPdfReceipt(ucur)">📄 '+(r.status==="sold"?"Sale":"Purchase")+' receipt — WhatsApp (PDF)</button>';h+='<button class="u-btn ghost" onclick="uOpenEdit(ucur)">✏️ Edit</button><button class="u-btn dangr" onclick="uDelRec()">🗑 Delete</button></div>';$("uDetailBody").innerHTML=h;if(!stay)go("udetail")}
 /* A photo that is still in the form: tap to see it big. On Edit it can also be moved, for example a customer's face saved as a phone photo. */
 var UPLACE={cond:"Phone condition",cust:"Seller photo",id:"Seller ID proof",altid:"Alternate ID proof"};
 function uStView(list,i){var p=list[i];if(!p||$("uView"))return;var o=document.createElement("div"),im=document.createElement("img");o.id="uView";
