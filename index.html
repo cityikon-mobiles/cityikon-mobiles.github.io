@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v31">
+<meta name="ver" content="v32">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -345,6 +345,7 @@
     <button class="hubbtn" onclick="go('home')"><span class="hic">🔧</span><span class="htx"><span class="ht">Service</span><span class="hs">Repair jobs &amp; customer updates</span></span><span class="hbadge" id="hbService"></span></button>
     <button class="hubbtn" onclick="go('phome')"><span class="hic">📦</span><span class="htx"><span class="ht">Parts</span><span class="hs">Spare parts inventory &amp; stock</span></span><span class="hbadge" id="hbParts"></span></button>
     <button class="hubbtn" onclick="go('uhome')"><span class="hic">📱</span><span class="htx"><span class="ht">Used Phones</span><span class="hs">Buy &amp; resell register</span></span><span class="hbadge" id="hbUsed"></span></button>
+    <div id="hubSp" hidden style="padding:6px 4px 0"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#64748b"><span>Free storage left</span><span id="hubSpN"></span></div><div role="progressbar" aria-label="Free storage left" aria-valuemin="0" aria-valuemax="100" id="hubSpB" style="height:5px;border-radius:5px;background:#e2e8f0;overflow:hidden;margin-top:5px"><i id="hubSpI" style="display:block;height:100%;border-radius:5px"></i></div></div>
   </div>
 </section>
 
@@ -707,6 +708,10 @@ function _ckBack(ev){
 function repToggle(e){if(e&&e.stopPropagation)e.stopPropagation();var m=$("repMenu");if(m)m.hidden=!m.hidden}
 function repPick(s){var m=$("repMenu");if(m)m.hidden=true;go(s)}
 document.addEventListener("click",function(e){var m=$("repMenu");if(m&&!m.hidden&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest("#tabRep")))m.hidden=true});
+/* Google gives 1 GB of free space. The app has every record and photo, so it adds up their size and Google's search entries (two for each field). */
+var _spT=0;
+function hubSpace(docs){var b=0;docs.forEach(function(o){b+=110;for(var k in o){if(k==="id")continue;var v=o[k],z=typeof v==="string"?v.length+1:v&&typeof v==="object"?JSON.stringify(v).length:8;b+=z+k.length+2*(160+k.length+Math.min(z,1500))}});
+  var F=1073741824,left=Math.max(0,F-b),p=left/F*100;$("hubSp").hidden=false;$("hubSpN").textContent=Math.floor(left/1048576).toLocaleString("en-IN")+" MB of 1,024 MB";$("hubSpI").style.width=p+"%";$("hubSpI").style.background=p<10?"#b91c1c":p<30?"#d97706":"#16a34a";$("hubSpB").setAttribute("aria-valuenow",Math.round(p))}
 function uHub(){if(!$("hbService"))return;var A=(typeof all!=="undefined")?all:[],P=(typeof pall!=="undefined")?pall:[],U=(typeof uall!=="undefined")?uall:[];
   var pend=A.filter(function(j){return j.status!=="DELIVERED"}).length;$("hbService").textContent=pend?(pend+" active"):"—";
   var low=P.filter(function(p){return p.qty!==undefined&&(+p.qty)<=(+(p.low||p.min||2))}).length;$("hbParts").textContent=low?(low+" low"):(P.length+" items");
@@ -1247,7 +1252,7 @@ function startApp(){
     ilog=docs.filter(function(o){return o._kind==="imei"});
     uall=docs.filter(function(o){return o._kind==="used"});
     uphotos=Object.create(null);docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){(uphotos[o.pid]=uphotos[o.pid]||[]).push(o)});
-    watchUnsent(snap);photoMerge();render();prender();irender();urender();uHub();freshOpen();
+    clearTimeout(_spT);_spT=setTimeout(function(){hubSpace(docs)},400);watchUnsent(snap);photoMerge();render();prender();irender();urender();uHub();freshOpen();
     if(uShown&&$("udetail")&&$("udetail").classList.contains("active"))uOpenDetail(uShown);
   },function(){toast("Offline — showing saved data")});
 }
