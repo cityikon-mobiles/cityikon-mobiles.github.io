@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v39">
+<meta name="ver" content="v40">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -292,7 +292,8 @@
 @keyframes ckcard{from{opacity:0;transform:translateY(34px) scale(.95)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .hbadge{margin-left:auto;background:#eef1f6;color:#334155;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:20px;white-space:nowrap;flex:0 0 auto}
-#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#334155,#0f172a);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+#upS{position:fixed;left:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:34;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;line-height:1.2;border-radius:99px;padding:9px 14px 9px 11px;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;box-shadow:0 4px 14px rgba(15,23,42,.25)}#upS.on{opacity:1;transform:none}#upS i{width:13px;height:13px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fb923c;animation:upR .8s linear infinite}#upS.off i{border-color:#fbbf24;animation:none}#upS.ok i{border-color:#34d399;background:#34d399;animation:none}@keyframes upR{to{transform:rotate(360deg)}}body.upon .toast{bottom:calc(120px + env(safe-area-inset-bottom))}@media(min-width:521px){#upS{left:calc(50% - 246px)}}@media(prefers-reduced-motion:reduce){#upS i{animation:none}}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#334155,#0f172a);display:flex;align-items:center;justify-content:center;transition:opacity .25s ease}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .sp-in{text-align:center;animation:ckcard .6s ease}
 #splash img{width:92px;height:92px;border-radius:22px;background:#fff;object-fit:cover;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -347,6 +348,7 @@
 </head>
 <body>
 
+<div id="upS" role="status"><i></i><span></span></div>
 <div id="splash"><div class="sp-in"><img id="splashLogo" alt=""><div class="sp-name">Cityikon Mobiles</div><div class="sp-sub">New Bus Stand, Handwara</div></div></div>
 
 <!-- SETUP (first run: paste Firebase config) -->
@@ -735,7 +737,7 @@ var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
 var FORMHOME={edit:"home",pedit:"phome",uform:"uhome",usell:"uhome"},_fd={},_seq=0,uShown="",uSellId="";
 function formOpen(s){if(!FORMHOME[s])return;_seq++;_fd[s]=0;if(s==="uform"){var b=$("uSaveBtn"),c=$("uSaveMoreBtn");b.disabled=false;b.textContent=uSaveLbl();if(c)c.disabled=false}}
 function formDone(s,q){if(q!==_seq)return false;_fd[s]=1;return _ckCur===s}
-function _ckShow(s){if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(_ckCur==="uform"&&s!=="uform")_dlNext="";if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();scanStop();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="udealers"||s==="udealer")uDlDraw(s);if(s==="ushare")uShDraw();if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
+function _ckShow(s){splashOff();if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(_ckCur==="uform"&&s!=="uform")_dlNext="";if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();scanStop();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="udealers"||s==="udealer")uDlDraw(s);if(s==="ushare")uShDraw();if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
 document.querySelectorAll("input:not([type]),input[type=text],input[type=tel],textarea").forEach(function(e){if(e.maxLength<0&&e.id!=="cfgText")e.maxLength=e.tagName==="TEXTAREA"?3000:300});
 /* Search: "#1006", "98765 43210" and names, wherever they are written. */
 function qText(id){return ($(id).value||"").trim().toLowerCase().replace(/#\s*/g,"")}
@@ -795,7 +797,9 @@ function uHub(){if(!$("hbService"))return;var A=(typeof all!=="undefined")?all:[
   var low=P.filter(function(p){return p.qty!==undefined&&(+p.qty)<=(+(p.low||p.min||2))}).length;$("hbParts").textContent=low?(low+" low"):(P.length+" items");
   var stock=U.filter(function(r){return r.status!=="sold"&&r.status!=="returned"}).length;$("hbUsed").textContent=stock+" in stock"}
 document.addEventListener("pointerdown",function(e){try{if(navigator.vibrate&&e.target&&e.target.closest&&e.target.closest(".hubbtn,.u-card,.card,.u-btn,.btn,.fab,.u-fab,#tabbar button,.repmenu button,.u-tabs button,.menuBtn,.u-addp,.chips>*"))navigator.vibrate(8)}catch(x){}},{passive:true});
-(function(){try{var sl=document.getElementById("splashLogo");if(sl&&typeof ULOGO!=="undefined")sl.src=ULOGO}catch(e){}setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("gone");setTimeout(function(){if(s)s.style.display="none"},500)},1200)})();
+(function(){try{var sl=document.getElementById("splashLogo");if(sl&&typeof ULOGO!=="undefined")sl.src=ULOGO}catch(e){}setTimeout(splashOff,6000)})();
+var _splAt=Date.now();
+function splashOff(){var s=document.getElementById("splash");if(!s||s._off)return;s._off=1;setTimeout(function(){s.classList.add("gone");setTimeout(function(){s.style.display="none"},280)},Math.max(0,300-(Date.now()-_splAt||0)))}
 function updateNav(s){var tb=$("tabbar");if(!tb)return;var show=(s==="home"||s==="phome"||s==="uhome");tb.classList.toggle("show",show);$("tabRep").classList.toggle("on",s==="home"||s==="phome");$("tabUsed").classList.toggle("on",s==="uhome")}
 function switchTab(which){go(which==="parts"?"phome":which==="imei"?"ihome":which==="used"?"uhome":"home")}
 /* ===== Used Phones logic ===== */
@@ -1045,7 +1049,7 @@ function uDlOffGo(){var d=uDlBy(_dlCur);if(!d){closeModal();return}var r=d.list.
 /* Many phones are written in parts of 100; the newest details win if the line breaks in between. */
 function uDlWrite(d,l,ch,msg,then){var b=$("xdGo");if(b){if(b.disabled)return;b.disabled=true}toast("Saving…");var parts=[],late=false;for(var i=0;i<l.length;i+=100)parts.push(l.slice(i,i+100));ch.updatedAt=Date.now();
   parts.reduce(function(p,g){return p.then(function(){var bt=db.batch();g.forEach(function(r){bt.set(col().doc(r.id),ch,{merge:true})});return bt.commit()}).then(function(v){if(v==="late")late=true})},Promise.resolve())
-  .then(function(){if(b)closeModal();toast(late?"Saved on this phone. It uploads when the internet is good":msg);if(then)then()}).catch(function(x){if($("xdGo"))$("xdGo").disabled=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
+  .then(function(){if(b)closeModal();toast(late?lateMsg():msg);if(then)then()}).catch(function(x){if($("xdGo"))$("xdGo").disabled=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
 function uImeiLive(){var v=$("uImei").value.replace(/\D/g,"").slice(0,15);$("uImei").value=v;uImeiBtn();var m=$("uImeiMsg");if(v.length===0){m.innerHTML="";return}if(v.length<15){m.innerHTML='<span class="u-mut">'+v.length+'/15</span>';return}var d=uall.filter(function(r){return r.imei===v&&r.id!==ueditId}),h=d.filter(uHave)[0],o=d[0];
   m.innerHTML=!iLuhn(v)?'<span class="u-bad">✗ This IMEI is wrong. Check the digits.</span>':h?'<span class="u-bad">⚠ This IMEI is already in your stock: '+esc(uName(h)+(h.seller?", from "+h.seller:""))+'</span>':(o?'<span class="u-mut">You had this phone before: '+esc(uName(o)+(o.status==="sold"?(o.buyer?", sold to "+o.buyer:", sold"):", returned"))+'.</span> ':'')+'<span class="u-ok">✓ Digits are correct.</span> <span class="u-mut">Stolen or blocked? Tap KYM check and read the SMS reply.</span>'}
 function uKym(){var v=$("uImei").value.replace(/\D/g,"");if(v.length!==15){toast("Enter the full 15-digit IMEI");return}window.location.href="sms:14422?body=KYM "+v}
@@ -1098,7 +1102,7 @@ function uSave(more){var rec={_kind:"used",brand:$("uBrand").value.trim(),model:
   if(edit&&base&&!gv)Object.keys(rec).forEach(function(k){var w=base[k];if(k!=="_kind"&&String(rec[k])===String(w===undefined||w===null?(typeof rec[k]==="number"?0:""):w))delete rec[k]});
   rec[edit?"updatedAt":"createdAt"]=Date.now();
   uSaveWith(edit?col().doc(edit):col().doc(),rec,gv,shots,was).then(function(v){
-    var msg=v==="late"?"Saved on this phone. It uploads when the internet is good":gv?"Saved ✓ "+uName(gv)+" marked sold":"Saved ✓"+(edit?"":" "+uName(rec)+(rec.buyP?", bought for "+uMoney(rec.buyP):""));if(!edit){draftGone("uform",q);if($("uSearch").value)$("uSearch").value="";if(utab==="sold"||utab==="returned")uSetTab("stock")}free();if(q!==_seq){toast(msg);return}
+    var msg=v==="late"?lateMsg():gv?"Saved ✓ "+uName(gv)+" marked sold":"Saved ✓"+(edit?"":" "+uName(rec)+(rec.buyP?", bought for "+uMoney(rec.buyP):""));if(!edit){draftGone("uform",q);if($("uSearch").value)$("uSearch").value="";if(utab==="sold"||utab==="returned")uSetTab("stock")}free();if(q!==_seq){toast(msg);return}
     if(gv)uUnlink("buy",true);
     if(more){_seq++;_typed.uform=0;_uSaveWarn="";draftBar("uform");$("uFormTitle").textContent="Add Used Phone";if(/exchange/i.test($("uPayType").value)){$("uPayType").value="Cash";uUnlink("buy",true);uTogglePay()}ueditId=null;uBase=null;uOpenPh=[];ucur=null;ustaged=[];["uBrand","uModel","uImei","uCond","uBuy","uAsk"].forEach(function(id){if($(id))$(id).value=""});if($("uImeiMsg"))$("uImeiMsg").innerHTML="";uLast();uRemoveExch2();uRenderStaged();try{window.scrollTo(0,0)}catch(e){}if(_dlOn){_dlSame=same;uFrom("d");toast(v==="late"?"Saved on this phone. Add the next phone":"Saved ✓ "+uName(same)+". Add the next phone")}else{toast("Saved ✓ — add next phone (seller kept)");if($("uBrand"))$("uBrand").focus()}}
     else{toast(msg);if(formDone("uform",q))go("uhome")}
@@ -1229,7 +1233,7 @@ function uConfirmSell(){
   bt.set(col().doc(pid),rec,{merge:true});ph.forEach(function(p){addPhoto(pid,p.slot,p.data)});
   var b=$("uSellBtn"),done=false,q=_seq,sw=uSwap;_uSellBusy=true;b.disabled=true;b.textContent="Saving…";
   function finish(off){if(done)return;done=true;_uSellBusy=false;b.disabled=false;b.textContent="Confirm Sale";if(!off)try{localStorage.removeItem("ck_sell_"+pid)}catch(e){}
-    var on=formDone("usell",q);if(uSwap===sw)uSwap=null;toast(off?"Saved on this phone. It uploads when the internet is good":sw?"Sold ✓ "+sw.name+" is back in stock":added>1?"Sold ✓ "+added+" exchange phones added to stock":added?"Sold ✓ Exchange phone added to stock":known?"Sold ✓ Exchange phone was already in stock":"Sold ✓ Send the receipt below");if(on)uOpenDetail(pid)}
+    var on=formDone("usell",q);if(uSwap===sw)uSwap=null;toast(off?lateMsg():sw?"Sold ✓ "+sw.name+" is back in stock":added>1?"Sold ✓ "+added+" exchange phones added to stock":added?"Sold ✓ Exchange phone added to stock":known?"Sold ✓ Exchange phone was already in stock":"Sold ✓ Send the receipt below");if(on)uOpenDetail(pid)}
   (uSwap?uFresh(bk).then(function(){return uNotSold(live)}):uNotSold(live)).then(function(){return bt.commit()}).then(function(v){return rest.length?Promise.all(rest.map(function(o){return pics().doc().set(o)})).then(function(){return v}):v}).then(function(v){finish(v==="late")}).catch(function(x){if(done)return;done=true;_uSellBusy=false;b.disabled=false;b.textContent="Confirm Sale";if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))});
   if(navigator.onLine===false)setTimeout(function(){finish(true)},700);
 }
@@ -1261,7 +1265,7 @@ function uFixGo(){var r=byId(uall,ucur.id);if(!r||r.status!=="sold"){closeModal(
     bt=db.batch();var nr=p?null:col().doc(),f1=byId(uall,r.sellExchStockId);if(nr){if(f1&&f1.seller===r.buyer){e.f=f1.sellerFather;e.a=f1.sellerAlt;e.d=f1.sellerAddr}bt.set(nr,uExRec(r,r.id,e,n.sellDate,n.buyer,n.buyerPh,Date.now()));if(f1&&f1.seller===r.buyer&&photosReady(f1.id))(uphotos[f1.id]||[]).forEach(function(q){if(/^(cust|id|altid)$/.test(q.slot)&&q.data)bt.set(pics().doc(),{_kind:"uphoto",pid:nr.id,slot:q.slot,data:q.data,createdAt:Date.now()})})}var fn=r.sellExch2Model?"sellExch3":"sellExch2";ch[fn+"Type"]="Used";ch[fn+"Model"]=e.m;ch[fn+"Value"]=e.v;ch[fn+"Imei"]=e.i;ch[fn+"StockId"]=p?p.id:nr.id}
   if(!Object.keys(ch).length){closeModal();return}
   ch.updatedAt=Date.now();$("xGo").disabled=true;toast("Saving…");
-  (bt?(bt.set(col().doc(r.id),ch,{merge:true}),bt.commit()):col().doc(r.id).set(ch,{merge:true})).then(function(v){closeModal();toast(v==="late"?"Saved on this phone. It uploads when the internet is good":bt?"Corrected ✓ The phone is on this sale":"Corrected ✓")}).catch(function(x){var b=$("xGo");if(b)b.disabled=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
+  (bt?(bt.set(col().doc(r.id),ch,{merge:true}),bt.commit()):col().doc(r.id).set(ch,{merge:true})).then(function(v){closeModal();toast(v==="late"?lateMsg():bt?"Corrected ✓ The phone is on this sale":"Corrected ✓")}).catch(function(x){var b=$("xGo");if(b)b.disabled=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
 function uGiveBack(){closeModal();uMove(ucur,{status:"returned",returnDate:uToday(),returnedAt:Date.now()},"Marked as returned ✓")}
 function uBackToStock(){uMove(ucur,{status:"stock",returnDate:"",returnedAt:null},"Moved back to stock")}
 /* Buyer returned a phone. The owner chooses: give the old phone back, refund in full, or give another phone. */
@@ -1454,11 +1458,22 @@ function watchUnsent(snap){
   snap.docs.forEach(function(d){here[d.id]=1;if(d.metadata&&d.metadata.hasPendingWrites){var o=d.data();if(o._kind!=="uphoto"){_pend[d.id]=o;if(!_pendAt[d.id])_pendAt[d.id]=first?1:now}}});
   /* A refused record goes away again. If that is within seconds, the form is still open and says so itself. */
   var lost=lostGet(),n=0;Object.keys(_pend).forEach(function(id){if(!here[id]){if(!_gone[id]&&now-_pendAt[id]>5000){lost[id]=_pend[id];n++}delete _pend[id];delete _pendAt[id]}});
-  if(n)lostSet(lost);pendMark(Object.keys(_pend).length);if(first?Object.keys(lost).length:n)setTimeout(lostAsk,first?1200:300);pendClear()}
+  if(n)lostSet(lost);pendMark(Object.keys(_pend).length);upPend(Object.keys(_pend).length);if(first?Object.keys(lost).length:n)setTimeout(lostAsk,first?1200:300);pendClear()}
 /* Once uploaded, a record that goes away was deleted on another phone, not lost. */
 function pendMark(n){}
+/* Every write is counted from the tap until the server has it. A quick one is never shown. */
+var _bgW=0,_bgP=0,_bgT=null,_bgOn=false,UPFORM=["uform","usell","edit","pedit"];
+function upTrack(p){_bgW++;upLook();var d=function(){_bgW--;upLook()};p.then(d,d)}
+function upPend(n){_bgP=n;upLook()}
+function upLook(){var n=Math.max(_bgW,_bgP);if(n&&!_bgOn&&!_bgT)_bgT=setTimeout(function(){_bgT=null;if(Math.max(_bgW,_bgP)){_bgOn=true;upDraw()}},navigator.onLine===false?200:1100);else if(_bgOn)upDraw();else if(!n&&_bgT){clearTimeout(_bgT);_bgT=null}}
+function upDraw(){var e=$("upS"),n=Math.max(_bgW,_bgP),off=navigator.onLine===false;if(!n){_bgOn=false;document.body.classList.remove("upon");e.className="on ok";e.lastChild.textContent="All saved online";setTimeout(function(){if(!_bgOn)e.className=""},1800);return}
+  document.body.classList.add("upon");e.className="on"+(off?" off":"");e.lastChild.textContent=off?"No internet. Saved on this phone":"Uploading…"}
+window.addEventListener("online",upLook);window.addEventListener("offline",upLook);
+/* The record is already safe on this phone, so a form does not keep the shop waiting for the server. Returns and deletes still wait longer, because their answer matters. */
+function upWait(){return navigator.onLine===false?300:UPFORM.indexOf(_ckCur)>=0&&!uSwap?1200:6000}
+function lateMsg(){return navigator.onLine===false?"Saved on this phone. It uploads when the internet is good":"Saved ✓"}
 function pendClear(){if(_pendW||!db.waitForPendingWrites||!Object.keys(_pend).length)return;_pendW=true;var ids=Object.keys(_pend);
-  db.waitForPendingWrites().then(function(){setTimeout(function(){_pendW=false;ids.forEach(function(id){delete _pend[id];delete _pendAt[id]});pendMark(Object.keys(_pend).length);pendClear()},3000)}).catch(function(){_pendW=false})}
+  db.waitForPendingWrites().then(function(){setTimeout(function(){_pendW=false;ids.forEach(function(id){delete _pend[id];delete _pendAt[id]});pendMark(Object.keys(_pend).length);upPend(Object.keys(_pend).length);pendClear()},3000)}).catch(function(){_pendW=false})}
 function lostAsk(){var l=lostGet(),k=Object.keys(l);if(!k.length)return;if($("modalHost").innerHTML||$("uPickOv").style.display==="flex"){setTimeout(lostAsk,4000);return}
   modal('<h3>'+k.length+(k.length>1?' records were':' record was')+' not uploaded</h3><p>'+k.slice(0,12).map(function(i){var o=l[i];return esc(o.customerName||uName(o)||o.name||"Record")+(o.customerPhone||o.sellerPh?", "+esc(o.customerPhone||o.sellerPh):"")}).join("<br>")+'</p><button class="btn brand" onclick="lostSave()">Save again</button><button class="btn ghost" onclick="closeModal()">Later</button>')}
 function lostSave(){var l=lostGet();closeModal();Promise.all(Object.keys(l).map(function(id){return col().doc(id).set(l[id],{merge:true}).then(function(){var m=lostGet();delete m[id];lostSet(m)})})).then(function(){toast("Saved")}).catch(notSaved)}
@@ -1517,9 +1532,9 @@ function whyLogin(){
 var _qs=false;
 function quickSaves(){
   if(_qs)return;_qs=true;var F=firebase.firestore;
-  function wrap(o,k){var f=o[k];o[k]=function(){var r=f.apply(this,arguments),late=false;if(!r||!r.then)return r;
+  function wrap(o,k){var f=o[k];o[k]=function(){var r=f.apply(this,arguments),late=false;if(!r||!r.then)return r;upTrack(r);
     r.catch(function(){if(late)toast("A record could not be uploaded. Please check it.")});
-    return Promise.race([r,new Promise(function(ok){setTimeout(function(){late=true;ok("late")},navigator.onLine===false?600:6000)})])}}
+    return Promise.race([r,new Promise(function(ok){setTimeout(function(){late=true;ok("late")},upWait())})])}}
   ["set","update","delete"].forEach(function(k){wrap(F.DocumentReference.prototype,k)});wrap(F.WriteBatch.prototype,"commit");
   F.CollectionReference.prototype.add=function(o){var d=this.doc();return d.set(o).then(function(){return d})};
 }
@@ -1731,7 +1746,7 @@ function saveJob(){
   if(!stockChanged)j.usedParts=oldUsed;else j.partsCost=Math.max(0,(base?+base.partsCost||0:0)+usedTotal()-sum(oldUsed));
   j.notes=$("fNotes").value.trim();j.photos=editPhotos.slice();
   var q=_seq,bt=db.batch(),id;toast("Saving…");
-  function done(v){toast(v==="late"?"Saved on this phone. It uploads when the internet is good":base?"Saved":"Saved ✓ Token #"+j.token);if(!base){draftGone("edit",q);if(["ALL","ACTIVE","RECEIVED"].indexOf(filter)<0)setFilter("ALL");if($("search").value){$("search").value="";render()}}if(formDone("edit",q))go("home")}
+  function done(v){toast(v==="late"?lateMsg():base?"Saved":"Saved ✓ Token #"+j.token);if(!base){draftGone("edit",q);if(["ALL","ACTIVE","RECEIVED"].indexOf(filter)<0)setFilter("ALL");if($("search").value){$("search").value="";render()}}if(formDone("edit",q))go("home")}
   if(base){
     var had=was.photos||[],ph=(base.photos||[]).filter(function(p){return had.indexOf(p)<0||j.photos.indexOf(p)>=0});j.photos.forEach(function(p){if(ph.indexOf(p)<0&&had.indexOf(p)<0)ph.push(p)});
     var ch=diffF(["customerName","customerPhone","brand","imei","devicePass","fault","estimate","advance","notes","parts"].concat(fin?["finalCharge"]:[],stockChanged?["usedParts","partsCost"]:[]),j,was);
@@ -2067,7 +2082,7 @@ function psavePart(){
   p.supplier=$("pSup").value.trim();p.notes=$("pNotes").value.trim();
   var id=peditId||p.id||pcol().doc().id;p.id=id;var data=Object.assign({},p);delete data.id;
   toast("Saving…");
-  var q=_seq;function ok(v){toast(v==="late"?"Saved on this phone. It uploads when the internet is good":"Saved");if(formDone("pedit",q))switchTab("parts")}
+  var q=_seq;function ok(v){toast(v==="late"?lateMsg():"Saved");if(formDone("pedit",q))switchTab("parts")}
   if(peditId){
     if(!base){toast("This part was deleted on another phone");switchTab("parts");return}
     var was=peditBase||base,ch=diffF(["name","category","model","low","cost","price","supplier","notes"],p,was),dq=p.qty-(+was.qty||0);
