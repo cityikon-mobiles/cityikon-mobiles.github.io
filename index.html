@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v40">
+<meta name="ver" content="v41">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -293,6 +293,7 @@
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .hbadge{margin-left:auto;background:#eef1f6;color:#334155;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:20px;white-space:nowrap;flex:0 0 auto}
 #upS{position:fixed;left:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:34;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;font-size:13.5px;font-weight:600;line-height:1.2;border-radius:99px;padding:9px 14px 9px 11px;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;box-shadow:0 4px 14px rgba(15,23,42,.25)}#upS.on{opacity:1;transform:none}#upS i{width:13px;height:13px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fb923c;animation:upR .8s linear infinite}#upS.off i{border-color:#fbbf24;animation:none}#upS.ok i{border-color:#34d399;background:#34d399;animation:none}@keyframes upR{to{transform:rotate(360deg)}}body.upon .toast{bottom:calc(120px + env(safe-area-inset-bottom))}@media(min-width:521px){#upS{left:calc(50% - 246px)}}@media(prefers-reduced-motion:reduce){#upS i{animation:none}}
+.wt:before{content:"";display:inline-block;box-sizing:border-box;width:15px;height:15px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fb923c;margin-right:9px;vertical-align:-2.5px;animation:upR .8s linear infinite}button.wt:before{border-color:currentColor;border-right-color:transparent}.btn.wt:before{margin-right:0}.wt.dk:before{border-color:#cbd5e1;border-top-color:#f97316}#toast.wt{white-space:nowrap}@media(prefers-reduced-motion:reduce){.wt:before{animation-duration:2.4s}}
 #splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#334155,#0f172a);display:flex;align-items:center;justify-content:center;transition:opacity .25s ease}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .sp-in{text-align:center;animation:ckcard .6s ease}
@@ -872,9 +873,9 @@ function scanReader(){
 function scanStop(){var o=$("scanOv");if(_sc){_sc.on=false;clearTimeout(_sc.t);if(_sc.stream)_sc.stream.getTracks().forEach(function(t){t.stop()});_sc=null}if(o)o.remove()}
 function scanFor(id){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("This phone's browser cannot use the camera here. Type the number");return}
-  scanStop();if(document.activeElement)document.activeElement.blur();var o=document.createElement("div");o.id="scanOv";o.innerHTML='<video playsinline muted></video><div class="sw"></div><div class="st"><p role="status">Opening the camera…</p><button type="button">Close</button></div><div class="sf"><button type="button" hidden>🔦 Light</button><button type="button">Type it</button></div>';
+  scanStop();if(document.activeElement)document.activeElement.blur();var o=document.createElement("div");o.id="scanOv";o.innerHTML='<video playsinline muted></video><div class="sw"></div><div class="st"><p role="status" class="wt">Opening the camera…</p><button type="button">Close</button></div><div class="sf"><button type="button" hidden>🔦 Light</button><button type="button">Type it</button></div>';
   document.body.append(o);var S=_sc={on:true,seen:[],at:0},v=o.querySelector("video"),p=o.querySelector(".st p"),b=o.querySelectorAll("button"),t0=Date.now(),lit=false;b[0].onclick=scanStop;b[2].onclick=function(){scanStop();$(id).focus()};
-  Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}}).then(function(m){if(!S.on){m.getTracks().forEach(function(t){t.stop()});throw 0}S.stream=m;v.srcObject=m;p.textContent="Hold the barcode of the box, or the *#06# page, in the frame";
+  Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}}).then(function(m){if(!S.on){m.getTracks().forEach(function(t){t.stop()});throw 0}S.stream=m;v.srcObject=m;p.className="";p.textContent="Hold the barcode of the box, or the *#06# page, in the frame";
     var tr=m.getVideoTracks()[0],c=tr.getCapabilities?tr.getCapabilities():{};if(c.torch){b[1].hidden=false;b[1].onclick=function(){lit=!lit;tr.applyConstraints({advanced:[{torch:lit}]}).catch(function(){})}}if(c.focusMode&&c.focusMode.indexOf("continuous")>=0)tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(function(){});return v.play()}),scanReader()])
   .then(function(a){var read=a[1];(function look(){if(!S.on)return;if(v.readyState<2){S.t=setTimeout(look,100);return}
       read(v).then(function(l){if(!S.on)return;l.forEach(function(x){scanNums(x.t).forEach(function(n){if(!S.seen.some(function(o){return o.n===n}))S.seen.push({n:n,y:x.y})})});if(S.seen.length&&!S.at)S.at=Date.now();
@@ -944,7 +945,7 @@ function shDraw(l,pics,c,no,of){var n=l.length,list=!pics,one=n===1&&!list,cols=
   var y=HH+rows*CH+(rows-1)*G+78;x.fillStyle="#fff";if(c.t){x.font=F(800,46);x.textAlign="right";x.fillText("📞 "+c.t,1080-M,y)}var tw=c.t?x.measureText("📞 "+c.t).width+30:0;if(c.a){x.textAlign="left";x.fillStyle="#d5fbf3";x.fillText(fit("📍 "+c.a,1000-tw,500,36,22),M,y)}
   return new Promise(function(ok,no2){cv.toBlob(function(b){b?ok(b):no2(new Error("picture"))},"image/jpeg",.88)})}
 var _shBusy=false,_shF=[];
-function uSharePics(){var l=uShSel();if(!l.length||_shBusy)return;if(l.length>24){toast("Tick up to 24 phones for pictures, or send them as text");return}_shBusy=true;uShSave(l);var b=$("uShP"),c=shopCard();b.textContent="Making pictures…";b.disabled=true;
+function uSharePics(){var l=uShSel();if(!l.length||_shBusy)return;if(l.length>24){toast("Tick up to 24 phones for pictures, or send them as text");return}_shBusy=true;uShSave(l);var b=$("uShP"),c=shopCard();b.textContent="Making…";b.disabled=true;
   function end(){_shBusy=false;b.textContent="Send as picture";b.disabled=false}
   Promise.all(l.map(function(r){return Promise.race([stockPic(r),new Promise(function(ok){setTimeout(function(){ok(uFirstThumb(r.id)||r.thumb||null)},9000)})]).catch(function(){return r.thumb||null}).then(shImg)})).then(function(P){var A=[],B=[],C=[],pg=[];l.forEach(function(r,i){if(P[i]){A.push(r);C.push(P[i])}else B.push(r)});if(A.length&&B.length&&B.length<3){B.forEach(function(r){A.push(r);C.push(null)});B=[]}
     for(var i=0;i<A.length;i+=4)pg.push([A.slice(i,i+4),C.slice(i,i+4)]);for(i=0;i<B.length;i+=14)pg.push([B.slice(i,i+14),null]);return Promise.all(pg.map(function(g,i){return shDraw(g[0],g[1],c,i+1,pg.length)}))}).then(function(B){end();if(_ckCur!=="ushare")return;
@@ -1069,16 +1070,18 @@ function uSxDrop(k){if(_sxN<2){uSxClose();return}usxStaged=usxStaged.filter(func
   for(var i=k;i<_sxN-1;i++){var a=SX[i],b=SX[i+1];SXF.forEach(function(f){$(a.x+f).value=$(b.x+f).value});uLinked[a.w]=uLinked[b.w];usxStaged.forEach(function(p){if(p.slot===b.cond)p.slot=a.cond;else if(p.slot===b.bill)p.slot=a.bill})}
   uSxBlank(SX[_sxN-1]);_sxN--;uSxShow();uSxRender();_uSellWarn="";uSellCalc();uSellDraft()}
 function uSxRm(i){usxStaged.splice(i,1);uSxRender();uSellDraft()}
-function uSxOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var L=usxStaged,sl=uSxSlot;uResize(f).then(function(d){if(!d){toast("This photo cannot be read. Take it with the camera, or choose a JPG");return}return miniPic(d).then(function(m){if(L!==usxStaged)return;usxStaged.push({slot:sl,data:d,mini:m});uSxRender();uSellDraft()})})}
+function uSxOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var L=usxStaged,sl=uSxSlot;uResize(f,sl).then(function(d){if(!d){toast("This photo cannot be read. Take it with the camera, or choose a JPG");return}return miniPic(d).then(function(m){if(L!==usxStaged)return;usxStaged.push({slot:sl,data:d,mini:m});uSxRender();uSellDraft()})})}
 function uSxToggle(){var b=$("uSxBox"),pt=$("uSellPay");if(b)b.style.display="block";if(pt&&!/exchange/i.test(pt.value))pt.value=pt.value==="EMI"?"Exchange + EMI":/upi/i.test(pt.value)?"Exchange + UPI":"Exchange + cash"}
 function uSxReset(){usxStaged=[];_payWas="";_sxN=1;SX.forEach(uSxBlank);["uSxFather","uSxAlt","uSxAddr"].forEach(function(id){$(id).value=""});var pt=$("uSellPay");$("uSxBox").style.display="none";pt.value=uPayRest(pt.value);uSxShow();uSxRender()}
-function uResize(file){return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.62))};img.onerror=function(){res(null)};img.src=url})}
+/* paper: a customer photo or an ID, saved a little smaller. */
+var PAPER={cust:1,id:1,altid:1,sxcust:1,sxid:1,sxalt:1};
+function uResize(file,slot){var paper=PAPER[slot]===1;return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=paper?1000:1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",paper?.5:.62))};img.onerror=function(){res(null)};img.src=url})}
 function uAddBtn(slot){return '<button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFileGal\').click()"><span class="ic">🖼</span>Gallery</button><button type="button" class="u-addp" onclick="uphotoSlot=\''+slot+'\';$(\'uFileCam\').click()"><span class="ic">📷</span>Camera</button>'}
 function uRenderStaged(){var b={cond:"",cust:"",id:"",altid:"",excond:"",bill:"",ex2cond:"",ex2bill:""};ustaged.forEach(function(p,i){if(b[p.slot]===undefined)return;b[p.slot]+='<div class="u-photo"><img src="'+esc(p.data)+'"><button class="x" onclick="uRmStaged('+i+')">×</button></div>'});["cond","cust","id","altid","excond","bill","ex2cond","ex2bill"].forEach(function(s){var el=$("uPh_"+s);if(el)el.innerHTML=b[s]+uAddBtn(s)})}
 var _rmCond=null;
 function uRmStaged(i){if(ustaged[i]&&ustaged[i].slot==="cond")_rmCond=uBase;ustaged.splice(i,1);uRenderStaged();var c=uCond1();if(c&&!c.mini)miniPic(c.data).then(function(m){c.mini=m})}
 function uCond1(){return ustaged.filter(function(x){return x.slot==="cond"})[0]}
-function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var L=ustaged,sl=uphotoSlot;uResize(f).then(function(d){if(!d){toast("This photo cannot be read. Take it with the camera, or choose a JPG");return}return miniPic(d).then(function(m){if(L!==ustaged)return;ustaged.push({slot:sl,data:d,mini:m});uRenderStaged()})})}
+function uOnFile(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;var L=ustaged,sl=uphotoSlot;uResize(f,sl).then(function(d){if(!d){toast("This photo cannot be read. Take it with the camera, or choose a JPG");return}return miniPic(d).then(function(m){if(L!==ustaged)return;ustaged.push({slot:sl,data:d,mini:m});uRenderStaged()})})}
 /* Tiny copy of a photo for lists. */
 function miniPic(d){return new Promise(function(ok){var i=new Image();i.onload=function(){try{var c=document.createElement("canvas"),z=Math.min(1,112/Math.max(i.width,i.height));c.width=Math.max(1,Math.round(i.width*z));c.height=Math.max(1,Math.round(i.height*z));c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.6))}catch(e){ok("")}};i.onerror=function(){ok("")};i.src=d})}
 function uOpenAdd(){uBase=null;uOpenPh=[];uLinked.buy=null;uLinkShow("buy");ueditId=null;ucur=null;ustaged=[];$("uFormTitle").textContent="Add Used Phone";["uBrand","uModel","uImei","uCond","uBuy","uSeller","uSellerPh","uSellerFather","uSellerAlt","uSellerAddr"].forEach(function(id){$(id).value=""});$("uPayType").value="Cash";$("uExchType").value="Used";$("uExchModel").value="";$("uExchValue").value="";$("uExchImei").value="";uRemoveExch2();uTogglePay();$("uBuyDate").value=uToday();["uDName","uDPh","uDAddr","uAsk"].forEach(function(id){$(id).value=""});_deal=_dlCust=_dlSame=null;uFrom("c");$("uImeiMsg").innerHTML="";uRenderStaged();_uSaveWarn="";go("uform");draftBack("uform");uDlStart();uLast()}
@@ -1314,7 +1317,7 @@ function uSwapPick(n){var r=byId(uall,ucur.id);uPickHide();if(!r||r.status!=="so
   var d=document.createElement("div");d.style.cssText="margin-top:8px;font-weight:700;color:#0d9488";d.textContent="Replaces "+uSwap.name+". Buyer already paid "+uMoney(uSwap.credit)+". Change the price if this phone costs more or less.";$("uSellHead").appendChild(d);uSellCalc()}
 /* ===== Recover old-app data ===== */
 function uPreview(d){var o={};Object.keys(d).forEach(function(k){var v=d[k];if(typeof v==="string"&&v.length>60)o[k]="[str"+v.length+((v.indexOf("data:")===0)?" dataimg":(v.indexOf("http")===0?" url":""))+"]";else if(Array.isArray(v))o[k]="[arr"+v.length+"]";else o[k]=v});try{return JSON.stringify(o)}catch(e){return "?"}}
-function uRecover(){go("urecover");var el=$("uRecoverOut");el.textContent="Scanning…";$("uImportBtn").style.display="none";uFoundImport=null;
+function uRecover(){go("urecover");var el=$("uRecoverOut");el.innerHTML='<span class="wt dk">Scanning…</span>';$("uImportBtn").style.display="none";uFoundImport=null;
   if(!auth.currentUser){el.textContent="Not logged in.";return}
   var uid=auth.currentUser.uid;var out="Account: "+auth.currentUser.email+"\nUID: "+uid+"\n\n";
   var names=["jobs","phones","usedphones","used_phones","usedPhones","used","devices","inventory","stock","records","usedPhone","phoneRecords","usedphonerecords"];
@@ -1415,13 +1418,23 @@ function uMakePdf(r,kind){var J=window.jspdf.jsPDF;var doc=new J({unit:"mm",form
 function uSharePdf(blob,fname,text){var file=new File([blob],fname,{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:text}).catch(function(){});return;}
   var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);toast("Receipt downloaded — attach it in WhatsApp");}
-function uPdfReceipt(r){if(!window.jspdf){toast("Still loading — try again in a second");return}var kind=r.status==="sold"?"sale":"purchase";
+var _pdfOn=false;
+function uPdfReceipt(r){if(_pdfOn)return;_pdfOn=true;toast("Making the PDF…");var n=0;
+  function go1(){if(!window.jspdf&&n++<100){setTimeout(go1,150);return}_pdfOn=false;if(!window.jspdf){toast("The PDF could not be made. Check the internet and try again");return}
+    try{uPdfMake(r)}catch(e){toast("The PDF could not be made. Try again");setTimeout(function(){throw e},0)}var t=$("toast");if(t.classList.contains("wt"))t.classList.remove("show")}
+  setTimeout(go1,60)}
+function uPdfMake(r){var kind=r.status==="sold"?"sale":"purchase";
   var fname=[kind==="sale"?"Sale":"Purchase",uName(r),kind==="sale"?r.buyer:r.seller,String(r.imei||"").slice(-4)].map(function(x){return String(x||"").replace(/[^A-Za-z0-9]+/g,"").slice(0,24)}).filter(Boolean).join("-")+".pdf";
   var blob=uMakePdf(r,kind);var intl=uIntl(kind==="sale"?r.buyerPh:r.sellerPh);
   if(intl){var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},8000);
     toast("PDF saved ✓  Opening chat — tap 📎 › Document › "+fname);setTimeout(function(){window.location.href="whatsapp://send?phone="+intl},1400);}
   else{uSharePdf(blob,fname,uReceiptText(r,kind,true));}}
-function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},2600)}
+/* "Saving…" stays until the next message says how it went. */
+function toast(m){var t=$("toast"),w=waits(m);t.textContent=m;t.classList.toggle("wt",w);t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},w?9000:2600)}
+/* The ring appears by itself: a message, or a button that is switched off, whose words end with three dots. */
+function waits(t){return /…( \d+ \w+)?$/.test(String(t).trim())}
+function waitBtn(b){var w=b.disabled&&waits(b.textContent);if(b.classList.contains("wt")!==w)b.classList.toggle("wt",w)}
+new MutationObserver(function(l){l.forEach(function(m){var b=m.target;if(b.tagName!=="BUTTON")return;waitBtn(b);if(b.disabled&&!b._wo){b._wo=new MutationObserver(function(){waitBtn(b)});b._wo.observe(b,{childList:true,characterData:true,subtree:true})}else if(!b.disabled&&b._wo){b._wo.disconnect();b._wo=null}})}).observe(document,{attributes:true,attributeFilter:["disabled"],subtree:true});
 /* Money and counts: 1,500  Rs 1500  1500/-  and Hindi or Urdu digits all become 1500 while typing. */
 var NUMIN="#fFin,#xSell,#fEst,#fAdv,#pQty,#pLow,#pCost,#pPrice,#uBuy,#uExchValue,#uExch2Value,#uSell,#uSxValue,#uSx2Value,#uSx3Value,#mPcost,#mCharge";
 function numClean(v){
