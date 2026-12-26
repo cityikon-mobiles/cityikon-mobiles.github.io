@@ -1,10 +1,12 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v43";
+var CACHE="cityikon-v44";
 var SHELL=[
   "./",
   "./index.html",
   "./icon-192.png",
   "./icon-512.png",
+  "./phone-192.png",
+  "./phone-512.png",
   "./manifest.webmanifest",
   "./lib/firebase-app-compat.js",
   "./lib/firebase-auth-compat.js",
