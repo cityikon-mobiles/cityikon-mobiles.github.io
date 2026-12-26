@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v41">
+<meta name="ver" content="v42">
 <meta name="theme-color" content="#0f172a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
@@ -1228,16 +1228,15 @@ function uConfirmSell(){
     bt.set(nref,Object.assign(uExRec(old,pid,{type:type,m:e.m,v:e.v,i:e.i,c:e.c,f:$("uSxFather").value.trim(),a:$("uSxAlt").value.trim(),d:$("uSxAddr").value.trim()},date,buyer,bph,now),th===undefined?{}:{thumb:th}));mine.forEach(function(p){addPhoto(nref.id,"cond",p.data)});ids.forEach(function(p){addPhoto(nref.id,ID[p.slot],p.data)})});
   rec.swapFor=uSwap?uSwap.name:"";
   if(uSwap){
-    if(navigator.onLine===false){toast("Connect to the internet to give another phone");return}
     /* The buyer's old phone from the first sale stays on record, so it can still be given back later. */
     var px=uExs(bk);if(px.length+ex.length>SX.length){toast("This buyer already gave "+px.length+(px.length===1?" phone":" phones")+", and one sale can hold three. Use Refund, then make a new sale");return}
     px.forEach(function(o,i){var n=SX[ex.length+i].n;["Type","Model","Value","Imei","StockId"].forEach(function(k){var v=bk[o.n+k];rec[n+k]=v===undefined?(k==="Value"?0:""):v});if(o.o)rec[n+"StockId"]=o.o.id});
-    bt.set(col().doc(uSwap.from),uBackFields(bk,"Another phone given"),{merge:true})}
+    bt.set(col().doc(uSwap.from),Object.assign({was:uWas(bk)},uBackFields(bk,"Another phone given")),{merge:true})}
   bt.set(col().doc(pid),rec,{merge:true});ph.forEach(function(p){addPhoto(pid,p.slot,p.data)});
   var b=$("uSellBtn"),done=false,q=_seq,sw=uSwap;_uSellBusy=true;b.disabled=true;b.textContent="Saving…";
   function finish(off){if(done)return;done=true;_uSellBusy=false;b.disabled=false;b.textContent="Confirm Sale";if(!off)try{localStorage.removeItem("ck_sell_"+pid)}catch(e){}
-    var on=formDone("usell",q);if(uSwap===sw)uSwap=null;toast(off?lateMsg():sw?"Sold ✓ "+sw.name+" is back in stock":added>1?"Sold ✓ "+added+" exchange phones added to stock":added?"Sold ✓ Exchange phone added to stock":known?"Sold ✓ Exchange phone was already in stock":"Sold ✓ Send the receipt below");if(on)uOpenDetail(pid)}
-  (uSwap?uFresh(bk).then(function(){return uNotSold(live)}):uNotSold(live)).then(function(){return bt.commit()}).then(function(v){return rest.length?Promise.all(rest.map(function(o){return pics().doc().set(o)})).then(function(){return v}):v}).then(function(v){finish(v==="late")}).catch(function(x){if(done)return;done=true;_uSellBusy=false;b.disabled=false;b.textContent="Confirm Sale";if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))});
+    offNote([{i:pid,n:uName(live),s:"sold",t:now,b:"sold"+(buyer?" to "+buyer:"")+", "+uMoney(s)}].concat(sw?[{i:sw.from,n:sw.name,s:"stock",t:0,b:"returned by "+(buyer||"the buyer")}]:[]),off);var on=formDone("usell",q);if(uSwap===sw)uSwap=null;toast(off?(sw?"Sold ✓ "+sw.name+" is back in stock. ":"")+lateMsg():sw?"Sold ✓ "+sw.name+" is back in stock":added>1?"Sold ✓ "+added+" exchange phones added to stock":added?"Sold ✓ Exchange phone added to stock":known?"Sold ✓ Exchange phone was already in stock":"Sold ✓ Send the receipt below");if(on)uOpenDetail(pid)}
+  (uSwap?Promise.all([uFresh(bk),uNotSold(live)]):uNotSold(live)).then(function(){return bt.commit()}).then(function(v){return rest.length?Promise.all(rest.map(function(o){return pics().doc().set(o)})).then(function(){return v}):v}).then(function(v){finish(v==="late")}).catch(function(x){if(done)return;done=true;_uSellBusy=false;b.disabled=false;b.textContent="Confirm Sale";if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))});
   if(navigator.onLine===false)setTimeout(function(){finish(true)},700);
 }
 /* A phone taken from a buyer, as a new phone in stock. */
@@ -1246,8 +1245,8 @@ function uExRec(old,pid,e,date,buyer,bph,now){return {_kind:"used",status:"stock
 /* What the buyer paid besides his phones, or what he got back. */
 function uCashOf(r){var x=(+r.sellExchValue||0)+(+r.sellExch2Value||0)+(+r.sellExch3Value||0),p=+r.sellP||0;if(!r.sellExchModel||r.swapFor||!x||!p||p===x)return null;return p>x?[/emi/i.test(r.sellPay||"")?"Left for EMI":/upi/i.test(r.sellPay||"")?"Paid by UPI":"Cash from buyer",p-x]:["Cash paid to buyer",x-p]}
 var _uMv={};
-function uMove(r,o,msg){var id=r.id;if(_uMv[id]){toast("Still saving the last change. Try again in a moment");return}if(navigator.onLine===false){toast("Connect to the internet to change this");return}_uMv[id]=1;toast("Saving…");
-  uFresh(r,true).then(function(){return col().doc(r.id).set(o,{merge:true})}).then(function(){delete _uMv[id];toast(msg);if(uShown===r.id&&_ckCur==="udetail")go("uhome")}).catch(function(x){delete _uMv[id];if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
+function uMove(r,o,msg){var id=r.id;if(_uMv[id]){toast("Still saving the last change. Try again in a moment");return}_uMv[id]=1;o=Object.assign({was:uWas(r)},o);toast("Saving…");
+  uFresh(r,true).then(function(){return col().doc(r.id).set(o,{merge:true})}).then(function(v){delete _uMv[id];offNote([{i:id,n:uName(r),s:o.status,t:0,b:o.status==="returned"?"given back to the seller":"back in stock"}],v==="late");toast(v==="late"?msg+". "+lateMsg():msg);if(uShown===r.id&&_ckCur==="udetail")go("uhome")}).catch(function(x){delete _uMv[id];if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
 function uMarkReturned(){modal('<h3>Give this phone back to the seller?</h3><p>'+esc(uName(ucur)+(ucur.seller?" goes back to "+ucur.seller:""))+'. It leaves your stock. (If a buyer brought it back: open the sold phone and tap Buyer returned.)</p><button class="btn brand" onclick="uGiveBack()">Yes, given back</button><button class="btn ghost" onclick="closeModal()">Cancel</button>')}
 /* A typing mistake in a sale. Nothing is returned and no message goes to the buyer. */
 function uFixSale(){var r=ucur,x=!!r.sellExchModel,o=Array.prototype.map.call($("uSellPay").options,function(p){return p.value||p.textContent}).filter(function(p){return /exchange/i.test(p)===x});if(r.sellPay&&o.indexOf(r.sellPay)<0)o.unshift(r.sellPay);if(!r.sellPay)o.unshift("");
@@ -1297,18 +1296,32 @@ function uSoldReturn(){
 /* Good internet: stop if another phone sold it. Slow or no internet: go on, the sale is kept on this phone. */
 function uNotSold(r){var ref=col().doc(r.id);if(navigator.onLine===false||!ref.get)return Promise.resolve();
   return Promise.race([ref.get({source:"server"}).catch(function(){return null}),new Promise(function(ok){setTimeout(ok,2500)})]).then(function(d){if(!d||!d.data)return;var x=d.data();if(!x)throw new Error("This phone was deleted on another phone.");if(x.status==="sold")throw new Error("Already sold on another phone.")})}
-function uFresh(r,any){var ref=col().doc(r.id);if(!ref.get)return Promise.resolve();
-  return Promise.race([ref.get({source:"server"}),new Promise(function(ok,no){setTimeout(function(){no(new Error("The internet is too slow. Try again."))},9000)})]).then(function(d){var x=d&&d.data?d.data():null;if(!x||(any?(x.status||"stock")!==(r.status||"stock"):x.status!=="sold")||(x.soldAt||0)!==(r.soldAt||0))throw new Error("This phone was changed on another phone.")},function(x){throw x&&x.code==="unavailable"?new Error("Connect to the internet and try again."):x})}
+/* No internet or a slow one: go on. The change says from which state it was made, so the server can refuse it if another phone was first. */
+function uFresh(r,any){var ref=col().doc(r.id);if(navigator.onLine===false||!ref.get)return Promise.resolve();
+  return Promise.race([ref.get({source:"server"}).catch(function(x){if(x&&x.code==="permission-denied")throw x;return null}),new Promise(function(ok){setTimeout(ok,3000)})]).then(function(d){if(!d)return;var x=d.data?d.data():null;if(!x||(any?(x.status||"stock")!==(r.status||"stock"):x.status!=="sold")||(+x.soldAt||0)!==(+r.soldAt||0))throw new Error("This phone was changed on another phone.")})}
+function uWas(r){return {s:r.status||"stock",t:+r.soldAt||0,n:Math.random().toString(36).slice(2,8)}}
+/* Changes made without internet are looked at once after they are uploaded. If another phone was first, the shop is told which phone to check. */
+var _offB=false;
+function offKey(){return "ck_off_"+auth.currentUser.uid}
+function offGet(){try{var l=JSON.parse(localStorage.getItem(offKey())||"[]");return Array.isArray(l)?l:[]}catch(e){return []}}
+function offPut(l){try{localStorage.setItem(offKey(),JSON.stringify(l.slice(-200)))}catch(e){}}
+function offNote(l,late){var a=Date.now(),k=offGet().filter(function(o){return !l.some(function(x){return x.i===o.i})});if(late)l.forEach(function(x){x.a=a;k.push(x)});offPut(k);if(late&&navigator.onLine!==false)setTimeout(offLook,1500)}
+function offLook(){if(_offB||!auth||!auth.currentUser||navigator.onLine===false||!db.waitForPendingWrites)return;var u=auth.currentUser.uid,l=offGet();if(!l.length)return;_offB=true;
+  db.waitForPendingWrites().then(function(){return Promise.all(l.filter(function(o){return !o.x}).map(function(o){return col().doc(o.i).get({source:"server"}).then(function(d){var x=d&&d.exists!==false&&d.data?d.data():null;o.k=1;if(x&&((x.status||"stock")!==o.s||(o.s==="sold"&&(+x.soldAt||0)!==o.t)))o.x=x.status==="sold"?"sold"+(x.buyer?" to "+x.buyer:""):x.status==="returned"?"given back to the seller":"in stock"})}))}).then(function(){_offB=false;if(!auth.currentUser||auth.currentUser.uid!==u)return;
+    var by={};l.forEach(function(o){by[o.i+o.a]=o});offPut(offGet().map(function(o){var c=by[o.i+o.a];return c&&c.k?(c.x?c:null):o}).filter(Boolean));offShow()}).catch(function(){_offB=false})}
+function offShow(){var l=offGet().filter(function(o){return o.x});if(!l.length)return;if($("modalHost").innerHTML||$("uPickOv").style.display==="flex"){setTimeout(offShow,4000);return}
+  modal('<h3>Please check '+(l.length>1?l.length+' phones':'1 phone')+'</h3><p>Changed here without internet, but another phone changed '+(l.length>1?'them':'it')+' too. The other change counts.</p>'+l.slice(0,20).map(function(o){return '<p style="border-top:1px solid #e2e8f0;padding-top:10px"><b>'+esc(o.n)+'</b><br>You saved: '+esc(o.b)+'<br>Now in the list: '+esc(o.x)+'</p>'}).join("")+'<button class="btn brand" onclick="offOk()">OK, I will check</button>')}
+function offOk(){offPut(offGet().filter(function(o){return !o.x}));closeModal()}
+window.addEventListener("online",function(){setTimeout(offLook,3000)});
 function uReturnGo(way){
   if(_uRetBusy){closeModal();toast("Still saving the last return. Try again in a moment");return}var r=ucur&&byId(uall,ucur.id);closeModal();if(!r||r.status!=="sold"){toast("This phone is not marked as sold any more");return}
-  if(navigator.onLine===false){toast("Connect to the internet to record a return");return}
   var k=uSplit(r),give=way==="old"?k.give:[],intl=uIntl(r.buyerPh),wa="whatsapp://send?"+(intl?("phone="+intl+"&"):"")+"text="+encodeURIComponent(uReturnText(r,way));
   if(way==="old"&&!give.length){toast("The old phone is not in stock any more");return}
   _uRetBusy=true;toast("Saving…");
-  uFresh(r).then(function(){var bt=db.batch();bt.set(col().doc(r.id),uBackFields(r,way==="old"?"Old phone given back":"Money refunded"),{merge:true});
-    give.forEach(function(x){bt.set(col().doc(x.o.id),{status:"returned",returnDate:uToday(),returnedAt:Date.now()},{merge:true})});return bt.commit()})
-  .then(function(v){_uRetBusy=false;if(v==="late"){toast("Saved on this phone, not uploaded yet. Message the buyer later");if(_ckCur==="udetail"&&uShown===r.id)go("uhome");return}
-    toast(uName(r)+" is back in stock"+(give.length?". "+k.names(give)+" given back":""));if(_ckCur==="udetail"&&uShown===r.id)go("uhome");setTimeout(function(){window.location.href=wa},1100)})
+  uFresh(r).then(function(){var bt=db.batch();bt.set(col().doc(r.id),Object.assign({was:uWas(r)},uBackFields(r,way==="old"?"Old phone given back":"Money refunded")),{merge:true});
+    give.forEach(function(x){bt.set(col().doc(x.o.id),{status:"returned",returnDate:uToday(),returnedAt:Date.now(),was:uWas(x.o)},{merge:true})});return bt.commit()})
+  .then(function(v){_uRetBusy=false;offNote([{i:r.id,n:uName(r),s:"stock",t:0,b:"returned by "+(r.buyer||"the buyer")}].concat(give.map(function(x){return {i:x.o.id,n:uName(x.o),s:"returned",t:0,b:"given back to "+(r.buyer||"the buyer")}})),v==="late");
+    toast(uName(r)+" is back in stock"+(give.length?". "+k.names(give)+" given back":"")+(v==="late"&&navigator.onLine===false?". Saved on this phone":""));if(_ckCur==="udetail"&&uShown===r.id)go("uhome");setTimeout(function(){window.location.href=wa},1100)})
   .catch(function(x){_uRetBusy=false;if(!x||x.message!=="Plan ended")toast("Not saved. "+errText(x))})}
 /* Another phone instead: choose it, then the usual sale form opens. Both phones change together when the sale is confirmed. */
 function uReturnSwap(){closeModal();if(!uall.some(function(o){return o.status!=="sold"&&o.status!=="returned"})){toast("No other phone in stock");return}uPick("swap")}
@@ -1459,6 +1472,8 @@ function photosReady(id){return true}
 function photosSure(id){return true}
 function photoMerge(){}
 function thumbOf(shots,base){}
+/* True when the last backup had to be made without the photos that are not on this phone. */
+var _bkPart=false;
 function allPhotos(){var l=[];Object.keys(uphotos).forEach(function(k){l=l.concat(uphotos[k])});return Promise.resolve(l)}
 function photoIsNew(o,have,freshIds){return !have[o.id]}
 /* Records made without internet: if the server refuses them later, say so and offer to save them again. */
@@ -1471,7 +1486,7 @@ function watchUnsent(snap){
   snap.docs.forEach(function(d){here[d.id]=1;if(d.metadata&&d.metadata.hasPendingWrites){var o=d.data();if(o._kind!=="uphoto"){_pend[d.id]=o;if(!_pendAt[d.id])_pendAt[d.id]=first?1:now}}});
   /* A refused record goes away again. If that is within seconds, the form is still open and says so itself. */
   var lost=lostGet(),n=0;Object.keys(_pend).forEach(function(id){if(!here[id]){if(!_gone[id]&&now-_pendAt[id]>5000){lost[id]=_pend[id];n++}delete _pend[id];delete _pendAt[id]}});
-  if(n)lostSet(lost);pendMark(Object.keys(_pend).length);upPend(Object.keys(_pend).length);if(first?Object.keys(lost).length:n)setTimeout(lostAsk,first?1200:300);pendClear()}
+  if(n)lostSet(lost);if(first)setTimeout(offLook,2500);pendMark(Object.keys(_pend).length);upPend(Object.keys(_pend).length);if(first?Object.keys(lost).length:n)setTimeout(lostAsk,first?1200:300);pendClear()}
 /* Once uploaded, a record that goes away was deleted on another phone, not lost. */
 function pendMark(n){}
 /* Every write is counted from the tap until the server has it. A quick one is never shown. */
@@ -1990,7 +2005,7 @@ function doBackup(){
     var blob=new Blob([JSON.stringify(p)],{type:"application/json"}),fn="cityikon-backup-"+uToday()+(parts.length>1?"-"+(i+1)+"-of-"+parts.length:"")+".json",url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);
     return new Promise(function(ok){setTimeout(ok,parts.length>1?1500:0)})})},Promise.resolve()).then(function(){
-    toast("Backup downloaded ✓"+(parts.length>1?" "+parts.length+" files. Keep all of them":"")+(miss?" "+miss+" repair photo"+(miss>1?"s are":" is")+" on another phone":""));});
+    toast("Backup downloaded ✓"+(parts.length>1?" "+parts.length+" files. Keep all of them":"")+(miss?" "+miss+" repair photo"+(miss>1?"s are":" is")+" on another phone":"")+(_bkPart?" No internet, so photos that are not on this phone are missing in it":""));});
   }).catch(function(e){toast("Backup failed: "+e.message)})}
 var _rs=null,_rsArm=0;
 function restoreAsk(d,items){
