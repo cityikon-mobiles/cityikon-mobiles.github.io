@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="ver" content="v44">
+<meta name="ver" content="v45">
 <meta name="theme-color" content="#0f172a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' data: blob: https://*.googleapis.com https://stock.foneregister-app.workers.dev;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none';worker-src 'self'">
 <title>Cityikon Services</title>
 <link rel="apple-touch-icon" href="phone-180.png">
 <link rel="icon" type="image/png" href="phone-192.png">
@@ -265,9 +265,17 @@
 .sh-row{display:flex;align-items:center;gap:11px;background:#fff;border-radius:14px;padding:9px 11px;margin-bottom:8px}.sh-row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#0d9488;margin:0}.sh-row label{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sh-row .u-thumb{width:44px;height:44px;border-radius:10px}.sh-row input[inputmode]{width:92px;flex:none;height:44px;border:1.5px solid #b5e3dc;border-radius:11px;padding:0 9px;font-size:16px;text-align:right;color:#1f2937;background:#fff}
 #ushare .menuBtn{margin-left:0;flex:none}#ushare .u-wrap{padding-bottom:170px}.sh-foot{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;box-shadow:0 -6px 20px rgba(15,23,42,.12);padding:12px 16px calc(14px + env(safe-area-inset-bottom));z-index:30}.sh-foot div{display:flex;gap:10px}.sh-foot .u-btn{margin:0;padding:0 8px;min-height:52px;font-size:15.5px}.sh-foot p{margin:0 0 9px;font-size:14px;color:#475569}
+.pgC{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #99e2d8;border-radius:16px;padding:12px 12px 12px 14px;margin:0 0 14px;width:100%;text-align:left;color:#1f2937;font-size:14px;line-height:1.4}.pgC span{flex:1;min-width:0;overflow-wrap:anywhere}.pgC b{display:block;font-size:15.5px;color:#0f172a;line-height:1.25}.pgC em{font-style:normal;flex:none;background:#0d9488;color:#fff;font-weight:700;border-radius:11px;padding:11px 14px}
+#upage .menuBtn{margin-left:0;flex:none}#upage .u-wrap{padding-bottom:190px}#upage .pgB{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;color:#475569}#upage .pgB>div{flex:1;min-width:0}#upage .pgB b{display:block;font-size:16px;color:#0f172a;overflow-wrap:anywhere;line-height:1.3}
+.pgS{position:relative;flex:none;width:56px;height:34px}.pgS input{position:absolute;inset:-6px;width:68px;height:46px;opacity:0;margin:0;z-index:1}.pgS i{position:absolute;inset:0;border-radius:20px;background:#94a3b8;transition:background .15s}.pgS i:after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .15s}.pgS input:checked+i{background:#0d9488}.pgS input:checked+i:after{transform:translateX(22px)}.pgS input:focus-visible+i{outline:3px solid #0f172a;outline-offset:2px}
+.pgL{display:flex;gap:10px;margin:-2px 0 14px}.pgL .u-btn{margin:0;min-height:48px;font-size:15px;padding:0 8px}
+.pgN{display:flex;align-items:center;border:1.5px solid #b5e3dc;border-radius:12px;background:#fff;margin-top:8px;overflow:hidden}.pgN span{color:#64748b;font-size:15px;padding:0 0 0 12px;flex:none}.pgN input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;font-weight:700;color:#0f172a;padding:0 10px 0 1px;height:48px}.pgN:focus-within{border-color:#0d9488}
+.pgH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 2px 9px}.pgH h2{font-size:17px;color:#0f172a;margin:0}.pgH span{font-size:14px;color:#64748b}
+#upage .sh-row small{display:block;font-weight:400;font-size:13.5px;color:#64748b;margin-top:1px}#upage .sh-row.no{opacity:.6}#upage .sh-row strong{flex:none;font-size:15px;color:#c2410c}
+.pgP{max-height:56vh;overflow:auto;margin:0 -4px;padding:0 4px}.pgP h4{margin:14px 0 7px;font-size:15px;color:#0f172a}.pgP div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pgP button{position:relative;border:0;padding:0;border-radius:11px;overflow:hidden;background:#e2e8f0;aspect-ratio:3/4;min-width:0}.pgP img{display:block;width:100%;height:100%;object-fit:cover}.pgP button u{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;background:#0b7a55;color:#fff;font-size:17px;font-weight:800;display:grid;place-items:center;text-decoration:none;box-shadow:0 0 0 2px #fff}.pgP button.off img{filter:grayscale(1);opacity:.35}.pgP button.off u{background:#b91c1c}.pgP button em{position:absolute;left:0;right:0;bottom:0;background:#0f172ad9;color:#fff;font:600 13px/1.25 inherit;font-style:normal;font-size:13px;line-height:1.25;padding:5px 6px;text-align:center}
 .shPics{max-height:54vh;overflow:auto;background:#e2e8f0;border-radius:14px;padding:10px;text-align:center}.shPics img{width:100%;max-width:330px;border-radius:8px;display:block;margin:0 auto 10px}
 /* Used tab — its own teal identity */
-#uhome .hdr,#ushare .hdr,#uform .hdr,#udetail .hdr,#udealers .hdr,#udealer .hdr,#usell .hdr,#urecover .hdr{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+#uhome .hdr,#ushare .hdr,#upage .hdr,#uform .hdr,#udetail .hdr,#udealers .hdr,#udealer .hdr,#usell .hdr,#urecover .hdr{background:linear-gradient(135deg,#14b8a6,#0d9488)}
 #phome .hdr,#pedit .hdr,#pdetail .hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
 .repmenu{position:fixed;left:14px;bottom:calc(62px + env(safe-area-inset-bottom));width:210px;max-width:72%;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:60;overflow:hidden}
 .repmenu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:#fff;padding:15px 17px;font-size:15.5px;font-weight:600;color:#1f2937;text-align:left}
@@ -597,8 +605,13 @@
 </section>
 <section id="ushare" class="screen">
   <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1>Share stock</h1></div></div></div>
-  <div class="u-wrap"><p style="margin:0 2px 12px;font-size:14px;line-height:1.45;color:#475569">Tick the phones and write your selling price. Your buying price, the IMEI and the seller are never sent.</p><div id="uShList"></div></div>
+  <div class="u-wrap"><button type="button" class="pgC" id="pgCard" onclick="pgOpen()"></button><p style="margin:0 2px 12px;font-size:14px;line-height:1.45;color:#475569">Tick the phones and write your selling price. Your buying price, the IMEI and the seller are never sent.</p><div id="uShList"></div></div>
   <div class="sh-foot"><p id="uShN"></p><div><button type="button" class="u-btn ghost" id="uShT" onclick="uShareText()">Send as text</button><button type="button" class="u-btn" id="uShP" onclick="uSharePics()">Send as picture</button></div></div>
+</section>
+<section id="upage" class="screen">
+  <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('ushare')" aria-label="Back">←</button><div><h1>My stock page</h1><div class="sub">What your customers see</div></div></div></div>
+  <div class="u-wrap"><div id="pgTop"></div><div id="pgList"></div><div id="pgEnd"></div></div>
+  <div class="sh-foot"><p id="pgF" role="status"></p><div><button type="button" class="u-btn" id="pgGo" onclick="pgSave()">Save my page</button></div></div>
 </section>
 <section id="uform" class="screen">
   <div class="hdr"><div class="brand"><button class="menuBtn" onclick="go('uhome')">←</button><div><h1 id="uFormTitle">Add Used Phone</h1></div></div></div>
@@ -754,7 +767,7 @@ var _ckCur="hub",_ckBound=false,_ckArm=0,_ckPop=false;
 var FORMHOME={edit:"home",pedit:"phome",uform:"uhome",usell:"uhome"},_fd={},_seq=0,uShown="",uSellId="";
 function formOpen(s){if(!FORMHOME[s])return;_seq++;_fd[s]=0;if(s==="uform"){var b=$("uSaveBtn"),c=$("uSaveMoreBtn");b.disabled=false;b.textContent=uSaveLbl();if(c)c.disabled=false}}
 function formDone(s,q){if(q!==_seq)return false;_fd[s]=1;return _ckCur===s}
-function _ckShow(s){splashOff();if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(_ckCur==="uform"&&s!=="uform")_dlNext="";if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();scanStop();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="udealers"||s==="udealer")uDlDraw(s);if(s==="ushare")uShDraw();if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
+function _ckShow(s){splashOff();if(_ckCur!==s)draftKeep(_ckCur);if(_fd[s])s=FORMHOME[s];if(_ckCur==="uform"&&s!=="uform")_dlNext="";if(s==="udetail"&&byId(uall,uShown))ucur=byId(uall,uShown);if(s==="usell"&&byId(uall,uSellId))ucur=byId(uall,uSellId);if(typeof uPickHide==="function")uPickHide();scanStop();document.querySelectorAll(".screen").forEach(function(e){e.classList.remove("active")});$(s).classList.add("active");window.scrollTo(0,0);updateNav(s);_ckCur=s;var rm=$("repMenu");if(rm)rm.hidden=true;if(s==="udealers"||s==="udealer")uDlDraw(s);if(s==="ushare")uShDraw();if(s==="upage")pgShow();if(s==="hub"){var hl=$("hubLogo");if(hl&&!hl.getAttribute("src")&&typeof ULOGO!=="undefined")hl.src=ULOGO;uHub()}if(s==="hub"||s==="home"||s==="phome"||s==="uhome"){try{localStorage.setItem("ck_last",s)}catch(e){}}}
 document.querySelectorAll("input:not([type]),input[type=text],input[type=tel],textarea").forEach(function(e){if(e.maxLength<0&&e.id!=="cfgText")e.maxLength=e.tagName==="TEXTAREA"?3000:300});
 /* Search: "#1006", "98765 43210" and names, wherever they are written. */
 function qText(id){return ($(id).value||"").trim().toLowerCase().replace(/#\s*/g,"")}
@@ -939,7 +952,7 @@ function stockPic(r){return Promise.resolve(uFirstThumb(r.id))}
 function uShareOpen(){_shOff={};_shP={};if(_oldOn)uall.forEach(function(r){if(uHave(r)&&!uOldIs(r))_shOff[r.id]=1});go("ushare")}
 function uShL(){return uall.filter(uHave).sort(function(a,b){return String(b.buyDate||"")<String(a.buyDate||"")?-1:String(b.buyDate||"")>String(a.buyDate||"")?1:(+b.createdAt||0)-(+a.createdAt||0)})}
 function uShPrice(r){return _shP[r.id]!==undefined?+numClean(_shP[r.id])||0:+r.askP||0}
-function uShDraw(){var box=$("uShList");box.textContent="";var L=uShL();if(!L.length){box.innerHTML='<div class="u-empty"><div class="big">📦</div>No phones in stock.</div>'}
+function uShDraw(){pgCard();var box=$("uShList");box.textContent="";var L=uShL();if(!L.length){box.innerHTML='<div class="u-empty"><div class="big">📦</div>No phones in stock.</div>'}
   L.forEach(function(r){var d=document.createElement("div"),c=document.createElement("input"),t=document.createElement("div"),l=document.createElement("label"),i=document.createElement("input"),pic=/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(r.thumb||"")?r.thumb:uFirstThumb(r.id);
     d.className="sh-row";c.type="checkbox";c.id="sh_"+r.id;c.checked=!_shOff[r.id];c.onchange=function(){if(c.checked)delete _shOff[r.id];else _shOff[r.id]=1;uShN()};l.htmlFor=c.id;l.textContent=uName(r);t.className="u-thumb";if(pic){var im=document.createElement("img");im.src=pic;im.alt="";t.append(im)}else t.textContent="📱";
     i.inputMode="numeric";i.placeholder="₹ price";i.maxLength=9;i.value=_shP[r.id]!==undefined?_shP[r.id]:+r.askP||"";i.setAttribute("aria-label","Selling price of "+uName(r));i.oninput=function(){_shP[r.id]=i.value;uShN()};d.append(c,t,l,i);box.append(d)});uShN()}
@@ -947,28 +960,169 @@ function uShSel(){return uShL().filter(function(r){return !_shOff[r.id]})}
 function uShN(){var l=uShSel(),k=l.filter(function(r){return !uShPrice(r)}).length;$("uShN").textContent=l.length?uPhones(l.length)+" ticked"+(k?". "+k+" without a price: \u201CAsk price\u201D is written":""):"Tick at least one phone";$("uShT").disabled=$("uShP").disabled=!l.length}
 /* Prices written here are kept with the phones. */
 function uShSave(l){var ch=l.filter(function(r){return uShPrice(r)!==(+r.askP||0)});if(!ch.length)return;for(var i=0;i<ch.length;i+=100){var bt=db.batch();ch.slice(i,i+100).forEach(function(r){bt.set(col().doc(r.id),{askP:uShPrice(r),updatedAt:Date.now()},{merge:true})});bt.commit().catch(function(){})}}
-function uShText(l){var c=shopCard();return "*"+c.n+"*\nUsed phones in stock\n\n"+l.map(function(r,i){var p=uShPrice(r);return (i+1)+". "+uName(r)+": "+(p?uMoney(p):"Ask price")}).join("\n")+"\n"+(c.a?"\n📍 "+c.a:"")+(c.t?"\n📞 "+c.t:"")}
+function uShText(l){var c=shopCard();return "*"+c.n+"*\nUsed phones in stock\n\n"+l.map(function(r,i){var p=uShPrice(r);return (i+1)+". "+pgName(r)+": "+(p?uMoney(p):"Ask price")}).join("\n")+"\n"+(c.a?"\n📍 "+c.a:"")+(c.t?"\n📞 "+c.t:"")+(pgLink()?"\n\nSee all photos: "+pgLink():"")}
 function uShareText(){var l=uShSel();if(!l.length)return;uShSave(l);window.location.href="whatsapp://send?text="+encodeURIComponent(uShText(l))}
 function shImg(src){return new Promise(function(ok){if(!src){ok(null);return}var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
 /* Phones with a photo: up to 4 on one picture, tall like a phone photo, the size of a WhatsApp status. Phones without a photo: a price list, up to 14 on one picture. */
-function shDraw(l,pics,c,no,of){var n=l.length,list=!pics,one=n===1&&!list,cols=one||list?1:2,rows=Math.ceil(n/cols),M=40,G=list?0:28,HH=190,FH=c.a||c.t?130:60,CW=(1080-2*M-(cols-1)*G)/cols,PH=one?1080:560,CH=list?108:PH+(one?190:148),cv=document.createElement("canvas"),x=cv.getContext("2d");cv.width=1080;cv.height=HH+rows*CH+(rows-1)*G+FH+M;
+function shDraw(l,pics,c,no,of){var n=l.length,list=!pics,one=n===1&&!list,cols=one||list?1:2,rows=Math.ceil(n/cols),M=40,G=list?0:28,HH=190,FH=(c.a||c.t?130:60)+(c.l?84:0),CW=(1080-2*M-(cols-1)*G)/cols,PH=one?1080:560,CH=list?108:PH+(one?190:148),cv=document.createElement("canvas"),x=cv.getContext("2d");cv.width=1080;cv.height=HH+rows*CH+(rows-1)*G+FH+M;
   var F=function(w,z){return w+" "+z+"px Roboto,system-ui,'Segoe UI',Arial,sans-serif"},rr=function(a,b,w,h,q){x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h,q);x.arcTo(a+w,b+h,a,b+h,q);x.arcTo(a,b+h,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath()},fit=function(t,w,wt,z,min){t=String(t);x.font=F(wt,z);while(z>min&&x.measureText(t).width>w){z-=2;x.font=F(wt,z)}if(x.measureText(t).width>w){while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);t+="…"}return t};
   x.fillStyle="#0b5f58";x.fillRect(0,0,cv.width,cv.height);x.textBaseline="alphabetic";x.fillStyle="#fff";x.textAlign="left";x.fillText(fit(c.n,1000,800,66,38),M,92);x.fillStyle="#a7f0e2";x.font=F(500,36);x.fillText("Used phones in stock"+(of>1?", "+no+" of "+of:""),M,146);
-  if(list){x.fillStyle="#fff";rr(M,HH,CW,n*CH,26);x.fill();l.forEach(function(r,i){var p=uShPrice(r),t=p?uMoney(p):"Ask price",y=HH+i*CH;if(i){x.fillStyle="#e2e8f0";x.fillRect(M+28,y,CW-56,2)}x.textAlign="right";x.font=F(800,46);var tw=x.measureText(t).width;x.fillStyle=p?"#c2410c":"#475569";x.fillText(t,1080-M-30,y+70);x.textAlign="left";x.fillStyle="#0f172a";x.fillText(fit(uName(r),CW-90-tw,700,42,28),M+30,y+69)})}
+  if(list){x.fillStyle="#fff";rr(M,HH,CW,n*CH,26);x.fill();l.forEach(function(r,i){var p=uShPrice(r),t=p?uMoney(p):"Ask price",y=HH+i*CH;if(i){x.fillStyle="#e2e8f0";x.fillRect(M+28,y,CW-56,2)}x.textAlign="right";x.font=F(800,46);var tw=x.measureText(t).width;x.fillStyle=p?"#c2410c":"#475569";x.fillText(t,1080-M-30,y+70);x.textAlign="left";x.fillStyle="#0f172a";x.fillText(fit(pgName(r),CW-90-tw,700,42,28),M+30,y+69)})}
   else l.forEach(function(r,i){var a=M+(i%cols)*(CW+G),b=HH+Math.floor(i/cols)*(CH+G),im=pics[i],p=uShPrice(r);if(!one&&n%2&&i===n-1)a=(1080-CW)/2;x.fillStyle="#fff";rr(a,b,CW,CH,26);x.fill();x.save();rr(a+12,b+12,CW-24,PH-12,18);x.clip();x.fillStyle="#e2e8f0";x.fillRect(a,b,CW,PH+20);
     if(im){var k=Math.max((CW-24)/im.width,(PH-12)/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,a+12+(CW-24-w)/2,b+12+(PH-12-h)/2,w,h)}else{x.strokeStyle="#94a3b8";x.lineWidth=8;var ph=Math.min(210,PH*.5),pw=ph*.52;rr(a+(CW-pw)/2,b+(PH-ph)/2,pw,ph,18);x.stroke();x.beginPath();x.moveTo(a+CW/2-14,b+(PH+ph)/2-20);x.lineTo(a+CW/2+14,b+(PH+ph)/2-20);x.stroke()}x.restore();
-    x.fillStyle="#0f172a";x.fillText(fit(uName(r),CW-48,700,one?58:38,26),a+24,b+PH+(one?76:52));x.fillStyle=p?"#c2410c":"#475569";x.font=F(800,one?72:50);x.fillText(p?uMoney(p):"Ask price",a+24,b+PH+(one?158:116))});
+    x.fillStyle="#0f172a";x.fillText(fit(pgName(r),CW-48,700,one?58:38,26),a+24,b+PH+(one?76:52));x.fillStyle=p?"#c2410c":"#475569";x.font=F(800,one?72:50);x.fillText(p?uMoney(p):"Ask price",a+24,b+PH+(one?158:116))});
   var y=HH+rows*CH+(rows-1)*G+78;x.fillStyle="#fff";if(c.t){x.font=F(800,46);x.textAlign="right";x.fillText("📞 "+c.t,1080-M,y)}var tw=c.t?x.measureText("📞 "+c.t).width+30:0;if(c.a){x.textAlign="left";x.fillStyle="#d5fbf3";x.fillText(fit("📍 "+c.a,1000-tw,500,36,22),M,y)}
+  if(c.l){var ly=cv.height-M-84+(c.a||c.t?28:10);x.textAlign="center";x.fillStyle="#fff";rr(M,ly-14,1080-2*M,76,18);x.fill();x.fillStyle="#0b5f58";x.fillText(fit("See all photos: "+c.l,940,800,42,24),540,ly+39)}
   return new Promise(function(ok,no2){cv.toBlob(function(b){b?ok(b):no2(new Error("picture"))},"image/jpeg",.88)})}
 var _shBusy=false,_shF=[];
-function uSharePics(){var l=uShSel();if(!l.length||_shBusy)return;if(l.length>24){toast("Tick up to 24 phones for pictures, or send them as text");return}_shBusy=true;uShSave(l);var b=$("uShP"),c=shopCard();b.textContent="Making…";b.disabled=true;
+function uSharePics(){var l=uShSel();if(!l.length||_shBusy)return;if(l.length>24){toast("Tick up to 24 phones for pictures, or send them as text");return}_shBusy=true;uShSave(l);var b=$("uShP"),c=Object.assign(shopCard(),{l:pgLink().replace("https://","")});b.textContent="Making…";b.disabled=true;
   function end(){_shBusy=false;b.textContent="Send as picture";b.disabled=false}
   Promise.all(l.map(function(r){return Promise.race([stockPic(r),new Promise(function(ok){setTimeout(function(){ok(uFirstThumb(r.id)||r.thumb||null)},9000)})]).catch(function(){return r.thumb||null}).then(shImg)})).then(function(P){var A=[],B=[],C=[],pg=[];l.forEach(function(r,i){if(P[i]){A.push(r);C.push(P[i])}else B.push(r)});if(A.length&&B.length&&B.length<3){B.forEach(function(r){A.push(r);C.push(null)});B=[]}
     for(var i=0;i<A.length;i+=4)pg.push([A.slice(i,i+4),C.slice(i,i+4)]);for(i=0;i<B.length;i+=14)pg.push([B.slice(i,i+14),null]);return Promise.all(pg.map(function(g,i){return shDraw(g[0],g[1],c,i+1,pg.length)}))}).then(function(B){end();if(_ckCur!=="ushare")return;
     _shUrls.forEach(function(u){URL.revokeObjectURL(u)});_shUrls=B.map(function(x){return URL.createObjectURL(x)});_shF=B.map(function(x,i){return new File([x],"phones-"+(i+1)+".jpg",{type:"image/jpeg"})});
     modal('<h3>Check the picture'+(B.length>1?"s":"")+'</h3><p>Look at the photos and prices before you send.</p><div class="shPics">'+_shUrls.map(function(u){return '<img src="'+u+'" alt="Your stock">'}).join("")+'</div><button class="btn brand" onclick="uShSend()">Share</button><button class="btn ghost" onclick="closeModal()">Change something</button>')}).catch(function(){end();toast("The picture could not be made. Send it as text")})}
-function uShSend(){if(navigator.canShare&&navigator.canShare({files:_shF})){navigator.share({files:_shF}).then(closeModal).catch(function(){});return}
+function uShSend(){var o={files:_shF};
+  /* An iPhone gives WhatsApp either the picture or the words, so there the link is only on the picture. */
+  if(pgLink()&&!/iPhone|iPad|Macintosh/.test(navigator.userAgent))o.text="See all photos: "+pgLink();
+  if(navigator.canShare&&navigator.canShare({files:_shF})){navigator.share(o).then(closeModal).catch(function(){});return}
   _shUrls.forEach(function(u,i){var a=document.createElement("a");a.href=u;a.download="phones-"+(i+1)+".jpg";document.body.appendChild(a);a.click();a.remove()});toast("Saved on this phone. Send it from your gallery")}
+
+/* My stock page. It lives on its own server, which only knows what the shop puts there: shop, address, phone number, and for each phone its name, photos and, only if the shop wants, its price.
+   The login of this app says who writes. A phone that is on the page carries pg:"1", so every phone of the shop knows it without asking the server. */
+var PGH="https://foneregister.in/",PGW="https://stock.foneregister-app.workers.dev",PGFIX="cityikon",PGMAX=60,_pg,_pgOff={},_pgPr=false,_pgBusy=false,_pgT=0,_pgAt=0,_pgSeen=false,_pgR=null,_pgErr="";
+function pgMine(){var c=shopCard();return {shop:c.n,addr:c.a,tel:c.t}}
+function pgMay(){return true}
+function pgPics(r){return Promise.resolve((uphotos[r.id]||[]).filter(function(p){return p.slot==="cond"}).sort(function(a,b){return a.createdAt-b.createdAt}).slice(0,3).map(function(p){return p.data}))}
+/* One question to the page server, with this shop's login. */
+function pgApi(path,o){var t=typeof o==="string";return pgWait(auth.currentUser.getIdToken().then(function(k){return fetch(PGW+"/my/"+path,{method:"POST",cache:"no-store",headers:{Authorization:"Bearer "+k,"Content-Type":t?"text/plain":"application/json"},body:t?o:JSON.stringify(o||{})})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,st:r.status,j:j}})},function(){throw {st:0}}).then(function(z){if(z.ok)return z.j;throw {st:z.st,no:z.j&&z.j.no||""}}),60000)}
+function pgMem(v){try{if(v===undefined)return JSON.parse(localStorage.getItem("ck_pg")||"null");if(v)localStorage.setItem("ck_pg",JSON.stringify(v));else localStorage.removeItem("ck_pg")}catch(e){}return null}
+function pgLink(){var m=PGW&&pgMem();return m&&m.on&&m.s?PGH+m.s:""}
+/* A short name made from a longer text. The record's own name is never on the page. */
+function pgHash(t){var a=0xdeadbeef,b=0x41c6ce57,i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return "p"+(a>>>0).toString(36)+(b>>>0).toString(36)}
+function pgId(r){return pgHash("page:"+r.id)}
+/* The name of the phone without anything that looks like an IMEI or a phone number. */
+function pgName(r){return uName(r).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g," ").replace(/imei\s*\d?\s*[:.#=-]*\s*[\d \/-]*/ig," ").replace(/\d(?:[ .\/-]?\d){13,}/g," ").replace(/\d{9,}/g," ").replace(/(?:\+?91[ -]?)?\b[6-9]\d{4}[ -]\d{5}\b/g," ").replace(/\s+/g," ").trim().slice(0,80)||"Phone"}
+function pgHas(r){return PGPIC.test(r.thumb||"")||!!uFirstThumb(r.id)}
+var PGPIC=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/;
+function pgStock(){return uShL()}
+function pgAll(){return pgStock().filter(pgHas)}
+function pgSel(){return pgAll().filter(function(r){return !_pgOff[r.id]})}
+function pgIn(p){var m=Object.create(null);((p||{}).items||[]).forEach(function(x){if(x&&x.i)m[x.i]=x});return m}
+function pgWait(p,ms){return Promise.race([p,new Promise(function(ok,no){setTimeout(function(){no({st:0})},ms||30000)})])}
+var PGSAY={taken:"This link name is taken. Write another one",again:"The page was just changed on another phone. Try again",full:"Your page is full. Take away some phones",big:"Your page is full. Take away some phones",stop:"FoneRegister stopped this page. Message us to open it again",plan:"Your Used Phones plan has ended, so the page cannot be changed",tel:"Your shop needs a 10-digit phone number first. Message us",login:"Please log out and log in again"};
+function pgBad(x){return x&&(x.say||PGSAY[x.no])||(x&&(x.st===429||x.st>499)?"The page server is busy. Try again later":x&&x.st?"It was refused. Close the app, open it again and try once more":"The internet is too slow or off. Try again")}
+/* What the server has now: the page, or null when the shop has none. */
+function pgTake(j){var p=j&&j.page||null;if(p&&!Array.isArray(p.items))p.items=[];pgMem(p?{s:p.s,on:p.on===true&&p.stop!==true}:null);return p}
+function pgLoad(){return pgApi("me").then(pgTake).then(function(p){_pg=p;_pgErr="";return p})}
+function pgOpen(){_pg=undefined;_pgOff={};_pgErr="";go("upage")}
+function pgShow(){if(_pg===undefined&&!_pgErr){pgDraw();var again=function(){if(_ckCur==="upage"){pgStart();pgDraw()}};pgLoad().then(again,function(x){_pgErr=pgBad(x);if(_ckCur==="upage")pgDraw()})}else pgDraw()}
+/* Ticks at the start: what is on the page now. For a new page every phone with a photo. */
+function pgStart(){_pgOff={};var m=pgIn(_pg);_pgPr=!!_pg&&_pg.items.some(function(x){return x.p>0});if(_pg&&_pg.items.length)pgAll().forEach(function(r){if(!m[pgId(r)])_pgOff[r.id]=1});else pgAll().slice(PGMAX).forEach(function(r){_pgOff[r.id]=1})}
+function pgCard(){var c=$("pgCard");if(!c)return;c.hidden=!PGW;if(!PGW)return;var m=pgMem(),fl=uall.filter(function(r){return r.pg==="1"&&uHave(r)}).length;c.textContent="";var s=document.createElement("span"),b=document.createElement("b"),e=document.createElement("em"),t="";
+  if(m&&m.s){b.textContent=(PGH+m.s).replace("https://","");var nw=pgAll().filter(function(r){return r.pg!=="1"}).length;t=m.on?uPhones(fl)+" on your page"+(nw?", "+nw+" with a photo "+(nw===1?"is":"are")+" not":""):"Your page is switched off";e.textContent="Open"}
+  else if(fl&&!_pgSeen){_pgSeen=true;b.textContent="My stock page";t=uPhones(fl)+" on your page";e.textContent="Open";pgLoad().then(function(){if(_ckCur==="ushare")pgCard()}).catch(function(){})}
+  else{b.textContent="One link for all your phones";t="Customers see every photo and ask the price on WhatsApp";e.textContent=fl?"Open":"Make it"}
+  s.append(b,t);c.append(s,e)}
+function pgText(){return "Used phones in stock at "+shopCard().n+". Tap to see all photos and ask the price:\n"+pgLink()}
+function pgShare(){var t=pgText();if(navigator.share)navigator.share({text:t}).catch(function(x){if(x&&x.name!=="AbortError")location.href="whatsapp://send?text="+encodeURIComponent(t)});else location.href="whatsapp://send?text="+encodeURIComponent(t)}
+/* A link name from the shop's name: small letters, numbers and - */
+function pgSlug(v){return String(v||"").normalize("NFKD").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30).replace(/-+$/,"")}
+function pgDraw(){var T=$("pgTop"),L=$("pgList"),E=$("pgEnd"),B=$("pgGo"),F=$("pgF"),had=$("pgS"),typed=had&&had.dataset.t?had.value:null;T.textContent=L.textContent=E.textContent="";
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+  if(_pg===undefined){T.append(el("div","u-mut"+(_pgErr?"":" wt dk"),_pgErr||"Loading your page…"));if(_pgErr){var a=el("button","u-btn ghost","Try again");a.type="button";a.onclick=function(){_pgErr="";pgShow()};T.append(a)}B.disabled=true;F.textContent="";return}
+  var on=_pg&&_pg.on===true,stop=_pg&&_pg.stop===true;
+  if(_pg){var b=el("div","pgB"),d=el("div"),sw=el("label","pgS"),i=el("input");i.type="checkbox";i.id="pgOnI";i.checked=on;i.setAttribute("aria-label","Page is on");i.onchange=function(){pgOn(this.checked)};d.append(el("b","",stop?"Page is stopped":on?"Page is on":"Page is off"),stop?"FoneRegister stopped this page. Message us to open it again.":on?"Anyone with the link can open it":"Nobody can see it now");b.append(d);if(!stop){sw.append(i,el("i"));b.append(sw)}T.append(b);
+    b=el("div","pgB");d=el("div");d.append(el("b","",(PGH+_pg.s).replace("https://","")),"Your link. Put it on WhatsApp, Instagram or your visiting card.");b.append(d);T.append(b);
+    if(on&&!stop){var l=el("div","pgL"),x=el("button","u-btn ghost","See my page"),y=el("button","u-btn","Share the link");x.type=y.type="button";x.onclick=function(){window.open(PGH+_pg.s,"_blank","noopener")};y.onclick=pgShare;l.append(x,y);T.append(l)}}
+  else{b=el("div","pgB");d=el("div");d.append(el("b","","One link for your customers"),"They see your phones with all photos, tap one and ask its price on WhatsApp. The IMEI, your buying price, the seller and IDs are never shown.");b.append(d);T.append(b);
+    if(!PGFIX){b=el("div","pgB");d=el("div");d.append(el("b","","Your link"));var n=el("div","pgN");i=el("input");i.id="pgS";i.maxLength=30;i.autocapitalize="off";i.autocomplete="off";i.spellcheck=false;i.setAttribute("aria-label","Name in your link");i.value=typed!==null?typed:pgSlug(shopCard().n);if(typed!==null)i.dataset.t=1;i.placeholder="your-shop";i.oninput=function(){this.dataset.t=1};i.onblur=function(){this.value=pgSlug(this.value)};n.append(el("span","",PGH.replace("https://","")),i);d.append(n);b.append(d);T.append(b)}}
+  var S=pgStock(),m=pgIn(_pg);
+  if(!S.length){L.append(el("div","u-empty","No phones in stock."))}else{var h=el("div","pgH");h.append(el("h2","","Show these phones"),el("span"));h.lastChild.id="pgC";L.append(h);
+    S.forEach(function(r){var ok=pgHas(r),q=el("div","sh-row"+(ok?"":" no")),c=el("input"),t=el("div","u-thumb"),l=el("label"),g=el("small"),pic=PGPIC.test(r.thumb||"")?r.thumb:uFirstThumb(r.id),z=uAge(r);c.type="checkbox";c.id="pg_"+r.id;c.disabled=!ok;c.checked=ok&&!_pgOff[r.id];c.onchange=function(){if(c.checked)delete _pgOff[r.id];else _pgOff[r.id]=1;pgCount()};l.htmlFor=c.id;l.textContent=pgName(r);
+      if(pic){var im=new Image();im.src=pic;im.alt="";t.append(im)}else t.textContent="📱";g.textContent=!ok?"No photo yet. Add one with Edit":_pg&&_pg.items.length&&!m[pgId(r)]?"Not on your page yet":m[pgId(r)]&&m[pgId(r)].e!==pgStamp(r)?"Edited. Save to update it":z>0?"In stock "+z+(z===1?" day":" days"):"New today";l.append(g);q.append(c,t,l);if(_pgPr&&ok)q.append(el("strong","",+r.askP?uMoney(+r.askP):"Ask"));L.append(q)});
+    b=el("label","pgB");d=el("div");d.append(el("b","","Show my prices"),"Off: customers ask you on WhatsApp. On: the selling price you wrote is shown.");sw=el("span","pgS");i=el("input");i.type="checkbox";i.id="pgPrI";i.checked=_pgPr;i.onchange=function(){_pgPr=this.checked;var y=scrollY;pgDraw();scrollTo(0,y)};sw.append(i,el("i"));b.append(d,sw);E.append(b);
+    var no=el("p","","Sold phones leave the page by themselves.");no.style.cssText="font-size:14px;color:#475569;margin:0 2px 14px";E.append(no)}
+  if(_pg){var k=el("button","u-btn ghost","Delete my page");k.type="button";k.style.color="#b91c1c";k.onclick=pgDelAsk;E.append(k)}
+  pgCount()}
+/* What is not saved yet. */
+function pgDiff(){var m=pgIn(_pg),l=pgSel(),n=0,k={};l.forEach(function(r){var x=m[pgId(r)];k[pgId(r)]=1;if(!x||x.n!==pgName(r)||(+x.p||0)!==(_pgPr?+r.askP||0:0)||x.e!==pgStamp(r))n++});Object.keys(m).forEach(function(i){if(!k[i])n++});return n}
+/* Which state of the record is on the page. After an edit its photos may have changed, so they are looked at again with the next save. */
+function pgStamp(r){return pgHash("e:"+r.id+":"+(+r.updatedAt||+r.createdAt||0))}
+function pgCount(){var l=pgSel(),n=pgDiff(),c=$("pgC"),B=$("pgGo"),F=$("pgF");if(c)c.textContent=l.length+" of "+pgStock().length;if(_pgBusy)return;B.textContent=_pg?"Save my page":"Make my page";
+  if(l.length>PGMAX){F.textContent="One page holds up to "+PGMAX+" phones. Take away "+(l.length-PGMAX);B.disabled=true;return}
+  B.disabled=_pg?!n:!l.length;F.textContent=!_pg?(l.length?uPhones(l.length)+" ticked. You check the photos first":"Tick at least one phone with a photo"):n?"Not saved yet":uPhones(l.length)+" on your page. All saved"}
+function pgSay(t){_pgBusy=!!t;var B=$("pgGo"),F=$("pgF");if(t){F.textContent=t;B.disabled=true;B.textContent="Please wait…"}else if(_ckCur==="upage")pgCount()}
+/* A photo without hidden data (place, time, phone). The picture itself stays as it is saved. Only a turned, strange or very big file is drawn again. */
+function pgClean(d){if(!PGPIC.test(d||""))return Promise.resolve("");
+  if(/^data:image\/jpeg/.test(d)&&d.length<300000)try{var b=atob(d.slice(d.indexOf(",")+1)),n=b.length,o=[b.slice(0,2)],i=2,z,m,c=function(k){return b.charCodeAt(k)},turned=false;if(c(0)!==255||c(1)!==216)throw 0;
+    while(true){if(i+4>n||c(i)!==255)throw 0;m=c(i+1);z=c(i+2)*256+c(i+3)+2;if(z<4||i+z>n)throw 0;
+      if(m===218){var e=b.indexOf("\xff\xd9",i+z);if(e<0)throw 0;o.push(b.slice(i,e+2));break}
+      if(m===225&&b.substr(i+4,4)==="Exif"){var t=i+10,le=b.substr(t,2)==="II",u=function(k){return le?c(k)+c(k+1)*256:c(k)*256+c(k+1)},f=t+(le?u(t+4)+u(t+6)*65536:u(t+4)*65536+u(t+6)),q=u(f),j;for(j=0;j<q&&j<60;j++)if(u(f+2+j*12)===274&&u(f+2+j*12+8)>1)turned=true}
+      if(m<224||m>239&&m!==254||m===224||m===238||m===226&&b.substr(i+4,11)==="ICC_PROFILE")o.push(b.substr(i,z));i+=z}
+    if(!turned)return Promise.resolve("data:image/jpeg;base64,"+btoa(o.join("")))}catch(x){}
+  return shImg(d).then(function(im){return im?pgCut(im,Math.min(1,1100/Math.max(im.width,im.height)),0,.72):""})}
+function pgCut(im,k,w,q){var c=document.createElement("canvas"),x=c.getContext("2d"),a=im.width,b=im.height;if(w){/* small upright picture, the middle of the photo */var f=Math.min(a/4,b/5),W=f*4,H=f*5;c.width=w;c.height=Math.round(w*1.25);x.drawImage(im,(a-W)/2,(b-H)/2,W,H,0,0,c.width,c.height)}else{c.width=Math.max(1,Math.round(a*k));c.height=Math.max(1,Math.round(b*k));x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height)}return c.toDataURL("image/jpeg",q)}
+/* Is there an IMEI barcode on the photo (box label, *#06#)? Then it is left out, unless the shop puts it back. */
+function pgLabel(d,read){return shImg(d).then(function(im){if(!im)return false;function cv(turn){var c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.width,im.height)),a=Math.round(im.width*k),b=Math.round(im.height*k),x=c.getContext("2d");c.width=turn?b:a;c.height=turn?a:b;if(turn){x.translate(b,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0,a,b);c.videoWidth=c.width;c.videoHeight=c.height;return c}
+    var hit=false,job=Promise.resolve();(window.BarcodeDetector?[0]:[0,0,0,1,1,1]).forEach(function(t){job=job.then(function(){if(!hit)return read(cv(t)).then(function(l){hit=l.some(function(x){return scanNums(x.t).length>0||/(^|\D)\d{14,16}(\D|$)/.test(x.t)})})})});return job.then(function(){return hit})}).catch(function(){return false})}
+function pgSkip(v){try{var l=JSON.parse(localStorage.getItem("ck_pgx")||"[]");if(v===undefined)return l;localStorage.setItem("ck_pgx",JSON.stringify(v.slice(-300)))}catch(e){}return []}
+function pgSave(){if(_pgBusy||_pg===undefined||!pgMay())return;if(navigator.onLine===false){toast("You need internet to change your page");return}
+  var l=pgSel(),name="";if(l.length>PGMAX)return;if(!_pg&&!PGFIX){name=pgSlug($("pgS").value);$("pgS").value=name;if(name.length<3){toast("Write a name for your link, 3 letters or more");$("pgS").focus();return}}
+  pgSay("Checking your page…");
+  (_pg||PGFIX?pgLoad():pgFree(name).then(pgLoad)).then(function(p){var m=pgIn(p),todo=l.filter(function(r){var x=m[pgId(r)];return !x||x.e!==pgStamp(r)}),R=[],skip=pgSkip(),k=0;
+    return scanReader().catch(function(){return function(){return Promise.resolve([])}}).then(function(read){var job=Promise.resolve();
+      todo.forEach(function(r){job=job.then(function(){pgSay("Getting the photos… "+(++k)+" of "+todo.length);return pgWait(pgPics(r),30000).then(function(a){return Promise.all(a.map(pgClean))}).then(function(a){a=a.filter(Boolean);var o={r:r,i:pgId(r),ph:a.map(function(d){return {d:d,lab:false,off:skip.indexOf(pgHash(d))>=0}})},j=Promise.resolve();R.push(o);
+          /* The same photos as on the page: nothing to look at and nothing to send. */
+          o.old=!!m[o.i]&&m[o.i].v===pgVer(o)&&o.ph.some(function(p){return !p.off});if(o.old)return;
+          o.ph.forEach(function(p){j=j.then(function(){return p.off||pgLabel(p.d,read)}).then(function(x){if(x&&!p.off)p.lab=p.off=true})});return j})})});
+      return job}).then(function(){_pgR={name:name,l:l,R:R};var see=R.filter(function(o){return !o.old&&o.ph.length});pgSay("");if(!see.length)return pgPut();if(_ckCur==="upage")pgLookAt(see)})})
+  .catch(function(x){pgSay("");toast(pgBad(x))})}
+function pgVer(o){return pgHash(o.ph.filter(function(p){return !p.off}).map(function(p){return p.d}).join())}
+/* The shop looks at every new photo once, before anybody else can. */
+function pgLookAt(see){var n=see.reduce(function(t,o){return t+o.ph.length},0);modal('<h3>Look at the photos</h3><p>Everyone with the link can see them. Tap a photo to leave it out: a box label, an IMEI, a face or an ID.</p><div class="pgP" id="pgPh"></div><button class="btn brand" onclick="closeModal();pgPut()">Put on my page</button><button class="btn ghost" onclick="closeModal()">Back</button>');
+  see.forEach(function(o){var h=document.createElement("h4"),d=document.createElement("div");h.textContent=pgName(o.r);o.ph.forEach(function(p,k){var b=document.createElement("button"),i=new Image(),u=document.createElement("u"),e=document.createElement("em");b.type="button";i.src=p.d;i.alt="";e.textContent="";function on(){b.className=p.off?"off":"";u.textContent=p.off?"×":"✓";e.textContent=p.off?(p.lab?"IMEI seen. Not shown":"Not shown"):"";e.hidden=!p.off;b.setAttribute("aria-pressed",!p.off);b.setAttribute("aria-label","Photo "+(k+1)+" of "+pgName(o.r)+(p.off?", not shown":", shown"))}b.onclick=function(){p.off=!p.off;on()};on();b.append(i,u,e);d.append(b)});$("pgPh").append(h,d)})}
+/* Is the name free? */
+function pgFree(s){return pgApi("free",{s:s}).then(function(j){if(!j.free)throw {say:"This link name is taken. Write another one, for example "+(s.slice(0,20)+"-"+(pgSlug(shopCard().a).split("-").pop()||"shop")).slice(0,30)}})}
+/* Writes the page from what it is on the server now. make(page) gives the phones. Changed by another phone of the shop in the same moment: looks again. */
+function pgWrite(make,n){return pgApi("me").then(pgTake).then(function(p){return pgApi("save",make(p)).then(pgTake,function(x){if(x&&x.no==="again"&&n>0)return pgWrite(make,n-1);throw x})})}
+function pgB64(d){return d.slice(d.indexOf(",")+1)}
+/* Photos first, then the page: nobody ever sees a phone whose photos are not there yet. */
+function pgPut(){var Q=_pgR;if(!Q||_pgBusy)return Promise.resolve();_pgR=null;var by={},drop=[],skip=pgSkip(),had=!!_pg,k=0,W=Q.l.length>25?270:330;pgSay("Saving…");
+  Q.R.forEach(function(o){o.ph.forEach(function(p){var h=pgHash(p.d),i=skip.indexOf(h);if(p.off&&i<0)skip.push(h);if(!p.off&&i>=0)skip.splice(i,1)});o.use=o.ph.filter(function(p){return !p.off}).map(function(p){return p.d});o.v=pgVer(o);if(o.use.length)by[o.i]=o;else drop.push(o.i)});pgSkip(skip);
+  var L=Q.l.filter(function(r){return drop.indexOf(pgId(r))<0}),up=Q.R.filter(function(o){return o.use.length&&!o.old});
+  if(!L.length&&!had){pgSay("");toast("No photo left to show");return Promise.resolve()}
+  var job=Promise.resolve();up.forEach(function(o){job=job.then(function(){pgSay("Sending the photos… "+(++k)+" of "+up.length);return shImg(o.use[0]).then(function(im){if(!im)throw {say:"One photo could not be read: "+pgName(o.r)};return pgApi("pic?i="+o.i+"&v="+o.v,[pgCut(im,0,W,.55)].concat(o.use).map(pgB64).join("\n"))})})});
+  return job.then(function(){pgSay("Saving…");return pgWrite(function(p){var m=pgIn(p),it=[];L.forEach(function(r){var i=pgId(r),o=by[i],x=m[i],v=o?o.v:x?x.v:"";if(v)it.push({i:i,v:v,n:pgName(r),p:_pgPr?+r.askP||0:0,e:pgStamp(r)})});return {s:Q.name,on:p?p.on===true:true,at:p?p.at:0,items:it}},3)})
+  .then(function(p){_pg=p;pgFlags(pgIn(p));pgSay("");if(_ckCur==="upage"){pgStart();var y=scrollY;pgDraw();scrollTo(0,had?y:0)}var no=drop.length?". "+uPhones(drop.length)+" without a photo left out":"";if(had)toast("Saved ✓ "+uPhones(p.items.length)+" on your page"+no);else if(_ckCur==="upage")pgMade(no)})
+  .catch(function(x){pgSay("");toast(pgBad(x))})}
+function pgMade(no){modal('<h3>Your page is ready 🎉</h3><p id="pgMl"></p><button class="btn brand" onclick="closeModal();pgShare()">Share the link</button><button class="btn ghost" onclick="closeModal();window.open(PGH+_pg.s,\'_blank\',\'noopener\')">See my page</button><button class="btn ghost" onclick="closeModal()">Close</button>');$("pgMl").textContent=pgLink().replace("https://","")+"\nSold phones leave it by themselves"+no+".";$("pgMl").style.whiteSpace="pre-line"}
+/* The mark on the shop's own records follows the page. */
+function pgFlags(m){var c=uall.filter(function(r){return (r.pg==="1")!==!!m[pgId(r)]});for(var i=0;i<c.length;i+=200){var bt=db.batch();c.slice(i,i+200).forEach(function(r){bt.set(col().doc(r.id),{pg:m[pgId(r)]?"1":""},{merge:true})});bt.commit().catch(function(){})}}
+function pgOn(v){if(_pgBusy)return;if(navigator.onLine===false||v&&!pgMay()){if(navigator.onLine===false)toast("You need internet for this");pgDraw();return}pgSay(v?"Switching on…":"Switching off…");
+  pgApi("on",{on:v}).then(pgTake).then(function(p){_pg=p;toast(v?"Your page is on":"Your page is off. Nobody can see it")}).catch(function(x){toast(pgBad(x))}).then(function(){pgSay("");if(_ckCur==="upage")pgDraw()})}
+function pgDelAsk(){modal('<h3>Delete your page?</h3><p>The link stops working and the photos on it are deleted. Your phones and records in the app stay.</p><button class="btn del" style="color:#fff;background:#dc2626" onclick="closeModal();pgDel()">Delete my page</button><button class="btn ghost" onclick="closeModal()">Keep it</button>')}
+function pgDel(){if(_pgBusy)return;if(navigator.onLine===false){toast("You need internet for this");return}pgSay("Deleting…");
+  pgApi("del").then(function(){_pg=null;pgMem(null);pgFlags({});pgStart();toast("Your page is deleted")}).catch(function(x){toast(pgBad(x))}).then(function(){pgSay("");if(_ckCur==="upage")pgDraw()})}
+/* Looks after the page while the app is open: once after the start, and when a phone on the page is sold, returned, deleted, renamed or gets another price, on this phone or another one of the shop.
+   The list on this phone can be old for a moment. So before anything is taken off or changed, the server is asked about exactly those records. */
+var _pgKnown=null,_pgDel={};
+function pgSig(r){return pgName(r)+"|"+(+r.askP||0)}
+function pgLook(snap){if(!PGW||!snap||!uall.length&&snap.metadata.fromCache)return;var m=pgMem(),now={},go=false;uall.forEach(function(r){if(r.pg==="1"){now[r.id]=pgSig(r);if(!uHave(r)||_pgKnown&&_pgKnown[r.id]&&_pgKnown[r.id]!==now[r.id])go=true}});
+  if(_pgKnown===null)go=go||!!(m&&m.s)||Object.keys(now).length>0;else Object.keys(_pgKnown).forEach(function(i){if(!now[i]&&!byId(uall,i)){_pgDel[pgId({id:i})]=i;go=true}});
+  var first=_pgKnown===null;_pgKnown=now;if(go)pgSoon(Math.max(first?5000:2500,_pgAt+20000-Date.now()))}
+function pgSoon(ms){clearTimeout(_pgT);_pgT=setTimeout(pgFix,ms)}
+function pgFix(){if(_pgBusy){pgSoon(8000);return}if(navigator.onLine===false||!uall.length)return;_pgAt=Date.now();
+  pgLoad1().then(function(p){if(!p){pgFlags({});return}if(p.stop)return;var my=pgMine(),have={},gone={},fresh={},shows=p.items.some(function(x){return x.p>0}),age=Date.now()-(p.at||0);uall.forEach(function(r){have[pgId(r)]=r});
+    var ask=p.items.map(function(x){var r=have[x.i];return r&&(!uHave(r)||pgName(r)!==x.n||(shows?+r.askP||0:0)!==(+x.p||0))?r:null}).concat(p.items.map(function(x){return !have[x.i]&&_pgDel[x.i]?{id:_pgDel[x.i]}:null})).filter(Boolean),unk=p.items.filter(function(x){return !have[x.i]&&!_pgDel[x.i]});
+    /* A phone this app does not know: just added on another phone of the shop, or deleted there. */
+    if(unk.length&&age<12e4){pgSoon(13e4);unk=[]}
+    function next(o){return (o.items||[]).filter(function(x){return x&&!gone[x.i]&&!(fresh[x.i]&&!uHave(fresh[x.i]))}).map(function(x){var r=fresh[x.i],y=Object.assign({},x);if(r){y.n=pgName(r);y.p=shows?+r.askP||0:0}return y})}
+    return pgWait(Promise.all(ask.map(function(r){return col().doc(r.id).get({source:"server"}).then(function(d){fresh[pgId(r)]=d.exists?d.data():{status:"sold"}})}).concat(unk.length?[col().where("pg","==","1").get({source:"server"}).then(function(q){var ok={};q.docs.forEach(function(d){if(uHave(d.data()))ok[pgId({id:d.id})]=1});unk.forEach(function(x){if(!ok[x.i])gone[x.i]=1})})]:[])),30000).then(function(){
+      var it=next(p);if(pgKey(my)===pgKey(p,my)&&JSON.stringify(it)===JSON.stringify(p.items)){pgFlags(pgIn(p));return}if(!pgLive()||_pgBusy)return;
+      return pgApi("save",{on:p.on===true,at:p.at,items:it}).then(pgTake).then(function(z){pgFlags(pgIn(z));if(_pg&&!_pgBusy){_pg=z;if(_ckCur==="upage")pgDraw()}else if(_ckCur==="ushare")pgCard()},function(x){if(x&&x.no==="again")pgSoon(6000)})})}).catch(function(){})}
+function pgLive(){return true}
+function pgLoad1(){var k=_pg;return pgLoad().then(function(p){_pg=k;return p})}
+function pgKey(o,like){return ["shop","addr","tel"].map(function(k){return String(o[k]||"").replace(/\s+/g," ").trim()}).join("|")+"|"+((like||o).end?+o.end||0:"")}
 
 /* Dealers. Each bought phone carries its dealer's id; name, phone and address are its ordinary seller fields, so bills, search and messages work as always.
    The newest details win. Older phones bought from the same phone number are counted with the dealer too. */
@@ -1722,7 +1876,7 @@ function startApp(){
     ilog=docs.filter(function(o){return o._kind==="imei"});
     uall=docs.filter(function(o){return o._kind==="used"});
     uphotos=Object.create(null);docs.filter(function(o){return o._kind==="uphoto"}).forEach(function(o){(uphotos[o.pid]=uphotos[o.pid]||[]).push(o)});
-    clearTimeout(_spT);_spT=setTimeout(function(){hubSpace(docs)},400);watchUnsent(snap);photoMerge();render();prender();irender();urender();uHub();freshOpen();
+    clearTimeout(_spT);_spT=setTimeout(function(){hubSpace(docs)},400);watchUnsent(snap);photoMerge();render();prender();irender();urender();uHub();freshOpen();pgLook(snap);
     if(uShown&&$("udetail")&&$("udetail").classList.contains("active"))uOpenDetail(uShown);
   },function(){toast("Offline — showing saved data")});
 }

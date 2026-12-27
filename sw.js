@@ -1,5 +1,5 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v44";
+var CACHE="cityikon-v45";
 var SHELL=[
   "./",
   "./index.html",
