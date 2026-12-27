@@ -948,7 +948,9 @@ function uOldDrawBar(l,show){var b=$("uOldBar");b.hidden=!show||!l.length;if(b.h
 /* Share stock. Only the model, the selling price and a photo of the phone go out. The buying price, IMEI, notes, seller and ID never do. */
 var _shOff={},_shP={},_shUrls=[];
 function shopCard(){return {n:"Cityikon Mobiles",a:"New Bus Stand, Handwara",t:"7006900983"}}
-function stockPic(r){return Promise.resolve(uFirstThumb(r.id))}
+/* The photos of a phone for a picture. The first one without an IMEI barcode is used, and none that the shop left out of its page. */
+function shPhotos(r){return Promise.race([pgPics(r).then(function(a){return Promise.all(a.map(pgClean))}),new Promise(function(ok){setTimeout(ok,12000)})]).catch(function(){}).then(function(a){a=(a||[]).filter(Boolean);return a.length?a:null})}
+function shPick(a,read){var skip=pgSkip(),good=pgGood(),k=0;function next(){if(k>=a.length)return Promise.resolve(null);var d=a[k++],h=pgHash(d);if(skip.indexOf(h)>=0)return next();if(good.indexOf(h)>=0)return Promise.resolve(d);return pgLabel(d,read).then(function(bad){if(bad)return next();if(!read.no)pgGood(h);return d})}return next()}
 function uShareOpen(){_shOff={};_shP={};if(_oldOn)uall.forEach(function(r){if(uHave(r)&&!uOldIs(r))_shOff[r.id]=1});go("ushare")}
 function uShL(){return uall.filter(uHave).sort(function(a,b){return String(b.buyDate||"")<String(a.buyDate||"")?-1:String(b.buyDate||"")>String(a.buyDate||"")?1:(+b.createdAt||0)-(+a.createdAt||0)})}
 function uShPrice(r){return _shP[r.id]!==undefined?+numClean(_shP[r.id])||0:+r.askP||0}
@@ -977,7 +979,7 @@ function shDraw(l,pics,c,no,of){var n=l.length,list=!pics,one=n===1&&!list,cols=
 var _shBusy=false,_shF=[];
 function uSharePics(){var l=uShSel();if(!l.length||_shBusy)return;if(l.length>24){toast("Tick up to 24 phones for pictures, or send them as text");return}_shBusy=true;uShSave(l);var b=$("uShP"),c=Object.assign(shopCard(),{l:pgLink().replace("https://","")});b.textContent="Making…";b.disabled=true;
   function end(){_shBusy=false;b.textContent="Send as picture";b.disabled=false}
-  Promise.all(l.map(function(r){return Promise.race([stockPic(r),new Promise(function(ok){setTimeout(function(){ok(uFirstThumb(r.id)||r.thumb||null)},9000)})]).catch(function(){return r.thumb||null}).then(shImg)})).then(function(P){var A=[],B=[],C=[],pg=[];l.forEach(function(r,i){if(P[i]){A.push(r);C.push(P[i])}else B.push(r)});if(A.length&&B.length&&B.length<3){B.forEach(function(r){A.push(r);C.push(null)});B=[]}
+  Promise.all([pgRead(),Promise.all(l.map(shPhotos))]).then(function(z){var P=[],job=Promise.resolve();l.forEach(function(r,i){job=job.then(function(){if(l.length>3)b.textContent="Making… "+(i+1)+" of "+l.length;var a=z[1][i];return a?shPick(a,z[0]):uFirstThumb(r.id)||r.thumb||null}).then(shImg).then(function(im){P.push(im)})});return job.then(function(){return P})}).then(function(P){var A=[],B=[],C=[],pg=[];l.forEach(function(r,i){if(P[i]){A.push(r);C.push(P[i])}else B.push(r)});if(A.length&&B.length&&B.length<3){B.forEach(function(r){A.push(r);C.push(null)});B=[]}
     for(var i=0;i<A.length;i+=4)pg.push([A.slice(i,i+4),C.slice(i,i+4)]);for(i=0;i<B.length;i+=14)pg.push([B.slice(i,i+14),null]);return Promise.all(pg.map(function(g,i){return shDraw(g[0],g[1],c,i+1,pg.length)}))}).then(function(B){end();if(_ckCur!=="ushare")return;
     _shUrls.forEach(function(u){URL.revokeObjectURL(u)});_shUrls=B.map(function(x){return URL.createObjectURL(x)});_shF=B.map(function(x,i){return new File([x],"phones-"+(i+1)+".jpg",{type:"image/jpeg"})});
     modal('<h3>Check the picture'+(B.length>1?"s":"")+'</h3><p>Look at the photos and prices before you send.</p><div class="shPics">'+_shUrls.map(function(u){return '<img src="'+u+'" alt="Your stock">'}).join("")+'</div><button class="btn brand" onclick="uShSend()">Share</button><button class="btn ghost" onclick="closeModal()">Change something</button>')}).catch(function(){end();toast("The picture could not be made. Send it as text")})}
@@ -1024,7 +1026,33 @@ function pgCard(){var c=$("pgCard");if(!c)return;c.hidden=!PGW;if(!PGW)return;va
   else{b.textContent="One link for all your phones";t="Customers see every photo and ask the price on WhatsApp";e.textContent=fl?"Open":"Make it"}
   s.append(b,t);c.append(s,e)}
 function pgText(){return "Used phones in stock at "+shopCard().n+". Tap to see all photos and ask the price:\n"+pgLink()}
-function pgShare(){var t=pgText();if(navigator.share)navigator.share({text:t}).catch(function(x){if(x&&x.name!=="AbortError")location.href="whatsapp://send?text="+encodeURIComponent(t)});else location.href="whatsapp://send?text="+encodeURIComponent(t)}
+/* The link goes out with one picture of up to 6 phones. The photos are the ones on the page, taken from the page server, so nothing else can be on it. */
+var _pgN=0,_pgCv=0,_pgCf=null,_pgCu="",PGIOS=/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+function pgShot(x){return pgWait(fetch(PGW+"/i/"+_pg.s+"/"+x.i+"/1/"+x.v).then(function(q){if(!q.ok)throw 0;return q.blob()}),15000).then(function(b){var u=URL.createObjectURL(b);return shImg(u).then(function(im){URL.revokeObjectURL(u);return im})}).catch(function(){return null})}
+function pgShare(){var l=_pg&&_pg.items||[],me=++_pgCv,A=[],k;_pgCf=null;
+  try{if(!l.length||navigator.onLine===false||!navigator.canShare({files:[new File(["x"],"a.jpg",{type:"image/jpeg"})]}))throw 0}catch(e){pgShLink();return}
+  for(k=0;k<Math.min(6,l.length);k++)A.push(l[(_pgN+k)%l.length]);
+  /* An iPhone gives WhatsApp either the picture or the words, so there they go one after the other. */
+  modal('<h3>Send your phones</h3><p>'+(PGIOS?"First send the picture, then the link.":"The picture and your link go together.")+'</p><div class="shPics" id="pgCi">Making the picture…</div><button class="btn brand" id="pgCs" disabled onclick="pgShGo()">'+(PGIOS?"Send the picture":"Send picture and link")+'</button>'+(l.length>6?'<button class="btn ghost" onclick="_pgN+=6;pgShare()">Show other phones</button>':"")+'<button class="btn ghost" onclick="pgShLink()">'+(PGIOS?"Send the link":"Only the link")+'</button>');
+  Promise.all(A.map(pgShot)).then(function(I){var B=[],C=[];A.forEach(function(x,i){if(I[i]){B.push(x);C.push(I[i])}});if(!B.length)throw 0;return pgCover(B,C,l.length)}).then(function(b){var d=$("pgCi");if(me!==_pgCv||!d)return;
+    if(_pgCu)URL.revokeObjectURL(_pgCu);_pgCu=URL.createObjectURL(b);_pgCf=new File([b],"phones.jpg",{type:"image/jpeg"});var i=new Image();i.src=_pgCu;i.alt="Your phones";i.style.cssText="width:auto;max-width:100%;max-height:50vh;margin:0 auto";d.textContent="";d.append(i);$("pgCs").disabled=false}).catch(function(){var d=$("pgCi");if(me===_pgCv&&d)d.textContent="The photos did not load. Try again, or send only the link."})}
+function pgShGo(){if(!_pgCf)return;var o={files:[_pgCf]};if(!PGIOS)o.text=pgText();navigator.share(o).then(function(){if(!PGIOS)closeModal()}).catch(function(x){if(x&&x.name!=="AbortError")pgShLink()})}
+/* Upright photos, three beside each other, so a whole phone is seen. The price only when the page shows prices. */
+function pgCover(l,I,all){var c=pgMine(),n=l.length,cols=n===1?1:n===2||n===4?2:3,rows=Math.ceil(n/cols),M=40,G=22,CW=(1080-2*M-(cols-1)*G)/cols,PH=n===1?860:n===2?640:n===4?450:Math.round(CW*1.2),z=cols===3?28:cols===2?36:50,two=cols>1,pr=l.some(function(x){return x.p>0}),HH=184,FH=c.addr?196:140,cv=document.createElement("canvas"),x=cv.getContext("2d"),T,NH,CH;
+  function F(w,q){x.font=w+" "+q+"px Roboto,system-ui,'Segoe UI',Arial,sans-serif"}
+  function box(a,b,w,h,q){x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h,q);x.arcTo(a+w,b+h,a,b+h,q);x.arcTo(a,b+h,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath()}
+  function cut(t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t.trim()+"…"}
+  function fit(t,w,wt,q,min){F(wt,q);while(q>min&&x.measureText(t).width>w){q-=2;F(wt,q)}return cut(t,w)}
+  function lines(t,w){var W=t.split(" "),a=W.shift(),b="";while(W.length&&x.measureText(a+" "+W[0]).width<=w)a+=" "+W.shift();b=W.join(" ");return b?[cut(a,w),cut(b,w)]:[cut(a,w)]}
+  F(700,z);T=l.map(function(it){return two?lines(it.n,CW-32):[fit(it.n,CW-32,700,z,30)]});NH=Math.max.apply(null,T.map(function(t){return t.length}))*Math.round(z*1.2)+(pr?Math.round(z*1.55):0)+30;CH=PH+NH;cv.width=1080;cv.height=HH+rows*CH+(rows-1)*G+FH;
+  x.fillStyle="#0b5f58";x.fillRect(0,0,1080,cv.height);x.textBaseline="alphabetic";x.fillStyle="#fff";x.fillText(fit(String(c.shop||""),1000,800,68,38),M,94);x.fillStyle="#a7f0e2";F(600,40);x.fillText(all+" used phone"+(all===1?"":"s")+" in stock",M,150);
+  l.forEach(function(it,i){var row=Math.floor(i/cols),last=n-row*cols,a=M+(i%cols)*(CW+G)+(last<cols?(cols-last)*(CW+G)/2:0),b=HH+row*(CH+G),im=I[i],k=Math.max(CW/im.width,PH/im.height),w=im.width*k,h=im.height*k;
+    x.save();box(a,b,CW,CH,24);x.fillStyle="#fff";x.fill();x.clip();x.beginPath();x.rect(a,b,CW,PH);x.clip();x.drawImage(im,a+(CW-w)/2,b+(PH-h)/2,w,h);x.restore();
+    x.fillStyle="#0f172a";F(700,z);if(!two)fit(it.n,CW-32,700,z,30);T[i].forEach(function(t,j){x.fillText(t,a+16,b+PH+Math.round(z*1.2)*(j+1)+2)});
+    if(pr){x.fillStyle=it.p>0?"#c2410c":"#475569";F(800,Math.round(z*1.25));x.fillText(it.p>0?uMoney(it.p):"Ask price",a+16,b+CH-18)}});
+  var y=HH+rows*CH+(rows-1)*G+32;x.fillStyle="#fff";box(M,y,1080-2*M,82,20);x.fill();x.fillStyle="#0b5f58";x.textAlign="center";x.fillText(fit("See all photos: "+(PGH+_pg.s).replace("https://",""),940,800,44,24),540,y+56);if(c.addr){x.fillStyle="#d5fbf3";x.fillText(fit("📍 "+c.addr,1000,500,36,22),540,y+134)}
+  return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error("picture"))},"image/jpeg",.86)})}
+function pgShLink(){var t=pgText();if(navigator.share)navigator.share({text:t}).catch(function(x){if(x&&x.name!=="AbortError")location.href="whatsapp://send?text="+encodeURIComponent(t)});else location.href="whatsapp://send?text="+encodeURIComponent(t)}
 /* A link name from the shop's name: small letters, numbers and - */
 function pgSlug(v){return String(v||"").normalize("NFKD").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30).replace(/-+$/,"")}
 function pgDraw(){var T=$("pgTop"),L=$("pgList"),E=$("pgEnd"),B=$("pgGo"),F=$("pgF"),had=$("pgS"),typed=had&&had.dataset.t?had.value:null;T.textContent=L.textContent=E.textContent="";
@@ -1065,16 +1093,20 @@ function pgCut(im,k,w,q){var c=document.createElement("canvas"),x=c.getContext("
 /* Is there an IMEI barcode on the photo (box label, *#06#)? Then it is left out, unless the shop puts it back. */
 function pgLabel(d,read){return shImg(d).then(function(im){if(!im)return false;function cv(turn){var c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.width,im.height)),a=Math.round(im.width*k),b=Math.round(im.height*k),x=c.getContext("2d");c.width=turn?b:a;c.height=turn?a:b;if(turn){x.translate(b,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0,a,b);c.videoWidth=c.width;c.videoHeight=c.height;return c}
     var hit=false,job=Promise.resolve();(window.BarcodeDetector?[0]:[0,0,0,1,1,1]).forEach(function(t){job=job.then(function(){if(!hit)return read(cv(t)).then(function(l){hit=l.some(function(x){return scanNums(x.t).length>0||/(^|\D)\d{14,16}(\D|$)/.test(x.t)})})})});return job.then(function(){return hit})}).catch(function(){return false})}
+/* Photos already looked at, without an IMEI on them. Not looked at twice. */
+function pgGood(h){var l=[];try{l=JSON.parse(localStorage.getItem("ck_pgk")||"[]");if(!Array.isArray(l))l=[];if(h&&l.indexOf(h)<0){l.push(h);localStorage.setItem("ck_pgk",JSON.stringify(l.slice(-300)))}}catch(e){}return l}
+/* The reader for IMEI barcodes. It has to be loaded once; without it nothing is found, and nothing is remembered as looked at. */
+function pgRead(){return scanReader().catch(function(){var f=function(){return Promise.resolve([])};f.no=true;return f})}
 function pgSkip(v){try{var l=JSON.parse(localStorage.getItem("ck_pgx")||"[]");if(v===undefined)return l;localStorage.setItem("ck_pgx",JSON.stringify(v.slice(-300)))}catch(e){}return []}
 function pgSave(){if(_pgBusy||_pg===undefined||!pgMay())return;if(navigator.onLine===false){toast("You need internet to change your page");return}
   var l=pgSel(),name="";if(l.length>PGMAX)return;if(!_pg&&!PGFIX){name=pgSlug($("pgS").value);$("pgS").value=name;if(name.length<3){toast("Write a name for your link, 3 letters or more");$("pgS").focus();return}}
   pgSay("Checking your page…");
   (_pg||PGFIX?pgLoad():pgFree(name).then(pgLoad)).then(function(p){var m=pgIn(p),todo=l.filter(function(r){var x=m[pgId(r)];return !x||x.e!==pgStamp(r)}),R=[],skip=pgSkip(),k=0;
-    return scanReader().catch(function(){return function(){return Promise.resolve([])}}).then(function(read){var job=Promise.resolve();
+    return pgRead().then(function(read){var job=Promise.resolve();
       todo.forEach(function(r){job=job.then(function(){pgSay("Getting the photos… "+(++k)+" of "+todo.length);return pgWait(pgPics(r),30000).then(function(a){return Promise.all(a.map(pgClean))}).then(function(a){a=a.filter(Boolean);var o={r:r,i:pgId(r),ph:a.map(function(d){return {d:d,lab:false,off:skip.indexOf(pgHash(d))>=0}})},j=Promise.resolve();R.push(o);
           /* The same photos as on the page: nothing to look at and nothing to send. */
           o.old=!!m[o.i]&&m[o.i].v===pgVer(o)&&o.ph.some(function(p){return !p.off});if(o.old)return;
-          o.ph.forEach(function(p){j=j.then(function(){return p.off||pgLabel(p.d,read)}).then(function(x){if(x&&!p.off)p.lab=p.off=true})});return j})})});
+          o.ph.forEach(function(p){j=j.then(function(){return p.off||pgLabel(p.d,read)}).then(function(x){if(x&&!p.off)p.lab=p.off=true;else if(!p.off&&!read.no)pgGood(pgHash(p.d))})});return j})})});
       return job}).then(function(){_pgR={name:name,l:l,R:R};var see=R.filter(function(o){return !o.old&&o.ph.length});pgSay("");if(!see.length)return pgPut();if(_ckCur==="upage")pgLookAt(see)})})
   .catch(function(x){pgSay("");toast(pgBad(x))})}
 function pgVer(o){return pgHash(o.ph.filter(function(p){return !p.off}).map(function(p){return p.d}).join())}
@@ -1711,7 +1743,7 @@ function uPdfMake(r){var kind=r.status==="sold"?"sale":"purchase";
 /* "Saving…" stays until the next message says how it went. */
 function toast(m){var t=$("toast"),w=waits(m);t.textContent=m;t.classList.toggle("wt",w);t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},w?9000:2600)}
 /* The ring appears by itself: a message, or a button that is switched off, whose words end with three dots. */
-function waits(t){return /…( \d+ \w+)?$/.test(String(t).trim())}
+function waits(t){return /…( \d+ \w+( \d+)?)?$/.test(String(t).trim())}
 function waitBtn(b){var w=b.disabled&&waits(b.textContent);if(b.classList.contains("wt")!==w)b.classList.toggle("wt",w)}
 new MutationObserver(function(l){l.forEach(function(m){var b=m.target;if(b.tagName!=="BUTTON")return;waitBtn(b);if(b.disabled&&!b._wo){b._wo=new MutationObserver(function(){waitBtn(b)});b._wo.observe(b,{childList:true,characterData:true,subtree:true})}else if(!b.disabled&&b._wo){b._wo.disconnect();b._wo=null}})}).observe(document,{attributes:true,attributeFilter:["disabled"],subtree:true});
 /* Money and counts: 1,500  Rs 1500  1500/-  and Hindi or Urdu digits all become 1500 while typing. */
