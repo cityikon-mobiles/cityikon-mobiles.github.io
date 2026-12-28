@@ -1,5 +1,5 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v53";
+var CACHE="cityikon-v54";
 var SHELL=[
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ self.addEventListener("install",function(e){
 });
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.map(function(k){if(k!==CACHE)return caches.delete(k)}));
+    return Promise.all(keys.map(function(k){if(k!==CACHE&&k!=="hisaab")return caches.delete(k)}));
   }).then(function(){return self.clients.claim()}));
 });
 self.addEventListener("fetch",function(e){
@@ -65,4 +65,17 @@ self.addEventListener("fetch",function(e){
       return m||net;
     })
   );
+});
+/* Aaj ka hisaab, at 9 in the evening. The page server sends one word, the sums are only here on the phone. */
+self.addEventListener("push",function(e){
+  var t=new Date(),d=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
+  e.waitUntil(caches.open("hisaab").then(function(c){return c.match("today")}).then(function(r){return r?r.json():null}).catch(function(){return null}).then(function(o){
+    return self.registration.showNotification("Aaj ka hisaab",{body:o&&o.d===d&&o.ok&&typeof o.b==="string"?o.b.slice(0,400):"Tap to see what you sold and earned today",icon:"icon-192.png",badge:"badge.png",tag:"hisaab"})}));
+});
+self.addEventListener("notificationclick",function(e){
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(l){
+    var w=l.filter(function(c){var p=new URL(c.url).pathname;return p==="/"||p==="/index.html"})[0];
+    if(w)return w.focus().then(function(){w.postMessage({go:"hisaab"})}).catch(function(){return self.clients.openWindow("/#hisaab")});
+    return self.clients.openWindow("/#hisaab")}));
 });
