@@ -1,5 +1,5 @@
 /* Cityikon Mobiles service worker — offline app shell */
-var CACHE="cityikon-v56";
+var CACHE="cityikon-v57";
 var SHELL=[
   "./",
   "./index.html",
@@ -12,7 +12,8 @@ var SHELL=[
   "./lib/firebase-auth-compat.js",
   "./lib/firebase-firestore-compat.js",
   "./lib/firebase-storage-compat.js",
-  "./lib/jspdf.umd.min.js"
+  "./lib/jspdf.umd.min.js",
+  "./lib/heic.js?v=4216445a"
 ];
 self.addEventListener("install",function(e){
   self.skipWaiting();
