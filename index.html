@@ -1261,7 +1261,7 @@ function pgDel(){if(_pgBusy)return;if(navigator.onLine===false){toast("You need 
    The list on this phone can be old for a moment. So before anything is taken off or changed, the server is asked about exactly those records. */
 var _pgKnown=null,_pgDel={};
 function pgSig(r){return pgName(r)+"|"+(+r.askP||0)+"|"+pgDet(r)+"|"+(r.cover||"")}
-function pgLook(snap){if(!PGW||!snap||!uall.length&&snap.metadata.fromCache)return;var m=pgMem(),now={},go=false;uall.forEach(function(r){if(r.pg==="1"){now[r.id]=pgSig(r);if(!uHave(r)||_pgKnown&&_pgKnown[r.id]&&_pgKnown[r.id]!==now[r.id])go=true}});
+function pgLook(snap){ST.seen=1;if(!PGW||!snap||!uall.length&&snap.metadata.fromCache)return;var m=pgMem(),now={},go=false;uall.forEach(function(r){if(r.pg==="1"){now[r.id]=pgSig(r);if(!uHave(r)||_pgKnown&&_pgKnown[r.id]&&_pgKnown[r.id]!==now[r.id])go=true}});
   if(_pgKnown===null)go=go||!!(m&&m.s)||Object.keys(now).length>0;else Object.keys(_pgKnown).forEach(function(i){if(!now[i]&&!byId(uall,i)){_pgDel[pgId({id:i})]=i;go=true}});
   var first=_pgKnown===null;_pgKnown=now;if(go)pgSoon(Math.max(first?5000:2500,_pgAt+20000-Date.now()))}
 function pgSoon(ms){clearTimeout(_pgT);_pgT=setTimeout(pgFix,ms)}
@@ -2085,11 +2085,28 @@ var _uid="";
 function whoNow(u){if(!u&&!_uid)return true;if(_uid&&(!u||u.uid!==_uid)){document.documentElement.style.visibility="hidden";location.reload();return false}_uid=u.uid;return true}
 /* One save per form, even if the button is tapped many times. */
 var _tw={};function twice(k){var n=Date.now();if(_tw[k]&&n-_tw[k]<9000)return true;_tw[k]=n;return false}
+/* iPhone: the storage of the phone can stop answering after a pause. Ask it, and start again when it is silent. */
+var ST={ms:500,say:5,end:20,on:false},_stHid=0;
+function stPhone(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1}
+/* Before the very first list is there (new phone, a big shop) the storage is busy with the download: four times as long. work: something is being saved just now, so the shop is told to wait. Only time in which the app is open counts. */
+function stAsk(work){if(!db||!auth||!auth.currentUser)return;if(ST.on){if(work)ST.work=ST.more=true;return}ST.on=true;ST.work=work;ST.more=ST.said=false;var n=0,at=Date.now(),t=setInterval(function(){var x=Date.now(),ok=!document.hidden&&x-at<ST.ms*3;at=x;if(!ok)return;n++;
+    if(n>=ST.say&&ST.work&&!ST.said){ST.said=true;toast("Please wait…")}if(n>=(ST.seen||!navigator.onLine?ST.end:ST.end*4)){end();stStart()}},ST.ms);
+  function end(){clearInterval(t);ST.on=false}
+  function back(){if(!ST.on)return;end();if(ST.said&&$("toast").classList.contains("wt"))$("toast").classList.remove("show");if(ST.more)stAsk(true)}
+  try{col().doc("st_ask").get({source:"cache"}).then(back,back)}catch(e){back()}}
+function stStart(){var l=0,w=ST.work;try{l=+localStorage.getItem("ck_st")||0}catch(e){}
+  if(!w&&($("modalHost").innerHTML||_ckCur==="uform"&&ueditId||_ckCur==="edit"&&editId))return;
+  if(Date.now()-l<12e4){if(w)toast("Not saved. Close the app completely and open it again");return}
+  draftKeep(_ckCur);try{localStorage.setItem("ck_st",String(Date.now()));if(w)sessionStorage.setItem("ck_stw","1")}catch(e){return}location.reload()}
+function stWatch(){if(!stPhone())return;var B=db.batch;db.batch=function(){var b=B.apply(db,arguments),c=b.commit;b.commit=function(){var p=c.apply(b,arguments);stAsk(true);return p};return b};
+  try{var D=Object.getPrototypeOf(db.doc("a/b"));if(D!==Object.prototype)["set","update","delete"].forEach(function(k){var f=D[k];if(typeof f==="function")D[k]=function(){var p=f.apply(this,arguments);stAsk(true);return p}})}catch(e){}
+  document.addEventListener("visibilitychange",function(){if(document.hidden)_stHid=Date.now();else if(_stHid&&Date.now()-_stHid>5000)setTimeout(function(){stAsk(false)},600)});
+  try{if(sessionStorage.getItem("ck_stw")){sessionStorage.removeItem("ck_stw");setTimeout(function(){toast("The app was stuck and started again. Please do the last step once more")},1800)}}catch(e){}}
 function initFirebase(cfg){
   try{
     firebase.initializeApp(cfg);
     auth=firebase.auth(); db=firebase.firestore();quickSaves();
-    db.enablePersistence({synchronizeTabs:true}).catch(function(){});
+    db.enablePersistence({synchronizeTabs:true}).catch(function(){});stWatch();
     auth.onAuthStateChanged(function(u){ if(!whoNow(u))return; if(u){keepLogin(u);startApp()} else {whyLogin();go("login")} });
   }catch(e){ toast("Connection error: "+e.message); go("setup") }
 }
