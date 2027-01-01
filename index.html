@@ -885,6 +885,10 @@ function uCover(pid){var r=ucur,p=r&&(uphotos[r.id]||[]).filter(function(x){retu
   function put(m){var o={cover:pid,updatedAt:Date.now()};if(m)o.thumb=m;Object.assign(r,o);col().doc(r.id).set(o,{merge:true}).catch(function(){toast("That was not saved. Try again")});uOpenDetail(r.id);urender();toast("Cover photo changed")}
   if(PGFIX)put();else miniPic(p.data).then(put,function(){put()})}
 function uPhotoSec(ph,slot,title){var arr=ph.filter(function(p){return p.slot===slot});if(!arr.length)return "";var co=slot==="cond"&&arr.length>1;if(slot==="cond")arr=phOrder(ucur,arr);return '<div class="u-dsec"><h3>'+title+'</h3><div class="u-dgrid">'+arr.map(function(p,i){var t='<img src="'+esc(p.data)+'" onclick="uViewImg(\''+jsq(p.id)+'\')">';return co&&!i?'<div class="cov">'+t+"<span>Cover</span></div>":t}).join("")+'</div></div>'}
+/* The newest on top: by the day it was sold, returned or bought, and on the same day by the time. */
+function uNewest(l){function k(r){var x=r.status==="sold"?[r.sellDate,r.soldAt]:r.status==="returned"?[r.returnDate,r.returnedAt]:[r.buyDate,r.createdAt],t=+x[1]||+r.createdAt||0,d=String(x[0]||"");
+    if(!/^\d{4}-\d\d-\d\d/.test(d)){var z=new Date(t);d=t?z.getFullYear()+"-"+("0"+(z.getMonth()+1)).slice(-2)+"-"+("0"+z.getDate()).slice(-2):""}return {r:r,d:d.slice(0,10),t:t}}
+  return l.map(k).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.t-a.t}).map(function(x){return x.r})}
 function urender(){
   if(!$("uList"))return;
   var q=qText("uSearch"),rest=[];
@@ -901,11 +905,11 @@ function urender(){
   $("uProfitLbl").textContent=(cur?"Profit (mo)":"Profit "+MN[m]+" "+String(y).slice(2))+" ▾";
   var mp=sold.reduce(function(a,r){if(r.sellDate){var d=new Date(r.sellDate);if(d.getMonth()===m&&d.getFullYear()===y)return a+((+r.sellP||0)-(+r.buyP||0))}return a},0);
   $("uProfit").textContent=uMoney(mp);
-  var arr=utab==="sold"?sold:utab==="returned"?returned:utab==="stock"?stock:uall,oldL=stock.filter(uOldIs);
+  var arr=utab==="sold"?sold:utab==="returned"?returned:utab==="stock"?stock:uall,oldL=stock.filter(uOldIs);arr=uNewest(arr);
   if(!oldL.length)_oldOn=false;uOldDrawBar(oldL,!q&&utab==="stock");$("uShBtn").hidden=!stock.length;uUdBarDraw(!q);
   if(_oldOn&&!q&&utab==="stock")arr=oldL.sort(function(a,b){return uAge(b)-uAge(a)});
   if(q){var hs=function(r){return Array.isArray(r.hist)?r.hist:[]},hit=function(r){return qHit(q,[r.brand,r.model,r.imei,r.seller,r.sellerFather,r.sellerAddr,r.buyer,r.sellExchModel,r.sellExch2Model,r.sellExch3Model,r.status==="sold"?(r.sellPay||"")+(finOf(r.sellDown)?" Finance EMI":""):""].concat(hs(r).map(function(x){return x&&x.b})),[r.imei,r.sellerPh,r.sellerAlt,r.buyerPh].concat(hs(r).map(function(x){return x&&x.t})))},tab=arr;
-    rest=uall.filter(function(r){return tab.indexOf(r)<0&&hit(r)});arr=tab.filter(hit)}
+    rest=uNewest(uall.filter(function(r){return tab.indexOf(r)<0&&hit(r)}));arr=tab.filter(hit)}
   var html="";
   if(!arr.length&&!rest.length){var emo=utab==="sold"?"✅":utab==="returned"?"↩️":"📦";var msg=q?"No matches.":utab==="sold"?"No phones sold yet.":utab==="returned"?"No returned phones.":"No phones yet.<br>Tap + to add one.";html='<div class="u-empty"><div class="big">'+emo+'</div>'+msg+'</div>';}
   else{arr.concat(rest).forEach(function(r,i){if(rest.length&&i===arr.length)html+=OTHERS;
