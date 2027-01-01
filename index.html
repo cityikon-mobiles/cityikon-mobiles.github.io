@@ -2075,31 +2075,37 @@ function regDraw(){var b=$("rgB"),k=_rg.k,t=uToday(),s=function(i){_rg.k=i;var d
   b.innerHTML='<div role="radiogroup" aria-label="Which days">'+l.map(function(x,i){return '<button type="button" class="rgR" role="radio" aria-checked="'+(i===k)+'" onclick="regPick('+i+')"><i></i><b>'+x[0]+'</b><span>'+x[1]+'</span></button>'}).join("")+'</div>'+(k===2?'<div class="rgD"><label>From<input type="date" id="rgA" max="'+t+'" onchange="_rg.a=this.value"></label><label>To<input type="date" id="rgZ" max="'+t+'" onchange="_rg.b=this.value"></label></div>':"")+
     '<button type="button" class="rgP" role="switch" aria-checked="'+!!_rg.p+'" onclick="_rg.p=_rg.p?0:1;regDraw()"><span>Show prices, too</span><i></i></button>';if(k===2){$("rgA").value=_rg.a;$("rgZ").value=_rg.b}}
 function regPick(i){_rg.k=i;regDraw()}
-function regRows(a,b){var inn=function(d){d=String(d||"").slice(0,10);return d>=a&&d<=b},buy=function(r){return r.buyDate||(r.createdAt?isoDay(r.createdAt):"")};
-  return uall.filter(function(r){return inn(buy(r))||r.status==="sold"&&inn(r.sellDate)||r.status==="returned"&&inn(r.returnDate)||(Array.isArray(r.hist)?r.hist:[]).some(function(h){return h&&(inn(h.d)||inn(h.r))})}).map(function(r){return {r:r,d:buy(r)}}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:(+x.r.createdAt||0)-(+y.r.createdAt||0)})
-    .map(function(x){x.b=inn(x.d);x.s=(x.r.status==="sold"&&inn(x.r.sellDate)?1:0)+(Array.isArray(x.r.hist)?x.r.hist:[]).filter(function(h){return h&&inn(h.d)}).length;return x})}
-function uRegGo(){var d=regDays(),p=_rg.p;if(!d[0]||!d[1]){toast("Choose both days");return}var l=regRows(d[0],d[1]);if(!l.length){toast("No phones in these days");return}
-  closeModal();pdfWait(function(){var o=uMakeReg(l,d,p);pdfReady(o.b,"Register-"+(d[0]===d[1]?d[0]:d[0]+"-to-"+d[1])+".pdf","The register is ready","Bought"+": "+l.filter(function(x){return x.b}).length+" · "+"Sold"+": "+l.reduce(function(t,x){return t+x.s},0)+" · "+"Pages"+": "+o.n)})}
-function regCount(l){var b=l.filter(function(x){return x.b}).length,s=l.reduce(function(t,x){return t+x.s},0);return b+" bought, "+s+" sold"}
-function uMakeReg(l,days,prices){var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"}),P=pdfPen(doc),S=shopCard(),W=297,M=12,y=0,pg=1,yr=days[1].slice(0,4),deal=uDealers().filter(function(d){return !d.gone}),
-    day=function(d){var t=paperDate(d);return t.slice(-4)===yr&&days[0].slice(0,4)===yr?t.slice(0,-5):t},
-    C=prices?[["No",9],["Bought on",21],["Phone",35],["IMEI",32],["Bought from",32],["Phone number",29],["ID proof",19],["Bought for",21],["Sold on",19],["Sold to",35],["Sold for",21]]:[["No",10],["Bought on",22],["Phone",47],["IMEI",34],["Bought from",41],["Phone number",31],["ID proof",23],["Sold on",23],["Sold to",42]];
-  function head(){doc.setFillColor(230,246,243);doc.rect(M,y,W-2*M,8.5,"F");P.font(9.5,1,[11,95,87]);var x=M;C.forEach(function(c){doc.text(c[0],x+2,y+5.6);x+=c[1]});grid(8.5);y+=8.5}
-  function grid(h){doc.setDrawColor(200,207,215);doc.setLineWidth(.2);var x=M;C.forEach(function(c){doc.rect(x,y,c[1],h);x+=c[1]})}
-  function top(first){y=16;if(first){P.font(18,1);doc.text(S.n.toUpperCase(),M,y+2);P.font(10,0,P.mut);doc.text([S.a,S.t].filter(Boolean).join("  |  "),M,y+7.5);P.font(13.5,1,P.teal);doc.text("USED PHONE REGISTER",W-M,y+2,{align:"right"});P.font(10,0,P.mut);doc.text(regSay(days[0],days[1])+"  |  "+regCount(l),W-M,y+7.5,{align:"right"});y+=13}head()}
-  top(true);var ticks=false;
-  l.forEach(function(o,i){var r=o.r,D=deal.some(function(d){return d.list.indexOf(r)>=0}),A=uphotos[r.id]||[],has=function(k){return A.some(function(p){return p.slot===k})},id=D?"Dealer":has("id")?"Aadhaar":has("altid")?"Parent's ID":r.idp===1?"Photo saved":"",ok=telOkAt(r),
-      who=function(n,t){return [n,t].filter(Boolean).join(", ")},old=(Array.isArray(r.hist)?r.hist:[]).filter(Boolean),
-      on=r.status==="sold"?day(r.sellDate):r.status==="returned"?"Given back "+day(r.returnDate):"In stock",
-      to=r.status==="sold"?who(r.buyer,r.buyerPh):"",
-      c=[String(i+1),day(o.d),uName(r),r.imei||"",(r.seller||"")+(D?" (dealer)":""),r.sellerPh||"",id].concat(prices?[+r.buyP?uMoneyPdf(r.buyP):""]:[],[on,to],prices?[r.status==="sold"&&+r.sellP?uMoneyPdf(r.sellP):""]:[]),z=prices?c.length-2:c.length-1;
-    old.slice().reverse().forEach(function(h){c[z]+=(c[z]?"\n":"")+"Before: "+day(h.d)+(h.b?" "+h.b:"")+(prices&&+h.p?", "+uMoneyPdf(h.p):"")+", came back "+day(h.r)});
-    P.font(9.5,0);var L=c.map(function(t,k){return P.wrap(t,C[k][1]-(k===5&&ok?7:3.6))}),n=Math.max.apply(null,L.map(function(a){return a.length})),h=n*4.3+3.9;
-    if(y+h>186){doc.addPage();pg++;top(false)}
-    if(i%2){doc.setFillColor(249,250,252);doc.rect(M,y,W-2*M,h,"F")}grid(h);var x=M;L.forEach(function(a,k){P.font(9.5,0);a.forEach(function(t,j){doc.text(t,x+2,y+5.4+j*4.3)});if(k===5&&ok){P.tick(x+3.2+P.w(a[0]),y+5.4,2.7);ticks=true}x+=C[k][1]});y+=h});
-  if(y+28>190){doc.addPage();pg++;y=20}
-  if(ticks){P.tick(M,y+6,2.7);P.font(9,0,P.mut);doc.text("= the number was checked with a code when the phone was bought.",M+4.5,y+6)}
-  P.line(W-M-84,y+24,W-M,P.ink,.4);P.font(10,0);doc.text("Signature and stamp of the shop",W-M-84,y+29);
+/* What happened in these days: bought, sold, came back. A phone that was bought and sold in them stands in both lists. */
+function regRows(a,b){var inn=function(d){d=String(d||"").slice(0,10);return d>=a&&d<=b},R={buy:[],sell:[],back:[]},put=function(k,d,r,x){R[k].push({d:String(d||"").slice(0,10),r:r,x:x})};
+  uall.forEach(function(r){var d=r.buyDate||(r.createdAt?isoDay(r.createdAt):"");if(inn(d))put("buy",d,r);if(r.status==="sold"&&inn(r.sellDate))put("sell",r.sellDate,r);if(r.status==="returned"&&inn(r.returnDate))put("back",r.returnDate,r);
+    (Array.isArray(r.hist)?r.hist:[]).forEach(function(h){if(!h)return;if(inn(h.d))put("sell",h.d,r,h);if(inn(h.r))put("back",h.r,r,h)})});
+  ["buy","sell","back"].forEach(function(k){R[k].sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:(+x.r.createdAt||0)-(+y.r.createdAt||0)})});R.n=R.buy.length+R.sell.length+R.back.length;return R}
+function uRegGo(){var d=regDays(),p=_rg.p;if(!d[0]||!d[1]){toast("Choose both days");return}var l=regRows(d[0],d[1]);if(!l.n){toast("No phones in these days");return}
+  closeModal();pdfWait(function(){var o=uMakeReg(l,d,p);pdfReady(o.b,"Register-"+(d[0]===d[1]?d[0]:d[0]+"-to-"+d[1])+".pdf","The register is ready","Bought"+": "+l.buy.length+" · "+"Sold"+": "+l.sell.length+" · "+"Came back"+": "+l.back.length+" · "+"Pages"+": "+o.n)})}
+function regCount(l){return l.buy.length+" bought, "+l.sell.length+" sold"+(l.back.length?", "+l.back.length+" came back":"")}
+function uMakeReg(l,days,prices){var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"landscape"}),P=pdfPen(doc),S=shopCard(),W=297,M=12,y=0,pg=1,yr=days[1].slice(0,4),deal=uDealers().filter(function(d){return !d.gone}),ticks=false,
+    day=function(d){var t=paperDate(d);return t.slice(-4)===yr&&days[0].slice(0,4)===yr?t.slice(0,-5):t},isD=function(r){return deal.some(function(d){return d.list.indexOf(r)>=0})},
+    who=function(r){return (r.seller||"")+(isD(r)?" (dealer)":"")},rs=function(v){return +v?uMoneyPdf(v):""},sum=function(L,f){return uMoneyPdf(L.reduce(function(t,x){return t+(+f(x)||0)},0))},
+    idOf=function(r){var A=uphotos[r.id]||[],has=function(k){return A.some(function(p){return p.slot===k})};return isD(r)?"Dealer":has("id")?"Aadhaar":has("altid")?"Parent's ID":r.idp===1?"Photo saved":""},
+    now=function(r){return r.status==="sold"?"Sold "+day(r.sellDate):r.status==="returned"?"Given back "+day(r.returnDate):"In stock"},came=function(r){var d=r.buyDate||(r.createdAt?isoDay(r.createdAt):"");return [who(r),day(d)].filter(Boolean).join(", ")};
+  function grid(C,h){doc.setDrawColor(200,207,215);doc.setLineWidth(.2);var x=M;C.forEach(function(c){doc.rect(x,y,c[1],h);x+=c[1]})}
+  function next(){doc.addPage();pg++;y=16}
+  /* One list. tick = the column with the seller's number. */
+  function list(title,C,rows,tick){if(!rows.length)return;var k=C.reduce(function(t,c){return t+c[1]},0);C=C.map(function(c){return [c[0],c[1]*(W-2*M)/k]});
+    function head(more){P.font(12.5,1,P.teal);doc.text(title+(more?", next page":""),M,y+4);y+=7;doc.setFillColor(230,246,243);doc.rect(M,y,W-2*M,8,"F");P.font(9.5,1,[11,95,87]);var x=M;C.forEach(function(c){doc.text(c[0],x+2,y+5.3);x+=c[1]});grid(C,8);y+=8}
+    if(y+32>190)next();head();
+    rows.forEach(function(o,i){P.font(9.5,o.sum?1:0);var L=o.c.map(function(t,k){return P.wrap(t,C[k][1]-(k===tick&&o.ok?7:3.6))}),n=Math.max.apply(null,L.map(function(a){return a.length})),h=n*4.3+3.7;if(y+h>190){next();head(1)}
+      if(o.sum||i%2){doc.setFillColor(o.sum?241:249,o.sum?245:250,o.sum?249:252);doc.rect(M,y,W-2*M,h,"F")}grid(C,h);var x=M;L.forEach(function(a,k){P.font(9.5,o.sum?1:0);a.forEach(function(t,j){doc.text(t,x+2,y+5.3+j*4.3)});if(k===tick&&o.ok){P.tick(x+3.2+P.w(a[0]),y+5.3,2.7);ticks=true}x+=C[k][1]});y+=h});y+=9}
+  y=18;P.font(18,1);doc.text(S.n.toUpperCase(),M,y);P.font(10,0,P.mut);doc.text([S.a,S.t].filter(Boolean).join("  |  "),M,y+5.5);P.font(13.5,1,P.teal);doc.text("USED PHONE REGISTER",W-M,y,{align:"right"});P.font(10,0,P.mut);doc.text(regSay(days[0],days[1])+"  |  "+regCount(l),W-M,y+5.5,{align:"right"});y+=14;
+  var pr=function(h,w){return prices?[[h,w]]:[]},pv=function(v){return prices?[v]:[]},tot=function(L,f,n){return prices&&L.length>1?[{sum:1,c:n.map(function(t){return t===1?sum(L,f):t})}]:[]};
+  list("Phones bought ("+l.buy.length+")",[["No",9],["Date",20],["Phone",46],["IMEI",33],["Bought from",42],["Phone number",30],["ID proof",22]].concat(pr("Price",22),[["Now",30]]),
+    l.buy.map(function(o,i){var r=o.r;return {ok:telOkAt(r),c:[String(i+1),day(o.d),uName(r),r.imei||"",who(r),r.sellerPh||"",idOf(r)].concat(pv(rs(r.buyP)),[now(r)])}}).concat(tot(l.buy,function(o){return o.r.buyP},["","","Total","","","","",1,""])),5);
+  list("Phones sold ("+l.sell.length+")",[["No",9],["Date",20],["Phone",46],["IMEI",33],["Sold to",42],["Phone number",30]].concat(pr("Price",22),[["Bought from",52]]),
+    l.sell.map(function(o,i){var r=o.r,h=o.x;return {c:[String(i+1),day(o.d),uName(r),r.imei||"",h?h.b||"":r.buyer||"",h?"":r.buyerPh||""].concat(pv(rs(h?h.p:r.sellP)),[came(r)+(h?". Came back "+day(h.r):"")])}}).concat(tot(l.sell,function(o){return o.x?o.x.p:o.r.sellP},["","","Total","","","",1,""])));
+  list("Came back or given back ("+l.back.length+")",[["No",9],["Date",20],["Phone",46],["IMEI",33],["What happened",146]],
+    l.back.map(function(o,i){var r=o.r,h=o.x;return {c:[String(i+1),day(o.d),uName(r),r.imei||"",h?(h.b||"The buyer")+" brought it back. It was sold on "+day(h.d)+(prices&&+h.p?" for "+uMoneyPdf(h.p):"")+".":"Given back to "+(r.seller||"the seller")+". It was bought on "+day(r.buyDate||(r.createdAt?isoDay(r.createdAt):""))+(prices&&+r.buyP?" for "+uMoneyPdf(r.buyP):"")+"."]}}));
+  if(y+18>197)next();if(ticks){P.tick(M,y,2.7);P.font(9,0,P.mut);doc.text("= the number was checked with a code when the phone was bought.",M+4.5,y)}
+  P.line(W-M-84,y+12,W-M,P.ink,.4);P.font(10,0);doc.text("Signature and stamp of the shop",W-M-84,y+17);
   for(var k=1;k<=pg;k++){doc.setPage(k);P.font(8.5,0,[150,158,166]);doc.text((PAPERBY?PAPERBY+"  |  ":"")+"Page "+k+" of "+pg,W/2,203,{align:"center"})}
   return {b:doc.output("blob"),n:pg}}
 /* "Saving…" stays until the next message says how it went. */
