@@ -401,13 +401,13 @@ html.d9 body{background:#eef1f8}
 /* tops */
 .d9 .hdr,.d9 #hub .hdr{background:var(--top)!important;color:#fff;border-radius:0 0 26px 26px;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;box-shadow:0 18px 30px -18px #101d3db3}
 .d9 .hdr h1{color:#fff;font-size:20px}.d9 .hdr .sub{color:#dfe6f8}
-.d9 .hdr .menuBtn,.d9 .toolbar .back,.d9 .d9e{background:#ffffff24;color:#fff!important;border:1px solid #ffffff3d;box-shadow:none;width:46px;height:46px;border-radius:16px;padding:0;display:grid;place-items:center;flex:none}
+.d9 .hdr .menuBtn,.d9 .toolbar .back,.d9 .hdr .d9e{background:#ffffff24;color:#fff!important;border:1px solid #ffffff3d;box-shadow:none;width:46px;height:46px;border-radius:16px;padding:0;display:grid;place-items:center;flex:none}
 .d9 #hub .hdr .logo{width:46px;height:46px}
 .d9 .screen>.toolbar{background:var(--top);color:#fff;border-radius:0 0 26px 26px;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;margin:0 0 14px;box-shadow:0 18px 30px -18px #101d3db3}.d9 .screen>.toolbar h2{color:#fff;font-size:20px}
 /* list pages: one big number, two small ones, nothing else */
 .d9 #home .hdr,.d9 #phome .hdr,.d9 #uhome .hdr{position:relative}
 .d9 #home .brand,.d9 #phome .brand,.d9 #uhome .brand{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:2;gap:8px}
-.d9 #home .brand>div,.d9 #phome .brand>div,.d9 #uhome .brand>div{display:none}.d9 .d9e{display:grid}.d9 .d9e svg{width:22px;height:22px}
+.d9 #home .brand>div,.d9 #phome .brand>div,.d9 #uhome .brand>div{display:none}.d9 .d9e svg{width:22px;height:22px}
 .d9 .hdr .stats,.d9 .hdr .u-sum{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0;justify-content:start}
 .d9 .hdr .stat,.d9 .hdr .u-sc{background:none!important;box-shadow:none!important;border:0;padding:0;border-radius:0;text-align:left;display:flex;align-items:baseline;gap:5px;min-width:0}
 .d9 .hdr .stat .n,.d9 .hdr .u-sc .n{color:#fff;font-size:16px}.d9 .hdr .stat .l,.d9 .hdr .u-sc .l{color:#dfe6f8;font-size:14px;margin:0;white-space:nowrap}
@@ -449,16 +449,18 @@ html.d9 body{background:#eef1f8}
 .d9j .st{flex:none;max-width:34%;border-radius:12px;padding:7px 11px;font-size:14px;font-weight:700;background:#e6ebf7;color:#16264a;text-align:center}.d9j .st.READY{background:#c9f2df;color:#075e46}.d9j .st.WAITING{background:#ffe3c8;color:#7a3b02}
 .d9j .m{display:flex;align-items:baseline;gap:9px;margin-top:10px;font-size:14px;color:#dfe6f8;flex-wrap:wrap}.d9j .m b{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.03em;color:#fff}.d9j .m em{font-style:normal;margin-left:auto}
 /* the eye is closed: no buying price, no profit, no takings */
-.d9.eye0 .d9o .n{font-size:0!important}.d9.eye0 .d9o .n:after{content:"₹ ••••";font-size:16px}.d9.eye0 .d9b.d9o .n:after{font-size:32px}.d9.eye0 #uList .u-pr{font-size:0!important}.d9.eye0 #uList .u-pr:after{content:"••••";font-size:16px;color:#55627d;letter-spacing:.06em}
+.eye0 .d9o .n{font-size:0!important}.eye0 .d9o .n:after{content:"₹ ••••";font-size:16px;line-height:1.2}.d9.eye0 .d9b.d9o .n:after{font-size:32px}.eye0 #uList .u-pr{font-size:0!important}.eye0 #uList .u-pr:after{content:"••••";font-size:16px;color:#55627d;letter-spacing:.06em}
 /* the three looks to choose from */
 .lkR{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}.lkR button{border:2px solid #dbe2ea;border-radius:18px;background:#fff;padding:8px 6px 10px;font-size:15px;font-weight:600;color:#1f2937;min-width:0}.lkR button[aria-checked=true]{border-color:#16264a;box-shadow:0 0 0 2px #16264a}
 .lkR i{display:block;height:118px;border-radius:12px;overflow:hidden;position:relative;margin-bottom:8px;background:#eef1f8}.lkR u{position:absolute;display:block;text-decoration:none}
 .d9e .sl,.d9m .sl{display:none}.eye0 .d9e .sl{display:block}
-.d9.eye0 #uOldBar{display:none}.d9 .chips{margin-bottom:2px;padding-bottom:10px}
-.d9.eye0 .d9q>:last-child{font-size:0!important}.d9.eye0 .d9q>:last-child:after{content:"••••";font-size:15px;color:#55627d}
+.eye0 #uOldBar{display:none}.d9 .chips{margin-bottom:2px;padding-bottom:10px}
+.eye0 .d9q>:last-child{font-size:0!important}.eye0 .d9q>:last-child:after{content:"••••";font-size:15px;color:#55627d}
 .d9 #uhome .two>.oldBar>b{display:none}.d9 #uhome .two>.oldBar{justify-content:flex-start;padding:6px 10px}
 .d9 .udB button{border:0;background:#e6ebf7;color:#16264a;border-radius:16px;min-height:48px}.d9 .udB button.g{background:#f97b22;color:#2a1000}.d9 .udC{border-radius:24px}.d9 #uProfitLine[style*="rgb(15, 118, 110)"]{color:#a34307!important}
 .d9.eye0 #uhome .two>.oldBar{grid-column:1/3}
+/* the eye in the two older looks: the same button as the three dots beside it */
+.d9e{display:grid;place-items:center;flex:none;position:relative;margin-left:auto;width:38px;height:36px;padding:0;border:0;border-radius:11px;background:rgba(255,255,255,.18);color:#fff}.d9e:after{content:"";position:absolute;inset:-4px}.d9e svg{width:21px;height:21px}.hdr .d9e+.menuBtn{margin-left:0}.bx .d9e{width:42px;height:42px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:var(--sh)}
 </style>
 <script>/* The look, per phone: none = old, 8 = boxes, 9 = dark top. Set before the page is drawn. */
 function lookSet(v){var c=document.documentElement.classList;if(v===undefined){v="";try{v=localStorage.getItem("ck_look")||"";c.toggle("eye0",localStorage.getItem("ck_eye")==="0")}catch(e){}}c.toggle("bx",v==="8"||v==="9");c.toggle("d9",v==="9");var m=document.querySelector("meta[name=theme-color]");if(m)m.content=v==="9"?"#101d3d":v==="8"?"#e9edf5":"#0f172a"}lookSet();</script>
@@ -2728,11 +2730,11 @@ function binPurge(){if(_binDone||!_clockOk||!_binSeen||navigator.onLine===false|
   bin.filter(function(o){return +o.updatedAt>0&&nowT()-o.updatedAt>BINDAYS*864e5}).slice(0,20).reduce(function(p,o){return p.then(function(){_gone[o.id]=1;return binWipe(o)}).catch(function(){})},Promise.resolve())}
 
 /* ---------- the third look, "Dark top" ----------
-   The two older looks stay as they are: everything here works only with the class d9 on <html>. The pages are drawn by the same functions as before, this only moves things. */
+   The two older looks stay as they are: everything here works only with the class d9 on <html>, except the eye, which is in all three looks. The pages are drawn by the same functions as before, this only moves things. */
 var D9EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 20L20 4"/></svg>',_d9={id:"",peek:false,key:"",act:[]};
 function d9on(){return document.documentElement.classList.contains("d9")}
 function d9Set(){var s={uProfit:"d9b d9o",uValue:"d9o",stToday:"d9b d9o",stUnits:"d9b"};Object.keys(s).forEach(function(i){var e=$(i);if(e)s[i].split(" ").forEach(function(c){e.parentElement.classList.add(c)})});
-  ["uhome","home"].forEach(function(p){var m=document.querySelector("#"+p+" .brand .menuBtn"),b=document.createElement("button");b.type="button";b.className="d9X d9e";b.innerHTML=D9EYE;b.onclick=d9Eye;m.before(b)});d9EyeSay()}
+  ["uhome","home"].forEach(function(p){var m=document.querySelector("#"+p+" .brand .menuBtn"),b=document.createElement("button");b.type="button";b.className="d9e";b.innerHTML=D9EYE;b.onclick=d9Eye;m.before(b)});d9EyeSay()}
 function d9Eye(){var h=document.documentElement,c=h.classList.toggle("eye0");try{c?localStorage.setItem("ck_eye","0"):localStorage.removeItem("ck_eye")}catch(e){}d9EyeSay()}
 function d9EyeSay(){var c=document.documentElement.classList.contains("eye0");document.querySelectorAll(".d9e").forEach(function(b){b.setAttribute("aria-label",c?"Show prices and profit":"Hide prices and profit")})}
 /* Choosing a look */
@@ -2766,14 +2768,14 @@ function d9Do(i){var b=_d9.act[i],r=ucur;if((b.getAttribute("onclick")||"").inde
 function d9Job(j){var D=$("detail"),dv=j.status==="DELIVERED",est=+j.estimate||0,adv=+j.advance||0,f=function(n){return "₹"+(+n||0).toLocaleString("en-IN")},m="",st=String(j.status||"").replace(/_/g," ").toLowerCase();D.querySelectorAll(".d9H").forEach(function(e){if(!e.classList.contains("row"))e.classList.remove("d9H")});
   if(dv){if(+j.finalCharge)m='<b>'+f(j.finalCharge)+'</b><span>final charge</span>'}else if(est||adv)m='<b>'+f(Math.max(0,est-adv))+'</b><span>to collect</span>'+(adv?'<em>of '+f(est)+'</em>':"");
   d9El("d9J","detail",'<div class="d9j"><div class="a"><button type="button" onclick="go(\'home\')" aria-label="Back">←</button><div><b>'+esc(j.customerName||"(no name)")+'</b><small>#'+esc(j.token)+(j.brand?", "+esc(j.brand):"")+'</small></div><span class="st '+esc(j.status)+'">'+esc(st.charAt(0).toUpperCase()+st.slice(1))+'</span></div>'+(m?'<div class="m">'+m+'</div>':"")+'</div>');
-  d9Hide($("dDevice"),["Model"]);d9Hide($("dRepair"),m?dv?["Final charge"]:["Estimate","Balance"]:[]);d9Hide($("dRepair"),["Parts cost","Profit"],"d9q");if(!$("dDevice").querySelector(".row:not(.d9H)")||!j.imei&&!j.devicePass)$("dDevice").parentElement.classList.add("d9H");
+  d9Hide($("dDevice"),["Model"]);d9Hide($("dRepair"),m?dv?["Final charge"]:["Estimate","Balance"]:[]);if(!$("dDevice").querySelector(".row:not(.d9H)")||!j.imei&&!j.devicePass)$("dDevice").parentElement.classList.add("d9H");
   var q=function(t){return D.querySelector('.body button[onclick^="'+t+'"]')},k=dv?q("openStatus"):q("openDeliver"),e=q("editCurrent"),x=q("deleteCurrent");k.classList.add("d9H");e.parentElement.classList.add("d9H");_d9.act=[e,x];_d9.main=k;
   d9El("d9G2","detail",'<button type="button" onclick="_d9.main.click()">'+k.innerHTML+'</button><button type="button" onclick="d9More()" aria-label="More">⋮</button>',1)}
 (function(){var s=_ckShow,o=uOpenDetail,d=renderDetail,u=urender,p=prenderDetail;
-  prenderDetail=function(){p.apply(this,arguments);if(d9on())d9Hide($("pdInfo"),["Cost price"],"d9q")};
+  prenderDetail=function(){p.apply(this,arguments);d9Hide($("pdInfo"),["Cost price"],"d9q")};
   _ckShow=function(){var r=s.apply(this,arguments);document.documentElement.setAttribute("data-s",_ckCur);return r};
-  uOpenDetail=function(){var r=o.apply(this,arguments);if(d9on()&&_ckCur==="udetail")d9Phone();return r};
-  renderDetail=function(j){d.apply(this,arguments);if(d9on())d9Job(j)};
+  uOpenDetail=function(){var r=o.apply(this,arguments);if(ucur&&$("uDetailBody"))d9Hide($("uDetailBody"),["Buy price","Profit"],"d9q");if(d9on()&&_ckCur==="udetail")d9Phone();return r};
+  renderDetail=function(j){d.apply(this,arguments);d9Hide($("dRepair"),["Parts cost","Profit"],"d9q");if(d9on())d9Job(j)};
   urender=function(){u.apply(this,arguments);if(!d9on())return;var l=$("uProfitLbl");l.textContent=l.textContent.replace("Profit (mo)","Profit this month");var a=$("uUdBar"),b=$("uOldBar"),t=!a.hidden&&!b.hidden&&!_oldOn;a.parentElement.classList.toggle("two",t);
     /* both lines side by side: only the number */
     if(t){var v=a.querySelector("b");a.firstChild.textContent="💰 Udhaar ";a.firstChild.append(v);b.firstChild.textContent="⏳ "+uall.filter(uOldIs).length+" over "+OLDDAYS+" days"}};
