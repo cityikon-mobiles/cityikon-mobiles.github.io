@@ -391,6 +391,8 @@ html.bx{--brand1:#f97b22;--brand2:#f97b22;--bg:#e9edf5;--ink:#16264a;--muted:#55
 .rgD{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 8px}.rgD label{min-width:0;text-align:left;font-size:14px;font-weight:600;color:#475569}.rgD input{display:block;width:100%;min-width:0;min-height:48px;margin-top:5px;border:1.5px solid #cbd5e1;border-radius:12px;padding:0 10px;font-size:16px;background:#fff;color:#1f2937;box-sizing:border-box}
 .rgP{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;background:none;padding:6px 2px;margin:0 0 6px;font-size:15.5px;font-weight:600;color:#1f2937}.rgP i{flex:none;width:48px;height:28px;border-radius:14px;background:#a9b6c6;position:relative}.rgP i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.rgP[aria-checked=true] i{background:#0d9488}.rgP[aria-checked=true] i:after{left:23px}
 /* the box look */.bx #uNcB{background:#eef2fa;border-color:#d3dbea;color:var(--ink);border-radius:14px}.bx .ncS{background:#dbe5fb!important;color:#173a7c!important;border-color:#dbe5fb!important}.bx .ncI input:focus~i.on{border-color:#16264a;box-shadow:0 0 0 3px #16264a2b}.bx .rgR[aria-checked=true]{border-color:#16264a;background:#eef2fa}.bx .rgR[aria-checked=true] i{border-color:#16264a}.bx .rgP[aria-checked=true] i{background:#16264a}
+.sfB{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12;font-size:15px;font-weight:600;line-height:1.35;text-align:left}.sfB span{flex:1;min-width:0}.sfB.bad{background:#fef2f2;border-color:#f87171;color:#991b1b}.sfB button{flex:none;min-height:44px;border:0;border-radius:11px;background:#b91c1c;color:#fff;font-size:15px;font-weight:700;padding:0 16px}
+.sfD{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0 0 8px;padding:10px 14px;border:1.5px solid #dbe2ea;border-radius:12px;background:#fff;color:#1f2937;font-size:15.5px;text-align:left}.sfD span{color:#55637a;font-size:14px}.sfN{margin:0 0 14px;padding:4px 14px;border-radius:12px;background:#f1f5f9;color:#334155;font-size:14.5px;text-align:left;max-height:38vh;overflow:auto}.sfN div{padding:8px 0;border-top:1px solid #dfe6ee;overflow-wrap:anywhere}.sfN div:first-child{border-top:0}
 </style>
 <script>/* The new look, per phone */function lookSet(){var y=false;try{y=localStorage.getItem("ck_look")==="8"}catch(e){}document.documentElement.classList.toggle("bx",y);var m=document.querySelector("meta[name=theme-color]");if(m)m.content=y?"#e9edf5":"#0f172a";return y}lookSet();
 function lookTog(){try{localStorage.setItem("ck_look",document.documentElement.classList.contains("bx")?"":"8")}catch(e){}var y=lookSet();closeModal();scrollTo(0,0);toast(y?"New look is on, only on this phone. Menu brings the old one back":"The old look is back")}</script>
@@ -1494,7 +1496,9 @@ function heicBin(){var u="lib/heif.wasm?v="+HEICV;function get(){return fetch(u)
 function heicOpen(file){return file.slice(0,12).arrayBuffer().then(function(a){if(!/^ftyp(hei[cxms]|hev[cxms]|mif1|msf1)/.test(String.fromCharCode.apply(null,new Uint8Array(a,4)))||!window.Worker)return null;
     var m="Opening the photo…";toast(m);return Promise.all([heicBin(),file.arrayBuffer()]).then(function(z){return new Promise(function(ok){var w=new Worker("lib/heic.js?v="+HEICV),t=setTimeout(end,9e4);function end(b){clearTimeout(t);w.terminate();ok(b instanceof Blob?b:null)}
       w.onmessage=function(e){end(e.data)};w.onerror=function(){end()};w.postMessage({w:z[0],f:z[1],m:1600},[z[0],z[1]])})}).catch(function(){return null}).then(function(b){$("toast").classList.remove("show");return b})}).catch(function(){return null})}
-function uResize(file,slot){var paper=PAPER[slot]===1;return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=paper?1000:1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",paper?.5:.62))};img.onerror=function(){URL.revokeObjectURL(url);heicOpen(file).then(function(b){res(b?uResize(b,slot):null)})};img.src=url})}
+/* WebP is about 30 percent smaller and looks the same. A phone that cannot make it answers with a PNG: then JPEG as before. */
+function picOut(c,paper){try{var u=c.toDataURL("image/webp",paper?.6:.7);if(u.indexOf("data:image/webp;")===0)return u}catch(e){}return c.toDataURL("image/jpeg",paper?.5:.62)}
+function uResize(file,slot){var paper=PAPER[slot]===1;return new Promise(function(res){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var max=paper?1000:1100,w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(picOut(c,paper))};img.onerror=function(){URL.revokeObjectURL(url);heicOpen(file).then(function(b){res(b?uResize(b,slot):null)})};img.src=url})}
 function uRenderStaged(){var b={};ustaged.forEach(function(p,i){b[p.slot]=(b[p.slot]||"")+'<div class="u-photo"><img src="'+esc(p.data)+'" alt=""><button type="button" class="x" onclick="uRmStaged('+i+')" aria-label="Remove photo">×</button></div>'});["cond","cond2","cond3","cust","id","altid","bill"].forEach(function(s){$("uPh_"+s).innerHTML=b[s]||""});uDlLook();uByCalc()}
 var _rmCond=null;
 function uRmStaged(i){var q=(ustaged[i]||{}).slot,c;if(q==="cond")_rmCond=uBase;ustaged.splice(i,1);uRenderStaged();c=/^cond/.test(q)&&ustaged.filter(function(x){return x.slot===q})[0];if(c&&!c.mini)miniPic(c.data).then(function(m){c.mini=m})}
@@ -2287,7 +2291,7 @@ function startApp(){
   })();
   if(unsub)unsub();
   unsub=col().orderBy("createdAt","desc").onSnapshot(function(snap){
-    var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+    var docs=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});try{sfSeen(docs,snap)}catch(e){setTimeout(function(){throw e},0)}
     docs=binSplit(docs);all=docs.filter(function(o){return !o._kind});
     pall=docs.filter(function(o){return o._kind==="part"});
     ilog=docs.filter(function(o){return o._kind==="imei"});
@@ -2673,6 +2677,7 @@ function openBackup(){modal('<h3>Backup &amp; Restore</h3>'+
   '<p style="font-size:13px;color:#64748b;margin:0 0 14px;text-align:left">Save a copy of ALL your records (repairs, parts, used phones, photos) to a file, or restore them from a saved file.</p>'+
   '<button class="btn ghost" onclick="closeModal();doBackup()">⬇ Export all (download)</button>'+
   '<button class="btn ghost" onclick="$(\'restoreFile\').click()">⬆ Import / Restore from file</button>'+
+  '<button class="btn ghost" onclick="sfDays()">Go back to an earlier day</button>'+
   '<button class="btn ghost" onclick="closeModal()">Close</button>');
 }
 function doRestore(ev){var f=ev.target.files[0];ev.target.value="";if(!f)return;closeModal();
@@ -2721,13 +2726,123 @@ function restoreGo(over){
     if(!g||g.size+sz>3e6||g.w.length>=100){g={size:0,w:[]};groups.push(g)}g.size+=sz;g.w.push({id:it.id,o:o})});
   var chain=groups.reduce(function(p,g){return p.then(function(){var bt=db.batch();g.w.forEach(function(x){put(bt,x)});
     return bt.commit().catch(function(e){if(e&&e.message==="Plan ended")throw e;
-      /* one bad record must not hold back the others: try them one by one */
-      return g.w.reduce(function(q,x){return q.then(function(){var one=db.batch();put(one,x);return one.commit().catch(function(){nbad++})})},Promise.resolve())})
+      /* one bad record must not hold back the others: try the two halves, then their halves */
+      return half(g.w)})
     .then(function(v){if(v==="late")late=true;done+=g.w.length;if(groups.length>1)toast("Restoring "+done+" of "+l.length+"…")})})},Promise.resolve()).catch(function(x){bad=x});
+  function half(w){if(w.length<2){nbad+=w.length;return}var m=w.length>>1;return [w.slice(0,m),w.slice(m)].reduce(function(p,l){return p.then(function(){var bt=db.batch();l.forEach(function(x){put(bt,x)});return bt.commit().catch(function(e){if(e&&e.message==="Plan ended")throw e;return half(l)})})},Promise.resolve())}
   function put(bt,x){var ref=(x.o._kind==="uphoto"?pics():col()).doc(x.id);if(over)bt.set(ref,x.o);else bt.set(ref,x.o,{merge:true})}
   Object.keys(R.photos).forEach(function(id){var u=R.photos[id];if(!/^[\w-]{1,128}$/.test(id)||typeof u!=="string"||!PIC.test(u))return;
     chain=chain.then(function(){return getPhoto(id)}).then(function(b){if(b)return;var t=atob(u.slice(u.indexOf(",")+1)),n=t.length,a=new Uint8Array(n);while(n--)a[n]=t.charCodeAt(n);return putPhoto(id,new Blob([a],{type:u.slice(5,u.indexOf(";"))}))}).catch(function(){})});
   chain.then(function(){if(bad){if(bad.message!=="Plan ended")toast("Some records were not restored. "+errText(bad));return}if(nbad){toast(nbad===l.length?"Nothing was restored. This file has records that can't be used here":nbad+" of "+l.length+" could not be restored. The rest are back");return}if(skip){modal("<h3>"+total+(total===1?" record":" records")+" restored</h3><p>"+skipNote(skip)+"</p><button class=\"btn ghost\" onclick=\"closeModal()\">Close</button>");return}toast((total?total+(total===1?" record":" records"):"Photos")+" restored"+(late?" on this phone. Keep the app open while they upload":" ✓"))})}
+/* ===== Data safety (2 January 2027). "1 day it just deleted my whole data": that must not happen here without a word. =====
+   1. The app remembers how many records it had. A list that is suddenly empty or much shorter is never shown as if nothing had happened.
+   2. In the evening one phone packs all records (no photos) into one small file, the envelope. The last 7 are kept at Google: users/x/state/e0a to e6d, and what is in which one in users/x/state/env.
+      An envelope is only a copy. It is opened once for a test before it is sent, and a register that suddenly got small is never packed over a good one.
+   3. Backup & Restore, "Go back to an earlier day": shows what is missing today and brings back only that. Nothing newer is changed. */
+var _sf={sync:false,bad:0,was:0,at:0,ids:null,good:null,keep:null,u:"",docs:[],busy:false,no:false,tm:0,asked:false,head:false};
+function sfKey(){return "ck_sf_"+auth.currentUser.uid}
+function sfGet(){try{return JSON.parse(localStorage.getItem(sfKey()))||{}}catch(e){return {}}}
+function sfSet(o){try{localStorage.setItem(sfKey(),JSON.stringify(Object.assign(sfGet(),o)))}catch(e){}}
+/* Much fewer than before? own = deleted here on this phone since then. */
+function sfDrop(was,n,own){var d=was-n-(own||0);return was>=3&&d>0&&(n===0||d>20&&d>was*.2||d>5&&d>was*.5)}
+/* Google takes lost records away from the list piece by piece. So a list that gets shorter counts only when Google has finished (sure); until then the old number stays, less what was deleted here. */
+function sfSeen(docs,snap){var u=auth.currentUser.uid;if(_sf.u!==u){_sf.u=u;_sf.ids=_sf.good=_sf.keep=null;_sf.docs=[];_sf.t0=Date.now();_sf.bad=0;_sf.head=_sf.asked=_sf.sync=false;sfKept(u)}
+  var l=docs.filter(function(o){return o&&o._kind!=="uphoto"}),n=l.length,s=sfGet(),was=+s.n||0,srv=!snap.metadata.fromCache,sure=srv||sfLight(),now=Object.create(null),mine=[];
+  l.forEach(function(o){now[o.id]=1});if(_sf.ids)mine=Object.keys(_sf.ids).filter(function(id){return !now[id]&&_gone[id]});_sf.docs=l;_sf.snap=snap;
+  if(sfDrop(was,n,mine.length)){sfKeep(n);sfWarn(was,n,srv,+s.at||0);return}
+  if(sure||n>=was){if(_sf.bad)sfClear();_sf.ids=now;_sf.good=l;if(n!==was||!(Date.now()-s.at<36e5))sfSet({n:n,at:Date.now()});
+    if(_sf.keep&&!_sf.keep.r.some(function(o){return !now[o.id]&&!now["del_"+o.id]}))sfForget()}
+  else if(mine.length){mine.forEach(function(id){delete _sf.ids[id]});sfSet({n:Math.max(n,was-mine.length),at:Date.now()})}
+  if(!srv){sfSoon();return}_sf.sync=true;
+  /* Logged in again or a new phone, and nothing there: the envelopes know whether there was something. */
+  if(!n&&!_sf.head){_sf.head=true;sfHead().then(function(h){var b=sfBest(h);if(!_sf.docs.length&&b&&b.n>=3)sfWarn(b.n,0,true,b.t)}).catch(function(){})}
+  sfSoon()}
+/* What this phone still had just before the records disappeared. It is newer than the last envelope, so it is kept here for a week, also when the app is closed. */
+function sfKeepK(){return "ck_sfk_"+_sf.u}
+function sfForget(){_sf.keep=null;try{localStorage.removeItem(sfKeepK())}catch(e){}}
+function sfKeep(n){var g=(_sf.good||[]).filter(function(o){return !_gone[o.id]}),h=Object.create(null),k=sfKeepK();if(g.length<=n)return;_sf.good=null;g=g.map(sfThin);g.forEach(function(o){h[o.id]=1});if(_sf.keep)_sf.keep.r.forEach(function(o){if(!h[o.id])g.push(o)});
+  var e=_sf.keep={t:Date.now(),n:g.length,r:g};if(!sfCan())return;
+  sfZip(JSON.stringify(g)).then(function(z){var b="",i;for(i=0;i<z.length;i+=8192)b+=String.fromCharCode.apply(null,z.subarray(i,i+8192));if(_sf.keep===e)localStorage.setItem(k,JSON.stringify({t:e.t,n:e.n,c:sfNum(g),z:btoa(b)}))}).catch(function(){})}
+function sfKept(u){var o=null;try{o=JSON.parse(localStorage.getItem(sfKeepK()))}catch(e){}if(!o)return;if(!(Date.now()-o.t<6048e5)||!sfCan()){sfForget();return}
+  var b=atob(o.z),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);sfUnzip(a).then(function(t){var r=JSON.parse(t);if(_sf.u===u&&!_sf.keep&&sfNum(r)===o.c)_sf.keep={t:o.t,n:r.length,r:r}}).catch(function(){})}
+function sfWhen(t){if(!t)return "Before";var a=sfDay(Date.now())-sfDay(t);return (a<1?"Today":a===1?"Yesterday":uFmtDate(new Date(t)))+", "+sfClock(t)}
+function sfClock(t){var d=new Date(t);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function sfDay(t){return Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5)}
+function sfRec(n){return n.toLocaleString("en-IN")+(n===1?" record":" records")}
+/* FoneRegister shows the records from the phone's copy and only asks for news (src/light.js). */
+function sfLight(){return typeof _li!=="undefined"&&!!_li&&_li.mode()==="light"}
+/* A day without any change: Google never says "up to date" to a normal watch. 15 seconds after opening the list is taken as it is, and Google's count decides. */
+function sfReady(){return _sf.sync||sfLight()||!!_sf.t0&&Date.now()-_sf.t0>15000}
+/* Is this phone's list complete? Google counts its records (one or two reads). */
+function sfWhole(){var s=_sf.snap;if(!s)return Promise.resolve(false);if(typeof liAsk==="function"&&typeof BigInt==="function")return liAsk().then(function(g){return s===_sf.snap&&liEq(g,liSum(s.docs))});
+  var u=auth.currentUser;return u.getIdToken().then(function(t){return fetch("https://firestore.googleapis.com/v1/projects/"+auth.app.options.projectId+"/databases/(default)/documents/users/"+u.uid+":runAggregationQuery",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:"jobs"}]},aggregations:[{alias:"x",count:{}}]}})})}).then(function(r){if(!r.ok)throw new Error("count");return r.json()}).then(function(j){return s===_sf.snap&&+j[0].result.aggregateFields.x.integerValue===s.docs.length})}
+/* srv: Google itself says so. Otherwise the phone has lost its copy, and the records are still at Google. */
+function sfWarn(was,n,srv,at){_sf.bad=srv?2:1;_sf.was=was;_sf.at=at;_sf.n=n;_sf.sync=false;
+  sfBar(srv?"Records are missing"+" ("+was.toLocaleString("en-IN")+"\u00a0→\u00a0"+n.toLocaleString("en-IN")+")":navigator.onLine===false?"Your records are safe at Google. They come back with the internet.":"Loading your records from Google…",srv);
+  if(srv){if(!_sf.asked){_sf.asked=true;sfAsk()}return}
+  /* The phone's own copy is short: ask Google once, then it is clear. */
+  clearTimeout(_sf.tw);_sf.tw=setTimeout(function(){if(_sf.bad!==1||navigator.onLine===false)return;sfAll().then(function(m){if(_sf.bad===1&&sfDrop(was,m,0)&&_sf.docs.length<=m)sfWarn(was,m,true,at)}).catch(function(){})},5000)}
+function sfAll(){return col().orderBy("createdAt","desc").get({source:"server"}).then(function(q){return q.docs.filter(function(d){return d.data()._kind!=="uphoto"}).length})}
+window.addEventListener("online",function(){if(_sf.bad===1)sfWarn(_sf.was,_sf.n,false,_sf.at)});
+function sfBar(t,btn){document.querySelectorAll(".sfB").forEach(function(e){e.remove()});if(!t)return;["#hub .hubwrap","#uhome .u-wrap","#home .body","#phome .body"].forEach(function(q){var h=document.querySelector(q);if(!h)return;var d=document.createElement("div");d.className="sfB"+(btn?" bad":"");d.setAttribute("role","alert");var s=document.createElement("span");s.textContent=t;d.append(s);if(btn){var b=document.createElement("button");b.type="button";b.textContent="Look";b.onclick=sfAsk;d.append(b)}h.insertBefore(d,h.firstChild)})}
+function sfClear(){_sf.bad=0;_sf.asked=false;sfBar("")}
+function sfAsk(){if(!_sf.bad)return;modal('<h3>Records are missing</h3><p>'+esc(sfWhen(_sf.at))+': <b>'+esc(sfRec(_sf.was))+'</b><br>Now: <b>'+esc(sfRec(_sf.n))+'</b></p><p>Please don\'t type in anything new yet.</p><button class="btn brand" id="sfL" onclick="sfLook()">Look again at Google</button><button class="btn ghost" onclick="sfDays()">Go back to an earlier day</button><button class="btn ghost" onclick="sfMine()">I deleted them myself</button>')}
+function sfLook(){var b=$("sfL");if(navigator.onLine===false){toast("No internet. Try again when you are online");return}if(b){b.disabled=true;b.textContent="Looking…"}
+  sfAll().then(function(n){if(!_sf.bad)return;if(!sfDrop(_sf.was,n,0)){closeModal();toast("All records are back ✓");return}
+    if(b){b.disabled=false;b.textContent="Look again at Google"}toast("They are missing at Google, too. Go back to an earlier day")}).catch(function(x){if(b){b.disabled=false;b.textContent="Look again at Google"}toast(errText(x))})}
+var _sfArm=0;
+function sfMine(){if(Date.now()-_sfArm>6000){_sfArm=Date.now();toast("Sure? Tap again: these records stay deleted");return}_sfArm=0;var n=_sf.docs.length;closeModal();sfSet({n:n,at:Date.now(),env:0});_sf.sync=true;_sf.ids=null;_sf.good=_sf.docs;sfForget();sfClear();
+  sfRef("env").set({ok:{n:n,t:nowT()}},{merge:true}).catch(function(){}).then(function(){sfSoon()})}
+
+/* --- the envelope --- */
+function sfRef(id){return db.collection("users").doc(auth.currentUser.uid).collection("state").doc(id)}
+function sfHead(){return sfRef("env").get({source:"server"}).then(function(d){return d.exists&&d.data()||{}})}
+function sfList(h){var H=h&&h.h||{};return Object.keys(H).map(function(k){var e=H[k]||{};return {k:k,t:+e.t||0,n:+e.n||0,c:String(e.c||""),p:+e.p||0}}).filter(function(e){return /^[0-6]$/.test(e.k)&&e.t&&e.p>0&&e.p<5}).sort(function(a,b){return b.t-a.t})}
+/* The fullest one of the last days, but not from before the shop said "I deleted them myself". */
+function sfBest(h){var ok=h&&h.ok||{},l=sfList(h).filter(function(e){return !(e.t<(+ok.t||0))}).sort(function(a,b){return b.n-a.n});return l[0]||null}
+/* One number for one record, and all of them added up: a missing, changed or extra record gives another sum. The order does not matter. */
+function sfSort(v){return Array.isArray(v)?v.map(sfSort):v&&typeof v==="object"?Object.keys(v).sort().reduce(function(o,k){o[k]=sfSort(v[k]);return o},{}):v}
+function sfNum(l){var A=0,B=0;l.forEach(function(o){var s=JSON.stringify(sfSort(o)),a=0xdeadbeef,b=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);A=(A+(a>>>0))%4294967296;B=(B+(b>>>0))%4294967296});return ("0000000"+A.toString(16)).slice(-8)+("0000000"+B.toString(16)).slice(-8)}
+function sfThin(o){var r={};Object.keys(o).forEach(function(k){if(k!=="thumb"&&o[k]!==undefined)r[k]=o[k]});return r}
+function sfPipe(u8,s){return new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+function sfZip(t){return sfPipe(new TextEncoder().encode(t),new CompressionStream("gzip"))}
+function sfUnzip(u){return sfPipe(u,new DecompressionStream("gzip")).then(function(b){return new TextDecoder().decode(b)})}
+function sfCan(){return typeof CompressionStream==="function"&&typeof DecompressionStream==="function"&&typeof Response==="function"}
+/* After 8 in the evening, or when the last one is older than 20 hours. */
+function sfDue(e){var t=nowT();if(!e||t-e>72e6||t<e-36e5)return true;return new Date(t).getHours()>=20&&(sfDay(e)<sfDay(t)||new Date(e).getHours()<20)}
+function sfSoon(ms){clearTimeout(_sf.tm);if(_sf.no||!sfCan())return;_sf.tm=setTimeout(sfPack,ms||20000)}
+document.addEventListener("visibilitychange",function(){if(document.hidden&&sfReady()&&!_sf.bad&&typeof auth!=="undefined"&&auth&&auth.currentUser)sfSoon(1);else if(!document.hidden&&_sf.docs.length)sfSoon()});
+var SFPART=9e5;
+function sfPack(){if(_sf.busy||_sf.no||_sf.bad||!sfReady()||!_sf.docs.length||navigator.onLine===false||!auth||!auth.currentUser||!sfDue(+sfGet().env||0))return Promise.resolve("not now");
+  _sf.busy=true;var u=auth.currentUser.uid,L,c,t,day,stop=function(w){throw {sf:w}};
+  return Promise.race([db.waitForPendingWrites().then(function(){return 1}),new Promise(function(ok){setTimeout(ok,15000)})]).then(function(x){if(!x)stop("waiting");return sfWhole()}).then(function(w){if(!w){if(sfLight())_li.check();stop("not complete")}return sfHead()}).then(function(h){
+    if(_sf.bad||!auth.currentUser||auth.currentUser.uid!==u)stop("changed");
+    L=_sf.docs.map(sfThin);t=nowT();day=String(((sfDay(t)%7)+7)%7);var l=sfList(h),b=sfBest(h),ok=h.ok||{};
+    if(l[0]&&!sfDue(l[0].t)){sfSet({env:l[0].t});stop("another phone did it")}
+    if(b&&sfDrop(b.n,L.length,0)){sfWarn(b.n,L.length,true,b.t);stop("too few")}
+    c=sfNum(L);return sfZip(JSON.stringify({v:1,t:t,n:L.length,c:c,r:L}))}).then(function(z){return sfUnzip(z).then(function(s){var o=JSON.parse(s);if(o.n!==o.r.length||sfNum(o.r)!==c)stop("test failed");return z})}).then(function(z){
+    var p=Math.ceil(z.length/SFPART),bt=db.batch(),e={},i;if(p>4)stop("too big");for(i=0;i<p;i++)bt.set(sfRef("e"+day+"abcd".charAt(i)),{z:firebase.firestore.Blob.fromUint8Array(z.slice(i*SFPART,(i+1)*SFPART)),t:firebase.firestore.FieldValue.serverTimestamp()});
+    e[day]={t:t,n:L.length,c:c,p:p};bt.set(sfRef("env"),{h:e},{merge:true});return bt.commit()}).then(function(){if(auth.currentUser&&auth.currentUser.uid===u)sfSet({env:t});return "packed"}).catch(function(x){if(x&&x.sf)return x.sf;
+      /* The rule at Google is missing: be quiet until the app is opened again. */
+      if(x&&x.code==="permission-denied")_sf.no=true;return "no: "+(x&&(x.code||x.message))}).then(function(r){_sf.busy=false;_sf.last=r;return r})}
+
+/* --- back to an earlier day --- */
+var _sfH=null,_sfB=[];
+function sfDays(){modal('<h3>Go back to an earlier day</h3><p>Loading…</p>');
+  sfHead().catch(function(x){if(_sf.keep)return {};throw x}).then(function(h){_sfH=sfList(h);if(_sf.keep)_sfH.unshift({t:_sf.keep.t,n:_sf.keep.n,kp:1});var l=_sfH;modal('<h3>Go back to an earlier day</h3>'+(l.length?'<p>Choose a day. You first see what is missing. Nothing newer is changed.</p>'+l.map(function(e,i){return '<button type="button" class="sfD" onclick="sfOpen('+i+')"><b>'+(e.kp?"Just before, on this phone":esc(sfWhen(e.t)))+'</b><span>'+esc(sfRec(e.n))+'</span></button>'}).join(""):'<p>There is no saved day yet. The app saves one every evening when it is open.</p>')+'<button class="btn ghost" onclick="closeModal()">Close</button>')})
+  .catch(function(x){modal('<h3>Go back to an earlier day</h3><p>'+(navigator.onLine===false||x&&x.code==="unavailable"?"This needs the internet.":esc(errText(x)))+'</p><button class="btn ghost" onclick="closeModal()">Close</button>')})}
+function sfRead(e){if(e.kp)return _sf.keep?Promise.resolve(_sf.keep.r):Promise.reject({sf:"gone"});var w=[];for(var i=0;i<e.p;i++)w.push(sfRef("e"+e.k+"abcd".charAt(i)).get({source:"server"}));
+  return Promise.all(w).then(function(q){var a=q.map(function(d){if(!d.exists)throw {sf:"part"};return d.data().z.toUint8Array()}),n=a.reduce(function(t,x){return t+x.length},0),u=new Uint8Array(n),k=0;a.forEach(function(x){u.set(x,k);k+=x.length});return sfUnzip(u).catch(function(){throw {sf:"zip"}})})
+  .then(function(s){var o=JSON.parse(s);if(!o||!Array.isArray(o.r)||o.r.length!==e.n||sfNum(o.r)!==e.c)throw {sf:"number"};return o.r})}
+function sfOpen(i){var e=_sfH&&_sfH[i];if(!e)return;if(!sfCan()){toast("This phone is too old for it. Use another phone");return}modal('<h3>'+esc(sfWhen(e.t))+'</h3><p>Opening…</p>');
+  sfRead(e).then(function(r){var now=Object.create(null);_sf.docs.forEach(function(o){now[o.id]=1});
+    /* Records that lie in Recently deleted are not missing: the shop has deleted them, and they come back from there. */
+    _sfB=r.filter(function(o){return o&&typeof o.id==="string"&&o.id&&!/^del_/.test(o.id)&&!now[o.id]&&!now["del_"+o.id]&&mayRestore(o)});var n=_sfB.length;
+    modal('<h3>'+esc(sfWhen(e.t))+'</h3>'+(n?'<p>Missing today: <b>'+esc(sfRec(n))+'</b></p><div class="sfN">'+_sfB.slice(0,12).map(function(o){return "<div>"+esc(sfName(o))+"</div>"}).join("")+(n>12?"<div>+ "+(n-12).toLocaleString("en-IN")+"</div>":"")+'</div><button class="btn brand" onclick="sfBack()">Bring them back</button>':'<p>Nothing is missing ✓ All records of that day are here.</p>')+'<button class="btn ghost" onclick="sfDays()">Another day</button><button class="btn ghost" onclick="closeModal()">Close</button>')})
+  .catch(function(x){modal('<h3>'+esc(sfWhen(e.t))+'</h3><p>'+(x&&x.sf?"This saved day is damaged. Choose another day.":navigator.onLine===false?"This needs the internet.":esc(errText(x)))+'</p><button class="btn brand" onclick="sfDays()">Another day</button><button class="btn ghost" onclick="closeModal()">Close</button>')})}
+function sfName(o){return o._kind==="used"?uName(o)+(o.seller?", "+o.seller:""):o._kind==="part"?String(o.name||"Part"):o._kind==="imei"?"IMEI "+(o.imei||""):(o.customerName||"Repair")+(o.token?", #"+o.token:"")}
+function sfBack(){var l=_sfB;if(!l.length)return;_sfB=[];_rs={all:[],fresh:l,photos:{}};restoreGo(false)}
 function reconfig(){closeModal();var c=null;try{c=JSON.parse(localStorage.getItem("cityikon_fb"))}catch(e){}$("cfgText").value=c?JSON.stringify(c,null,2):"";go("setup")}
 
 /* ---------- service worker ---------- */
